@@ -1,7 +1,7 @@
 name: Bug report
 description: Report an issue or unexpected behavior in DSP ASIO Bridge
-labels:
-  - bug
+title: "[Bug]: "
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
@@ -12,12 +12,12 @@ body:
     id: description
     attributes:
       label: Description
-      description: Describe what happened and what you expected to happen.
+      description: Describe the issue and what actually happened.
     validations:
       required: true
 
   - type: dropdown
-    id: package-type
+    id: package_type
     attributes:
       label: Package type
       options:
@@ -27,22 +27,22 @@ body:
       required: true
 
   - type: input
-    id: app-version
+    id: app_version
     attributes:
       label: App version
       value: "1.0.0"
 
   - type: input
-    id: windows-build
+    id: os_build
     attributes:
       label: Windows 11 Build
       description: Enter the Windows 11 version and OS build shown by winver.
-      placeholder: "Example: 25H2, build 26200.7462"
+      placeholder: "Example: 23H2 (Build 22631.xxxx)"
     validations:
       required: true
 
   - type: dropdown
-    id: audio-input-cable
+    id: input_cable
     attributes:
       label: Audio input cable
       options:
@@ -53,27 +53,27 @@ body:
       required: true
 
   - type: input
-    id: output-asio
+    id: output_asio
     attributes:
       label: Output ASIO device / driver
-      description: Enter your DAC or audio interface model and the exact ASIO driver name.
+      description: Enter your DAC or audio interface model and the exact x64 ASIO driver name.
     validations:
       required: true
 
   - type: input
-    id: sample-format
+    id: audio_format
     attributes:
       label: Sample rate & Bit depth
       placeholder: "48000 Hz, 24-bit"
 
   - type: input
-    id: vst3-plugins
+    id: vst3_plugins
     attributes:
       label: VST3 plug-ins
-      description: List the plug-ins in use or enter None.
+      description: List the loaded plug-ins or enter None.
 
   - type: textarea
-    id: steps-to-reproduce
+    id: reproduce
     attributes:
       label: Steps to reproduce
       description: List the steps that trigger the issue.
@@ -81,10 +81,16 @@ body:
       required: true
 
   - type: textarea
-    id: evidence
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: Describe what you expected to happen.
+
+  - type: textarea
+    id: logs_screens
     attributes:
       label: Logs or Screenshots
-      description: Paste relevant log text or attach screenshots.
+      description: Paste an excerpt from the logs or attach screenshots.
 
   - type: checkboxes
     id: checklist
