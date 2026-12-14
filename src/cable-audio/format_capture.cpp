@@ -414,6 +414,7 @@ int runObserver(const wchar_t *source, unsigned wanted, Sink *sink, const wchar_
         throw Failure{"Selected capture endpoint is not the paired Hi-Fi Cable output", E_INVALIDARG};
     }
     const auto endpoint = endpointId(output.Get());
+    const auto devices = enumerateDevices();
     std::uint64_t segment = 0;
     Mailbox mailbox;
     FormatTrace trace(endpointId(input.Get()), source, mailbox);
@@ -469,8 +470,22 @@ int runObserver(const wchar_t *source, unsigned wanted, Sink *sink, const wchar_
                     return 0;
                 }
                 try {
-                    current.stream = reopen(output.Get(), *next);
+                    // Rebind only the selected endpoint; the old IMMDevice can outlive its activation.
+                    ComPtr<IMMDevice> selected;
+                    const auto lookup = devices->GetDevice(endpoint.c_str(), &selected);
+                    DWORD state{};
+                    if (FAILED(lookup) || FAILED(selected->GetState(&state)) || state != DEVICE_STATE_ACTIVE) {
+                        if (!stop) {
+                            throw Failure{"Selected Hi-Fi Cable endpoint is unavailable", AUDCLNT_E_DEVICE_INVALIDATED};
+                        }
+                        continue;
+                    }
+                    current.stream = reopen(selected.Get(), *next);
                 } catch (const Failure &error) {
+                    if (stop && (error.result == AUDCLNT_E_DEVICE_INVALIDATED ||
+                                 error.result == AUDCLNT_E_RESOURCES_INVALIDATED)) {
+                        continue;
+                    }
                     if (error.result != AUDCLNT_E_UNSUPPORTED_FORMAT || !stop) {
                         throw;
                     }
@@ -512,7 +527,8 @@ int runObserver(const wchar_t *source, unsigned wanted, Sink *sink, const wchar_
                     finalPacket = Clock::now();
                 }
             } catch (const Failure &error) {
-                if (error.result != AUDCLNT_E_DEVICE_INVALIDATED) {
+                if (error.result != AUDCLNT_E_DEVICE_INVALIDATED &&
+                    error.result != AUDCLNT_E_RESOURCES_INVALIDATED) {
                     throw;
                 }
                 std::puts("capture_invalidated; waiting for a confirmed format");

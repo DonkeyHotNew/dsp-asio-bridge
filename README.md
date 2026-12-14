@@ -10,7 +10,7 @@ DSP ASIO Bridge routes audio from a virtual cable to an ASIO output on Windows. 
   </a>
 </p>
 
-## Run 1.0.0
+## Run 1.0.2
 
 - **Windows 11 x64.** Build 22000 or later.
 - **Microsoft Visual C++ Redistributable v14 (x64).** Required. Choose `vc_redist.x64.exe` on the official [Microsoft download page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist), or use the [direct x64 download](https://aka.ms/vc14/vc_redist.x64.exe).
@@ -18,7 +18,7 @@ DSP ASIO Bridge routes audio from a virtual cable to an ASIO output on Windows. 
 - **Audio drivers.** Install [Virtual Audio Cable](https://vac.muzychenko.net/en/download.htm) or [VB-Audio Hi-Fi Cable](https://vb-audio.com/Cable/) for input, plus the x64 ASIO driver from your DAC or audio interface manufacturer for output.
 - **Optional VST3 plug-ins.** Supply your own x64 `.vst3` plug-ins. The packages ship without a plug-in collection.
 
-Both packages are available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases).
+Both packages are available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.2).
 
 | Package | How to run it |
 | --- | --- |
@@ -68,7 +68,7 @@ Install Visual Studio 2026 or its Build Tools with MSVC v145 (C++20), MSBuild an
 Open Windows PowerShell, clone the release tag and run the build.
 
 ```powershell
-git clone --branch v1.0.0 --depth 1 https://github.com/DonkeyHotNew/dsp-asio-bridge.git
+git clone --branch v1.0.2 --depth 1 https://github.com/DonkeyHotNew/dsp-asio-bridge.git
 Set-Location dsp-asio-bridge
 
 $sdk = .\tools\packaging\Stage-Portable.ps1 -PrepareInputs
@@ -89,7 +89,7 @@ Use a new staging directory and unused output filenames. Pass `-IsccPath` if the
 
 The bridge is licensed under [GPL-3.0-only](LICENSE), with [additional permission](LICENSE-WINDOWS-APP-SDK-EXCEPTION.txt) for Windows App SDK. See [dependencies](DEPENDENCIES.md), the [source inventory](dsp_asio_bridge/SOURCES.md), [third-party notices](dsp_asio_bridge/THIRD-PARTY-NOTICES.txt) and the [changelog](CHANGELOG.md).
 
-The binary packages include a `sources` folder. The complete `DspAsioBridge-1.0.0-corresponding-source.zip` is available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases).
+The binary packages include a `sources` folder. The complete `DspAsioBridge-1.0.2-corresponding-source.zip` is available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.2).
 
 ## Support
 

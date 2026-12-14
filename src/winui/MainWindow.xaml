@@ -524,7 +524,13 @@
                             <StackPanel Grid.Column="1" Spacing="4">
                                 <TextBlock x:Uid="PCMContainerBits" Style="{StaticResource FifoMetricLabel}" />
                                 <TextBlock x:Name="DeviceBits" Text="—" Style="{StaticResource FifoMetricValue}"
-                                           AutomationProperties.AutomationId="DeviceBits" />
+                                           AutomationProperties.AutomationId="DeviceBits">
+                                    <ToolTipService.ToolTip>
+                                        <ToolTip x:Name="DeviceFormatTip" IsEnabled="False">
+                                            <TextBlock x:Name="DeviceFormatTipText" />
+                                        </ToolTip>
+                                    </ToolTipService.ToolTip>
+                                </TextBlock>
                             </StackPanel>
                             <StackPanel Grid.Column="2" Spacing="4">
                                 <TextBlock x:Uid="ASIOPeriodFrames" Style="{StaticResource FifoMetricLabel}" />
@@ -1045,6 +1051,9 @@
                                                         AutomationProperties.AutomationId="AboutProjectLicenseLink" />
                                         <MenuFlyoutItem x:Uid="AboutAsioLicenseItem" x:Name="AboutAsioLicenseItem"
                                                         AutomationProperties.AutomationId="AboutAsioLicense" />
+                                        <MenuFlyoutSeparator />
+                                        <MenuFlyoutItem x:Uid="AboutExportDiagnosticsItem" x:Name="AboutExportDiagnosticsItem"
+                                                        AutomationProperties.AutomationId="AboutExportDiagnostics" />
                                     </MenuFlyout>
                                 </DropDownButton.Flyout>
                             </DropDownButton>

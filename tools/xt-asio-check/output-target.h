@@ -125,6 +125,13 @@ class OutputTarget final : public IASIO {
     long physicalChannel(size_t channel) const noexcept { return hardware_[channel].channelNum; }
     ASIOSampleType nativeType(size_t channel) const noexcept { return sampleTypes_[channel]; }
 
+    void reportStreamFormat(unsigned long rate, unsigned container, unsigned valid) const noexcept {
+        std::printf("asio stream_format %lu %u %u %s %s %ld %ld\n", rate, container, valid,
+                    nativeSampleName(nativeType(0)), nativeSampleName(nativeType(1)),
+                    physicalChannel(0) + 1, physicalChannel(1) + 1);
+        std::fflush(stdout);
+    }
+
     ASIOError createBuffers(ASIOBufferInfo *requested, long count, long frames,
                             ASIOCallbacks *callbacks) override {
         if (count != 2 || frames <= 0 || !callbacks || !callbacks->bufferSwitch) {

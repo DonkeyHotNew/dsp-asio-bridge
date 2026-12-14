@@ -794,7 +794,7 @@ std::wstring_view DeviceController::statusMessage() const noexcept {
     if (!inputFormatIssue_.empty()) {
         return inputFormatIssue_;
     }
-    if (telemetry_.state == EngineState::UnsupportedRate) {
+    if (telemetry_.state == EngineState::UnsupportedRate || telemetry_.state == EngineState::FifoTooSmall) {
         return telemetry_.status;
     }
     return showsVacFormatWarning() ? bridge::i18n::text(L"VacFormatWarningTitle") : std::wstring_view{};
@@ -805,11 +805,16 @@ bool DeviceController::showsVacFormatWarning() const noexcept {
            inputFormatIssue_.empty() && !formatWarningDetails_.empty();
 }
 
+std::wstring_view DeviceController::negotiatedFormat() const noexcept {
+    return task_ == DeviceTask::Streaming && telemetry_.state == EngineState::Running
+               ? std::wstring_view{negotiatedFormat_} : std::wstring_view{};
+}
+
 std::wstring_view DeviceController::statusDetails() const noexcept {
     if (!clockIssue_.empty() || !inputFormatIssue_.empty()) {
         return {};
     }
-    return telemetry_.state == EngineState::UnsupportedRate ? statusDetails_ : formatWarningDetails_;
+    return (telemetry_.state == EngineState::UnsupportedRate || telemetry_.state == EngineState::FifoTooSmall) ? statusDetails_ : formatWarningDetails_;
 }
 
 void DeviceController::parse(const std::string &line) {
@@ -847,6 +852,27 @@ void DeviceController::parse(const std::string &line) {
         inputFormatIssue_ = bridge::i18n::text(L"HiFiUnsupportedInputFormat");
     } else if (task_ == DeviceTask::Streaming && line == "hifi input_format_match") {
         inputFormatIssue_.clear();
+    } else if (task_ == DeviceTask::Streaming && line.starts_with("asio stream_format ")) {
+        std::istringstream input(line.substr(std::string_view("asio stream_format ").size()));
+        unsigned rate{}, container{}, valid{}, leftChannel{}, rightChannel{};
+        std::string leftType, rightType;
+        negotiatedFormat_.clear();
+        if (input >> rate >> container >> valid >> leftType >> rightType >> leftChannel >> rightChannel) {
+            const auto widen = [](const std::string &type) { std::wstring text; for (unsigned char ch : type) { text.push_back(static_cast<wchar_t>(ch)); } return text; };
+            const auto backend = backend_ == InputBackend::Vac ? L"VAC" : L"Hi-Fi Cable";
+            const auto left = std::to_wstring(leftChannel) + L": " + widen(leftType);
+            const auto right = std::to_wstring(rightChannel) + L": " + widen(rightType);
+            negotiatedFormat_ = std::wstring(backend) + L" · " + formatKilohertz(rate) +
+                bridge::i18n::text(L"KilohertzUnit") + L" · " + std::to_wstring(valid) +
+                bridge::i18n::text(L"NegotiatedValidBits") + std::to_wstring(container) +
+                bridge::i18n::text(L"NegotiatedContainerBits") + L"\nASIO · " + left + L" · " + right;
+        }
+    } else if (task_ == DeviceTask::Streaming && line.starts_with("vac fifo_startup_failed ")) {
+        telemetry_ = {};
+        telemetry_.state = EngineState::FifoTooSmall;
+        telemetry_.status = bridge::i18n::text(L"FifoTooSmall");
+        statusDetails_ = bridge::i18n::text(L"FifoIncreaseCapacity");
+        formatWarningDetails_.clear();
     } else if (task_ == DeviceTask::Streaming && line.starts_with("vac unsupported_input_format ")) {
         inputFormatIssue_ = bridge::i18n::text(L"VacUnsupportedInputFormat");
         formatWarningDetails_.clear();
@@ -902,12 +928,22 @@ void DeviceController::parse(const std::string &line) {
         const bool calibrating = task_ == DeviceTask::Calibrating;
         const bool wasUnsupported = telemetry_.state == EngineState::UnsupportedRate;
         if (state == "waiting") {
+            // Closing the failed segment also emits waiting; keep the actionable status until the next attempt.
+            if (telemetry_.state == EngineState::FifoTooSmall) {
+                return;
+            }
+            negotiatedFormat_.clear();
             auto progress = std::move(telemetry_.status);
             telemetry_ = {};
             statusDetails_.clear();
             formatWarningDetails_.clear();
             telemetry_.status = calibrating ? (wasUnsupported ? std::wstring{} : std::move(progress)) :
                 backend_ == InputBackend::Vac ? bridge::i18n::text(L"WaitingForVac") : bridge::i18n::text(L"WaitingForHiFi");
+        } else if (state == "asio_no_clock") {
+            telemetry_ = {};
+            telemetry_.state = EngineState::AsioNoClock;
+            statusDetails_.clear();
+            formatWarningDetails_.clear();
         } else if (state == "unsupported_rate") {
             StreamFormat format;
             std::uint32_t maximum{};
@@ -919,9 +955,6 @@ void DeviceController::parse(const std::string &line) {
                 telemetry_.format = format;
                 const auto frequency = formatKilohertz(format.sampleRate) + bridge::i18n::text(L"KilohertzUnit");
                 telemetry_.status = bridge::i18n::text(L"AsioUnsupportedRate") + frequency;
-                if (maximum) {
-                    telemetry_.status += bridge::i18n::text(L"MaximumRate") + formatKilohertz(maximum) + bridge::i18n::text(L"KilohertzUnit") + L")";
-                }
                 statusDetails_ = bridge::i18n::text(L"InputRateDetails") + frequency + L" · " + std::to_wstring(format.containerBits) + bridge::i18n::text(L"BitDepthLine");
                 if (const auto supported = formatSupportedRates(csv); !supported.empty()) {
                     statusDetails_ += bridge::i18n::text(L"AsioRatesDetails") + supported + bridge::i18n::text(L"KilohertzUnit") + L"\n";

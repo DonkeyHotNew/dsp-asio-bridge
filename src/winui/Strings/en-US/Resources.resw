@@ -12,6 +12,9 @@
   <data name="About.Text" xml:space="preserve"><value>About</value></data>
   <data name="AboutAsioLicenseItem.Text" xml:space="preserve"><value>ASIO host license</value></data>
   <data name="AboutDependenciesItem.Text" xml:space="preserve"><value>Component licenses</value></data>
+  <data name="AboutExportDiagnosticsItem.Text" xml:space="preserve"><value>Export diagnostics</value></data>
+  <data name="AboutDiagnosticsSaved" xml:space="preserve"><value>Saved asio-diagnostics.txt in the settings folder</value></data>
+  <data name="AboutDiagnosticsFailed" xml:space="preserve"><value>Could not export diagnostics</value></data>
   <data name="AboutFolderButton.Content" xml:space="preserve"><value>Open settings folder</value></data>
   <data name="AboutProjectLicenseItem.Text" xml:space="preserve"><value>Project license</value></data>
   <data name="AboutReadmeItem.Text" xml:space="preserve"><value>User guide</value></data>
@@ -29,7 +32,10 @@
   <data name="AsioPanelError" xml:space="preserve"><value>Could not open the driver control panel</value></data>
   <data name="AsioPanelUnavailable" xml:space="preserve"><value>The driver has no control panel</value></data>
   <data name="AsioRateMismatch" xml:space="preserve"><value>Input and ASIO sample rates differ</value></data>
-  <data name="AsioRatesDetails" xml:space="preserve"><value>ASIO sample rates: </value></data>
+  <data name="AsioNoClock" xml:space="preserve"><value>Waiting for ASIO clock</value></data>
+  <data name="NegotiatedValidBits" xml:space="preserve"><value> valid bits / </value></data>
+  <data name="NegotiatedContainerBits" xml:space="preserve"><value>-bit container</value></data>
+  <data name="AsioRatesDetails" xml:space="preserve"><value>ASIO sample rates confirmed by the driver query: </value></data>
   <data name="AsioSetRateError" xml:space="preserve"><value>Could not set the ASIO sample rate</value></data>
   <data name="AsioStartError" xml:space="preserve"><value>Could not start the ASIO driver</value></data>
   <data name="AsioStereoFormatUnavailable" xml:space="preserve"><value>No stereo pair supports the required format</value></data>
@@ -73,6 +79,7 @@
   <data name="FifoFixtureFormatChanged" xml:space="preserve"><value>Test stream format changed</value></data>
   <data name="FifoFixtureFormatError" xml:space="preserve"><value>Could not change the test stream format</value></data>
   <data name="FifoFixtureHeadroom" xml:space="preserve"><value>Increase FIFO headroom for the test stream</value></data>
+  <data name="FifoTooSmall" xml:space="preserve"><value>FIFO too small</value></data>
   <data name="FifoIncreaseCapacity" xml:space="preserve"><value>Increase the FIFO capacity</value></data>
   <data name="FifoInvalidConfig" xml:space="preserve"><value>Check the FIFO settings</value></data>
   <data name="FifoPrefillRange" xml:space="preserve"><value>Set a startup threshold of at least 5 ms and leave at least 15 ms of headroom</value></data>
@@ -100,7 +107,6 @@
   <data name="Layout.Language" xml:space="preserve"><value>en-US</value></data>
   <data name="LegacyVst2Message" xml:space="preserve"><value>A legacy VST2 plug-in (.dll) remains in the chain</value></data>
   <data name="LegacyVst3Warning.Title" xml:space="preserve"><value>Legacy VST2 plug-ins</value></data>
-  <data name="MaximumRate" xml:space="preserve"><value> (max. </value></data>
   <data name="MessageASIOHostNotFound" xml:space="preserve"><value>ASIO host not found</value></data>
   <data name="MessageActivePlugIns" xml:space="preserve"><value>Active plug-ins: </value></data>
   <data name="MessageApplyingFIFOSettings" xml:space="preserve"><value>Applying FIFO settings…</value></data>

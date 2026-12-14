@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2
+
+- Explain VAC startup FIFO shortages and distinguish probed ASIO rates from device limits.
+- Rebind the selected Hi-Fi Cable endpoint when the source confirms its format again; retry ASIO rate negotiation when the driver has no clock.
+- Show the negotiated PCM and ASIO formats, retain the previous log, and export selected diagnostics.
+- Preserve third-party notices and add an optional application launch on the installer's final page.
+
 ## 1.0.0
 
 First public release of DSP ASIO Bridge for Windows 11 x64.

@@ -12,6 +12,9 @@
   <data name="About.Text" xml:space="preserve"><value>О программе</value></data>
   <data name="AboutAsioLicenseItem.Text" xml:space="preserve"><value>Лицензия ASIO-хоста</value></data>
   <data name="AboutDependenciesItem.Text" xml:space="preserve"><value>Лицензии компонентов</value></data>
+  <data name="AboutExportDiagnosticsItem.Text" xml:space="preserve"><value>Экспортировать диагностику</value></data>
+  <data name="AboutDiagnosticsSaved" xml:space="preserve"><value>Файл asio-diagnostics.txt сохранён в папке настроек</value></data>
+  <data name="AboutDiagnosticsFailed" xml:space="preserve"><value>Не удалось экспортировать диагностику</value></data>
   <data name="AboutFolderButton.Content" xml:space="preserve"><value>Открыть папку настроек</value></data>
   <data name="AboutProjectLicenseItem.Text" xml:space="preserve"><value>Лицензия проекта</value></data>
   <data name="AboutReadmeItem.Text" xml:space="preserve"><value>Руководство</value></data>
@@ -29,7 +32,10 @@
   <data name="AsioPanelError" xml:space="preserve"><value>Не удалось открыть панель драйвера</value></data>
   <data name="AsioPanelUnavailable" xml:space="preserve"><value>У драйвера нет панели управления</value></data>
   <data name="AsioRateMismatch" xml:space="preserve"><value>Частоты входа и ASIO не совпали</value></data>
-  <data name="AsioRatesDetails" xml:space="preserve"><value>Частоты ASIO — </value></data>
+  <data name="AsioNoClock" xml:space="preserve"><value>Нет синхронизации ASIO</value></data>
+  <data name="NegotiatedValidBits" xml:space="preserve"><value> значащих бит / </value></data>
+  <data name="NegotiatedContainerBits" xml:space="preserve"><value> бит в контейнере</value></data>
+  <data name="AsioRatesDetails" xml:space="preserve"><value>Частоты ASIO, подтверждённые опросом: </value></data>
   <data name="AsioSetRateError" xml:space="preserve"><value>Не удалось установить частоту ASIO</value></data>
   <data name="AsioStartError" xml:space="preserve"><value>Не удалось запустить драйвер ASIO</value></data>
   <data name="AsioStereoFormatUnavailable" xml:space="preserve"><value>Нет стереопары с подходящим форматом</value></data>
@@ -73,6 +79,7 @@
   <data name="FifoFixtureFormatChanged" xml:space="preserve"><value>Формат тестового потока изменён</value></data>
   <data name="FifoFixtureFormatError" xml:space="preserve"><value>Не удалось сменить тестовый формат</value></data>
   <data name="FifoFixtureHeadroom" xml:space="preserve"><value>Увеличьте запас FIFO для тестового потока</value></data>
+  <data name="FifoTooSmall" xml:space="preserve"><value>Недостаточный размер FIFO</value></data>
   <data name="FifoIncreaseCapacity" xml:space="preserve"><value>Увеличьте ёмкость FIFO</value></data>
   <data name="FifoInvalidConfig" xml:space="preserve"><value>Проверьте настройки FIFO</value></data>
   <data name="FifoPrefillRange" xml:space="preserve"><value>Задайте порог от 5 мс и оставьте в буфере запас не менее 15 мс</value></data>
@@ -100,7 +107,6 @@
   <data name="Layout.Language" xml:space="preserve"><value>ru-RU</value></data>
   <data name="LegacyVst2Message" xml:space="preserve"><value>В цепочке остался устаревший плагин VST2 (.dll)</value></data>
   <data name="LegacyVst3Warning.Title" xml:space="preserve"><value>Устаревшие плагины VST2</value></data>
-  <data name="MaximumRate" xml:space="preserve"><value> (макс. </value></data>
   <data name="MessageASIOHostNotFound" xml:space="preserve"><value>Не найден ASIO-хост</value></data>
   <data name="MessageActivePlugIns" xml:space="preserve"><value>Активных плагинов: </value></data>
   <data name="MessageApplyingFIFOSettings" xml:space="preserve"><value>Применение параметров FIFO…</value></data>

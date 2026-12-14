@@ -42,6 +42,13 @@ class UnsupportedSampleRateError final : public std::runtime_error {
     const DWORD rate;
 };
 
+class AsioClockUnavailable final : public std::runtime_error {
+  public:
+    using std::runtime_error::runtime_error;
+};
+
+inline constexpr auto asioClockRetryInterval = std::chrono::milliseconds{250};
+
 struct SupportedRates {
     static constexpr std::array<DWORD, 8> grid{44100, 48000, 88200, 96000, 176400, 192000, 352800, 384000};
     std::array<bool, grid.size()> rejected{};
@@ -57,7 +64,7 @@ struct SupportedRates {
 };
 
 inline bool rateRejected(ASIOError result) noexcept {
-    return result == ASE_NoClock || result == ASE_InvalidMode || result == ASE_InvalidParameter;
+    return result == ASE_InvalidMode || result == ASE_InvalidParameter;
 }
 
 inline SupportedRates querySupportedRates(IASIO &driver) {
@@ -70,7 +77,7 @@ inline SupportedRates querySupportedRates(IASIO &driver) {
             rates.maximum = rate;
         } else if (rateRejected(result)) {
             rates.rejected[index] = true;
-        } else if (result != ASE_NotPresent) {
+        } else if (result != ASE_NotPresent && result != ASE_NoClock) {
             check(result, "canSampleRate");
         }
     }
@@ -102,6 +109,9 @@ class FifoOutput {
         }
         if (rates.maximum && !SupportedRates::includes(rate)) {
             const auto result = native.canSampleRate(rate);
+            if (result == ASE_NoClock) {
+                throw AsioClockUnavailable("canSampleRate");
+            }
             if (rateRejected(result)) {
                 throw UnsupportedSampleRateError(rate, "canSampleRate: ASIO error " + std::to_string(result));
             }
@@ -113,6 +123,9 @@ class FifoOutput {
             }
         }
         const auto result = driver.setSampleRate(rate);
+        if (result == ASE_NoClock) {
+            throw AsioClockUnavailable("setSampleRate");
+        }
         if (rateRejected(result)) {
             throw UnsupportedSampleRateError(rate, "setSampleRate: ASIO error " + std::to_string(result));
         }
@@ -228,7 +241,7 @@ class FifoOutput {
         ASIOSampleRate current{};
         const auto result = driver.getSampleRate(&current);
         if (result == ASE_NoClock) {
-            throw UnsupportedSampleRateError(rate, "getSampleRate: ASIO error " + std::to_string(result));
+            throw AsioClockUnavailable("getSampleRate");
         }
         check(result, "getSampleRate");
         if (current != rate) {

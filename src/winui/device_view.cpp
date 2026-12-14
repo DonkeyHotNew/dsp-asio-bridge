@@ -323,6 +323,8 @@ void MainWindow::updateDeviceControls() {
     std::wstring message;
     if (isLive(task)) {
         state = task == DeviceTask::Stopping ? bridge::i18n::text(L"MessageStopping") :
+                stateOfStream == EngineState::AsioNoClock ? bridge::i18n::text(L"AsioNoClock") :
+                stateOfStream == EngineState::FifoTooSmall ? bridge::i18n::text(L"FifoTooSmall") :
                 stateOfStream == EngineState::UnsupportedRate ? bridge::i18n::text(L"UnsupportedRateTitle") :
                 calibrating ? bridge::i18n::text(L"MessageCalibration") : starting ? bridge::i18n::text(L"MessagePreparing") :
                 stateOfStream == EngineState::Running ? bridge::i18n::text(L"MessageEngineRunning") :

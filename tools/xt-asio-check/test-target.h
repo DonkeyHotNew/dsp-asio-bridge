@@ -88,13 +88,16 @@ class TestTarget final : public IASIO {
     }
     ASIOError canSampleRate(ASIOSampleRate requested) override {
         return hasRateQuery && !(acceptUnlistedRate && requested == 32000.0)
-                   ? (supportsRate(requested) ? ASE_OK : ASE_NoClock) : ASE_NotPresent;
+                   ? (supportsRate(requested) ? ASE_OK : ASE_InvalidMode) : ASE_NotPresent;
     }
     ASIOError getSampleRate(ASIOSampleRate *result) override {
         *result = rate;
         return ASE_OK;
     }
     ASIOError setSampleRate(ASIOSampleRate requested) override {
+        if (!clockLocked) {
+            return ASE_NoClock;
+        }
         if (requested == 384000.0 && acceptWithoutChangingRate) {
             return ASE_OK;
         }
@@ -173,9 +176,10 @@ class TestTarget final : public IASIO {
     const size_t bytes;
     std::span<Frame> startCapture{};
     bool hasRateQuery = true;
+    bool clockLocked = true;
     bool acceptWithoutChangingRate = false;
     bool acceptUnlistedRate = false;
-    ASIOError rateError = ASE_NoClock;
+    ASIOError rateError = ASE_InvalidMode;
     ASIOError bufferError = ASE_OK;
     unsigned bufferCreations{};
     unsigned sampleRateSets{};

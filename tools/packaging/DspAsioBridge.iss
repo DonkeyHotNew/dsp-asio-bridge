@@ -55,6 +55,9 @@ Source: "{#StageDirectory}\*"; DestDir: "{app}"; Flags: ignoreversion recursesub
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\DspAsioBridge.exe"; WorkingDir: "{app}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\DspAsioBridge.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
+[Run]
+Filename: "{app}\DspAsioBridge.exe"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: postinstall nowait skipifsilent
+
 [Code]
 const
   ProcessQueryLimitedInformation = $1000;

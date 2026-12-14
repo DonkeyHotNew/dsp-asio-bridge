@@ -85,5 +85,10 @@
   </section>
   <footer><a href="components.en.html">Component licenses</a><a href="signature.en.html">Digital signature</a></footer>
 </main>
+    <p>If you see “FIFO too small”, increase the capacity on the FIFO buffer tab and select Apply. The bridge does not increase the capacity automatically.</p>
+    <p>If the ASIO driver reports no clock during rate negotiation, the bridge shows “Waiting for ASIO clock” and retries while the input stream remains active. This is separate from an unsupported rate.</p>
+    <p>If you see “FIFO too small”, increase the capacity on the FIFO buffer tab and select Apply. The bridge does not increase the capacity automatically.</p>
+    <p>On the About tab, select Documentation and licenses → Export diagnostics. The <code>asio-diagnostics.txt</code> file in the settings folder contains selected records from the current and previous sessions: driver version, stereo pair and signal-path state, without plug-in paths or settings files.</p>
+    <p>While the stream is active, hover over the PCM container value on the Devices tab to see the capture rate, valid bits, container width and native format of each selected ASIO channel.</p>
 </body>
 </html>

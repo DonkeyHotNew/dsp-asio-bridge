@@ -30,6 +30,10 @@ const wchar_t *stateText(EngineState state) noexcept {
         return bridge::i18n::text(L"MessageStreamActive");
     case EngineState::Reopening:
         return bridge::i18n::text(L"MessageReconfiguring");
+    case EngineState::AsioNoClock:
+        return bridge::i18n::text(L"AsioNoClock");
+    case EngineState::FifoTooSmall:
+        return bridge::i18n::text(L"FifoTooSmall");
     case EngineState::UnsupportedRate:
         return bridge::i18n::text(L"UnsupportedRateTitle");
     case EngineState::Error:
@@ -257,6 +261,11 @@ void MainWindow::render() {
         DeviceBits().Text(L"—");
         DevicePeriod().Text(L"—");
     }
+    const auto negotiated = devices_.negotiatedFormat();
+    DeviceFormatTip().IsEnabled(!negotiated.empty());
+    if (DeviceFormatTipText().Text() != negotiated) {
+        DeviceFormatTipText().Text(winrt::hstring{negotiated});
+    }
     const auto percent = snapshot->fillPercent;
     const bool unsupportedRate = snapshot->state == EngineState::UnsupportedRate;
     const bool vacFormatWarning = live && devices_.showsVacFormatWarning();
@@ -276,7 +285,7 @@ void MainWindow::render() {
     } else if (snapshot->state == EngineState::Running) {
         badgeStyle = activeBadgeStyle_;
         dotStyle = activeStatusDotStyle_;
-    } else if (snapshot->state == EngineState::Error || unsupportedRate) {
+    } else if (snapshot->state == EngineState::Error || snapshot->state == EngineState::FifoTooSmall || unsupportedRate) {
         badgeStyle = errorBadgeStyle_;
         dotStyle = errorStatusDotStyle_;
     }

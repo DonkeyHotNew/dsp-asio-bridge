@@ -8,7 +8,6 @@
 #include <iosfwd>
 #include <string>
 #include <string_view>
-#include <vector>
 
 namespace bridge::ui {
 class AsioHostLog {
@@ -16,13 +15,14 @@ class AsioHostLog {
     explicit AsioHostLog(const std::filesystem::path &directory);
     void add(std::string_view line);
     void publish(bool force = false);
+    bool exportDiagnostics(std::wstring_view version);
 
   private:
     void write(std::ostream &output, std::size_t firstEvent, std::size_t firstSample) const;
     bool writeSnapshot() const;
 
     std::filesystem::path file_;
-    std::vector<std::string> events_;
+    std::deque<std::string> events_;
     std::deque<std::string> samples_;
     std::size_t writtenEvents_{};
     std::size_t writtenSamples_{};

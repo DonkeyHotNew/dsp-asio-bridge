@@ -316,10 +316,19 @@ class LiveCapture final : public bridge::capture::Sink {
         if (unsupportedRate_) {
             return;
         }
+        if (clockRetryAt_ != Clock::time_point{}) {
+            if (Clock::now() < clockRetryAt_) {
+                return;
+            }
+            onOwner([this] { prepare(); });
+            if (clockRetryAt_ != Clock::time_point{} || unsupportedRate_) {
+                return;
+            }
+        }
         if (readSettings() != settings_) {
             end();
             onOwner([this] { prepare(); });
-            if (unsupportedRate_) {
+            if (unsupportedRate_ || clockRetryAt_ != Clock::time_point{}) {
                 return;
             }
         }
@@ -336,6 +345,9 @@ class LiveCapture final : public bridge::capture::Sink {
                 check(native_.getSampleRate(&actual), "Read native ASIO rate");
                 if (actual != format_.rate) {
                     throw std::runtime_error("The native ASIO sample rate differs from the capture format");
+                }
+                if (target_) {
+                    target_->reportStreamFormat(format_.rate, format_.bits, format_.bits);
                 }
             });
             started_ = true;
@@ -411,6 +423,7 @@ class LiveCapture final : public bridge::capture::Sink {
         fifo_.reset();
         started_ = false;
         unsupportedRate_ = false;
+        clockRetryAt_ = {};
         emit("waiting");
     }
 
@@ -425,12 +438,20 @@ class LiveCapture final : public bridge::capture::Sink {
         }
         try {
             bridge::asio::FifoOutput::prepareRate(wrapper_, native_, format_.rate, rates_);
+        } catch (const bridge::asio::AsioClockUnavailable &) {
+            if (clockRetryAt_ == Clock::time_point{}) {
+                emit("asio_no_clock");
+            }
+            clockRetryAt_ = Clock::now() + bridge::asio::asioClockRetryInterval;
+            return;
         } catch (const bridge::asio::UnsupportedSampleRateError &error) {
+            clockRetryAt_ = {};
             unsupportedRate_ = true;
             std::printf("hifi asio_unsupported_rate rate=%lu %s\n", error.rate, error.what());
             bridge::asio::reportUnsupportedRate(error.rate, format_.bits, rates_);
             return;
         }
+        clockRetryAt_ = {};
         capacity_ = (size_t(format_.rate) * capacityMs + 999) / 1000;
         prefill_ = (size_t(format_.rate) * prefillMs + 999) / 1000;
         fifo_.emplace(capacity_);
@@ -498,6 +519,7 @@ class LiveCapture final : public bridge::capture::Sink {
     bool driftDevicePosition_ = false;
     Clock::time_point nextReport_{};
     bool started_{}, unsupportedRate_{};
+    Clock::time_point clockRetryAt_{};
     std::optional<bridge::pcm::StereoFifo> fifo_;
     std::optional<bridge::asio::FifoOutput> output_;
 };
@@ -507,7 +529,7 @@ int verifyAsioRate(bool useVac, std::wstring_view scenario) {
     TestTarget native(ASIOSTInt32LSB);
     native.hasRateQuery = scenario == L"cached" || scenario == L"fatal";
     native.acceptWithoutChangingRate = scenario == L"mismatch";
-    native.rateError = scenario == L"invalid_parameter" ? ASE_InvalidParameter : ASE_NoClock;
+    native.rateError = scenario == L"invalid_parameter" ? ASE_InvalidParameter : ASE_InvalidMode;
     const auto rates = querySupportedRates(native);
     requireVac(native.hasRateQuery ? rates.csv == "44100,48000,96000" && rates.maximum == 96000 :
                                     rates.csv == "-" && rates.maximum == 0,
@@ -581,6 +603,30 @@ int verifyAsioRate(bool useVac, std::wstring_view scenario) {
                    "Expected muted native callbacks at 48 kHz");
         close();
     };
+    if (scenario == L"clock_lock") {
+        native.clockLocked = false;
+        begin(48000, 1);
+        dispatch();
+        send();
+        requireVac(native.bufferCreations == 0, "The unlocked clock reached createBuffers");
+        native.clockLocked = true;
+        dispatch();
+        send();
+        requireVac(native.bufferCreations == 0, "Clock negotiation retried without a delay");
+        std::this_thread::sleep_for(asioClockRetryInterval);
+        dispatch();
+        send();
+        if (useVac) {
+            CallbackTiming timing;
+            native.tick(1, block, timing);
+        }
+        requireVac(native.bufferCreations == 1 && audit.nativeCheckedBytes() != 0,
+                   "The same input segment did not start after ASIO locked");
+        close();
+        requireVac(!useVac || vac.passed(), "VAC clock recovery left a failed output segment");
+        std::printf("verified_asio_clock backend=%s rate=48000 same_segment=1\n", useVac ? "vac" : "hifi");
+        return 0;
+    }
     play(1);
     begin(384000, 2);
     if (useVac) {
@@ -1123,6 +1169,8 @@ int runOutput(const wchar_t *driverId, long firstChannel, const wchar_t *capture
     Module module;
     auto wrapper = createXt(module, path, *output.Get(), driverId, launch);
     const auto rates = bridge::asio::querySupportedRates(*native.Get());
+    std::printf("asio route backend=%s driver_version=%ld first_channel=%ld second_channel=%ld\n",
+                useVac ? "vac" : "hifi", native->getDriverVersion(), firstChannel + 1, firstChannel + 2);
     std::printf("asio supported_rates %s\n", rates.csv.c_str());
     std::fflush(stdout);
     AsioOwner owner;
@@ -1290,7 +1338,7 @@ int wmain(int argc, wchar_t **argv) {
             const std::wstring_view backend = argv[2], scenario = argv[3];
             if ((backend == L"vac" || backend == L"hifi") &&
                 (scenario == L"cached" || scenario == L"fallback" || scenario == L"mismatch" ||
-                 scenario == L"invalid_parameter" || scenario == L"fatal")) {
+                 scenario == L"invalid_parameter" || scenario == L"fatal" || scenario == L"clock_lock")) {
                 return verifyAsioRate(backend == L"vac", scenario);
             }
         }

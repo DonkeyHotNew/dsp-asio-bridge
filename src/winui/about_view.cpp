@@ -28,6 +28,10 @@ void MainWindow::initializeAbout() {
     AboutRepositoryButton().Click([this](auto const &, auto const &) {
         openAboutLink(repository, L"MessageCouldNotOpenTheLinkInA");
     });
+    AboutExportDiagnosticsItem().Click([this](auto const &, auto const &) {
+        const bool exported = devices_.exportDiagnostics(BRIDGE_APP_VERSION);
+        AboutStatusText().Text(bridge::i18n::text(exported ? L"AboutDiagnosticsSaved" : L"AboutDiagnosticsFailed"));
+    });
     AboutReadmeItem().Click([this](auto const &, auto const &) { openAboutDocument(L"guide.html"); });
     AboutDependenciesItem().Click([this](auto const &, auto const &) { openAboutDocument(L"components.html"); });
     AboutAsioLicenseItem().Click([this](auto const &, auto const &) { openAboutDocument(L"asio-license.html"); });

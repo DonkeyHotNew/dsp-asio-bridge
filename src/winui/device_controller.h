@@ -62,6 +62,8 @@ class DeviceController {
     const EngineSnapshot &telemetry() const noexcept { return telemetry_; }
     std::wstring_view statusMessage() const noexcept;
     std::wstring_view statusDetails() const noexcept;
+    std::wstring_view negotiatedFormat() const noexcept;
+    bool exportDiagnostics(std::wstring_view version) { return hostLog_.exportDiagnostics(version); }
     bool showsVacFormatWarning() const noexcept;
     void detectEditor(const std::filesystem::path &path);
     bool hasEditor(const std::filesystem::path &path) const;
@@ -107,6 +109,7 @@ class DeviceController {
     EngineSnapshot telemetry_{};
     InputBackend backend_ = InputBackend::Unsupported;
     std::wstring statusDetails_;
+    std::wstring negotiatedFormat_;
     std::wstring formatWarningDetails_;
     std::wstring inputFormatIssue_;
     std::wstring clockIssue_;

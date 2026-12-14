@@ -19,7 +19,7 @@ struct StreamFormat {
     std::uint32_t capturePacketFrames = 0;
 };
 
-enum class EngineState { Idle, Buffering, Running, Reopening, UnsupportedRate, Error };
+enum class EngineState { Idle, Buffering, Running, Reopening, FifoTooSmall, AsioNoClock, UnsupportedRate, Error };
 
 struct EngineSnapshot {
     FifoConfig config;

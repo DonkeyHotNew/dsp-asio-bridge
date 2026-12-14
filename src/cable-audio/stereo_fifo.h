@@ -104,6 +104,8 @@ class StereoFifo {
         return true;
     }
 
+    void discardWarmup() noexcept { warmupFill_ = 0; }
+
     std::size_t warmupFill() const noexcept { return warmupFill_; }
 
     bool publishWarmup(std::size_t reserve) noexcept {

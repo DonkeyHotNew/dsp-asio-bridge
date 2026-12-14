@@ -39,6 +39,7 @@ class VacOutput final : public capture::Sink {
         }
         rate_ = format.Format.nSamplesPerSec;
         bits_ = bits;
+        validBits_ = valid;
         layout_ = *bytes;
         captureId_ = segment;
         std::printf("vac pcm_format capture=%llu rate=%lu container_bits=%u valid_bits=%u\n",
@@ -57,6 +58,14 @@ class VacOutput final : public capture::Sink {
         if (!segment.sourcePacketSeen) {
             segment.sourcePacketSeen = true;
             traceOutput(segment, "first_capture_packet");
+        }
+        if (segment.awaitingClock.load(std::memory_order_acquire)) {
+            wake_();
+            return;
+        }
+        if (segment.discardPreClockWarmup.exchange(false, std::memory_order_acq_rel)) {
+            segment.fifo.discardWarmup();
+            segment.capturePrefix = {};
         }
         if (!segment.published) {
             segment.warmupReceived += frames;
@@ -227,14 +236,18 @@ class VacOutput final : public capture::Sink {
 
     // Called on the STA. The producer only holds the mutex while publishing a pointer.
     void dispatch() {
-        if (desired() == active_) {
+        auto next = desired();
+        const bool retryClock = next && next == active_ && next->awaitingClock.load(std::memory_order_acquire);
+        if (next == active_ && (!retryClock || std::chrono::steady_clock::now() < clockRetryAt_)) {
             return;
         }
-        closeOutput();
+        if (!retryClock) {
+            closeOutput();
+        }
         if (failed_) {
             throw std::runtime_error("Could not close the previous VAC ASIO output");
         }
-        auto next = desired();
+        next = desired();
         if (!next) {
             return;
         }
@@ -253,17 +266,29 @@ class VacOutput final : public capture::Sink {
                     closeSuperseded(*next);
                     return;
                 }
+            } catch (const AsioClockUnavailable &) {
+                if (current()) {
+                    clockRetryAt_ = std::chrono::steady_clock::now() + asioClockRetryInterval;
+                    next->discardPreClockWarmup.store(true, std::memory_order_release);
+                    if (!next->awaitingClock.exchange(true, std::memory_order_acq_rel)) {
+                        std::puts("engine asio_no_clock");
+                        std::fflush(stdout);
+                    }
+                }
+                return;
             } catch (const UnsupportedSampleRateError &error) {
                 if (!current()) {
                     closeSuperseded(*next);
                     return;
                 }
                 next->unsupportedRate.store(true, std::memory_order_release);
+                next->awaitingClock.store(false, std::memory_order_release);
                 reject(*next, error.what());
                 return;
             }
             traceOutput(*next, "rate_end");
             next->rateAccepted.store(true, std::memory_order_release);
+            next->awaitingClock.store(false, std::memory_order_release);
         }
         if (delay_.count()) {
             std::printf("vac asio_delay capture=%llu output=%llu ns=%lld ms=%lld\n", next->captureId, next->id,
@@ -307,6 +332,7 @@ class VacOutput final : public capture::Sink {
         active_->startedPeriod.store(period, std::memory_order_release);
         std::printf("vac asio_started capture=%llu output=%llu rate=%lu period=%zu\n",
                     active_->captureId, active_->id, active_->rate, period);
+        target_.reportStreamFormat(active_->rate, active_->bits, active_->validBits);
         const auto leftType = target_.nativeType(0);
         const auto rightType = target_.nativeType(1);
         std::printf("vac asio_native_format capture=%llu output=%llu rate=%lu period=%zu "
@@ -368,10 +394,10 @@ class VacOutput final : public capture::Sink {
     static constexpr std::array<std::pair<DWORD, unsigned>, 3> auditFormats{{{96000, 24}, {44100, 16}, {96000, 24}}};
 
     struct Segment {
-        Segment(unsigned long long capture, unsigned long long output, DWORD hz, unsigned bitCount,
+        Segment(unsigned long long capture, unsigned long long output, DWORD hz, unsigned bitCount, unsigned validBitCount,
                 LONG value, size_t cap, size_t fill)
             : fifo(cap), captureId(capture), id(output), capacity(cap), prefill(fill), rate(hz),
-              bits(bitCount), settings(value) {}
+              bits(bitCount), validBits(validBitCount), settings(value) {}
 
         pcm::StereoFifo fifo;
         const unsigned long long captureId, id;
@@ -385,11 +411,11 @@ class VacOutput final : public capture::Sink {
         SilenceMeasurement measurement;
         FifoDrift drift;
         const DWORD rate;
-        const unsigned bits;
+        const unsigned bits, validBits;
         const LONG settings;
         unsigned discontinuities{}, timestampErrors{};
         std::atomic<bool> firstCallbackReported{}, firstFifoCallbackReported{};
-        std::atomic<bool> retired{}, unsupportedRate{}, rateAccepted{};
+        std::atomic<bool> retired{}, unsupportedRate{}, rateAccepted{}, awaitingClock{}, discardPreClockWarmup{};
         bool published{}, sourcePacketSeen{};
     };
 
@@ -509,7 +535,7 @@ class VacOutput final : public capture::Sink {
             throw std::runtime_error("Invalid FIFO configuration");
         }
         const auto frames = [this](unsigned ms) { return (size_t(rate_) * ms + 999) / 1000; };
-        auto next = std::make_shared<Segment>(captureId_, ++outputId_, rate_, bits_, settingsValue,
+        auto next = std::make_shared<Segment>(captureId_, ++outputId_, rate_, bits_, validBits_, settingsValue,
                                               frames(capacityMs), frames(prefillMs));
         const bool unsupported = !rateAccepted && rates_.rejects(rate_);
         next->unsupportedRate.store(unsupported, std::memory_order_relaxed);
@@ -556,6 +582,7 @@ class VacOutput final : public capture::Sink {
     const bool measureSilence_;
     ClockTrial *const trial_;
     const SupportedRates rates_;
+    std::chrono::steady_clock::time_point clockRetryAt_{};
     const bool fixture_;
     std::mutex mutex_;
     std::shared_ptr<Segment> desired_;
@@ -564,7 +591,7 @@ class VacOutput final : public capture::Sink {
     std::shared_ptr<Segment> active_;
     std::optional<FifoOutput> output_;
     DWORD rate_{};
-    unsigned bits_{};
+    unsigned bits_{}, validBits_{};
     std::chrono::steady_clock::time_point nextReport_{};
     pcm::SampleBytes layout_{};
     unsigned long long captureId_{}, outputId_{};
