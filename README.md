@@ -4,6 +4,8 @@
 
 DSP ASIO Bridge routes audio from a virtual cable to an ASIO output on Windows. It hosts a chain of your own VST3 plug-ins and can display the chain's frequency response. The interface and offline guide are available in English and Russian.
 
+![Devices in dark mode with an active 48 kHz, 24-bit VAC-to-ASIO stream](docs/images/en/devices-dark.png)
+
 ## Run 1.0.0
 
 - **Windows 11 x64.** Build 22000 or later.
@@ -22,6 +24,14 @@ Both packages are available on [GitHub Releases](https://github.com/DonkeyHotNew
 The installer and the bridge's own binaries have Authenticode status `NotSigned`. Windows may show a [SmartScreen warning](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) when an unsigned browser download is first opened. Compare the download's SHA-256 with the value on Releases, then use the included `SHA256SUMS` to verify the extracted or installed files.
 
 On first launch, review the Windows App SDK terms. On **Devices**, choose the input, ASIO driver and stereo output pair, then select **Start**. The offline guide is available from **About**.
+
+## Plug-ins and frequency response
+
+On **Plugin chain**, add and order your own x64 VST3 plug-ins. Open **Frequency response** to see their combined effect. The example shows three enabled plug-ins at 48 kHz.
+
+![Plugin chain in dark mode with three enabled VST3 plug-ins](docs/images/en/plugins-dark.png)
+
+![Measured frequency response of the same three plug-ins at 48 kHz](docs/images/en/response-dark.png)
 
 ## Build from source
 
