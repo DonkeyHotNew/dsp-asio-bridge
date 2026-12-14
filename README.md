@@ -4,7 +4,7 @@
 
 DSP ASIO Bridge routes audio from a virtual cable to an ASIO output on Windows. It hosts a chain of your own VST3 plug-ins and can display the chain's frequency response. The interface and offline guide are available in English and Russian.
 
-![Devices with an active 48 kHz, 24-bit VAC-to-ASIO stream and the VAC calibration button](docs/images/en/devices-dark.png)
+[![Devices with an active 48 kHz, 24-bit VAC-to-ASIO stream and the VAC calibration button](https://raw.githubusercontent.com/DonkeyHotNew/dsp-asio-bridge/b08d37ee15a61bd660ae5c80f9f9fbdefb35e31b/docs/images/en/devices-dark.png)](docs/images/en/devices-dark.png)
 
 ## Run 1.0.0
 
@@ -37,9 +37,9 @@ For Virtual Audio Cable (VAC), stop the stream and select **VAC calibration** on
 
 On **Plugin chain**, add and order your own x64 VST3 plug-ins. Open **Frequency response** to see their combined effect. The example shows three enabled plug-ins at 48 kHz.
 
-![Plugin chain in dark mode with three enabled VST3 plug-ins](docs/images/en/plugins-dark.png)
+[![Plugin chain in dark mode with three enabled VST3 plug-ins](https://raw.githubusercontent.com/DonkeyHotNew/dsp-asio-bridge/b08d37ee15a61bd660ae5c80f9f9fbdefb35e31b/docs/images/en/plugins-dark.png)](docs/images/en/plugins-dark.png)
 
-![Measured frequency response of the same three plug-ins at 48 kHz](docs/images/en/response-dark.png)
+[![Measured frequency response of the same three plug-ins at 48 kHz](https://raw.githubusercontent.com/DonkeyHotNew/dsp-asio-bridge/b08d37ee15a61bd660ae5c80f9f9fbdefb35e31b/docs/images/en/response-dark.png)](docs/images/en/response-dark.png)
 
 ## Build from source
 
