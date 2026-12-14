@@ -4,6 +4,12 @@
 
 DSP ASIO Bridge routes audio from a virtual cable to an ASIO output on Windows. It hosts a chain of your own VST3 plug-ins and can display the chain's frequency response. The interface and offline guide are available in English and Russian.
 
+<p align="center">
+  <a href="docs/images/en/devices-dark.png">
+    <img src="https://raw.githubusercontent.com/DonkeyHotNew/dsp-asio-bridge/b08d37ee15a61bd660ae5c80f9f9fbdefb35e31b/docs/images/en/devices-dark.png" width="764" alt="Devices with an active 48 kHz, 24-bit VAC-to-ASIO stream and the VAC calibration button">
+  </a>
+</p>
+
 ## Run 1.0.3
 
 - **Windows 11 x64.** Build 22000 or later.
@@ -29,6 +35,12 @@ On **FIFO buffer**, set the capacity and startup threshold for the selected ASIO
 
 For Virtual Audio Cable (VAC), stop the stream and select **VAC calibration** on **Devices** to measure drift and verify corrections automatically for the 44.1 and 48 kHz sample rate families. The bridge saves the corrections per ASIO driver and applies the matching setting when a VAC stream starts or changes format.
 
+<p align="center">
+  <a href="docs/images/en/fifo-dark.png">
+    <img src="docs/images/en/fifo-dark.png" width="764" alt="FIFO buffer during an active stream, with fill level, underrun and overrun counts, and measured drift">
+  </a>
+</p>
+
 ## Plug-ins and frequency response
 
 On **Plugin chain**, add and order your own x64 VST3 plug-ins.
@@ -36,6 +48,18 @@ On **Plugin chain**, add and order your own x64 VST3 plug-ins.
 The bridge supports native graphical user interfaces (GUIs) for VST3 plug-ins. If a plug-in provides an editor, select **Open editor** in its row to open the plug-in's own interface in a separate window.
 
 Open **Frequency response** to see their combined effect. The example shows three enabled plug-ins at 48 kHz.
+
+<p align="center">
+  <a href="docs/images/en/plugins-dark.png">
+    <img src="https://raw.githubusercontent.com/DonkeyHotNew/dsp-asio-bridge/b08d37ee15a61bd660ae5c80f9f9fbdefb35e31b/docs/images/en/plugins-dark.png" width="764" alt="Plugin chain in dark mode with three enabled VST3 plug-ins">
+  </a>
+</p>
+
+<p align="center">
+  <a href="docs/images/en/response-dark.png">
+    <img src="https://raw.githubusercontent.com/DonkeyHotNew/dsp-asio-bridge/b08d37ee15a61bd660ae5c80f9f9fbdefb35e31b/docs/images/en/response-dark.png" width="764" alt="Measured frequency response of the same three plug-ins at 48 kHz">
+  </a>
+</p>
 
 ## Build from source
 
@@ -73,3 +97,5 @@ If you find DSP ASIO Bridge useful and want to support its development:
 
 - [Support on Ko-fi](https://ko-fi.com/donkeyhotnew/tip) (International / PayPal / Cards)
 - [Support on Boosty](https://boosty.to/donkeyhotnew/donate) (Cards / MIR)
+
+<!-- markdownlint-configure-file { "MD033": { "allowed_elements": ["p", "a", "img"] } } -->
