@@ -4,7 +4,7 @@
 
 DSP ASIO Bridge routes audio from a virtual cable to an ASIO output on Windows. It hosts a chain of your own VST3 plug-ins and can display the chain's frequency response. The interface and offline guide are available in English and Russian.
 
-![Devices in dark mode with an active 48 kHz, 24-bit VAC-to-ASIO stream](docs/images/en/devices-dark.png)
+![Devices with an active 48 kHz, 24-bit VAC-to-ASIO stream and the VAC calibration button](docs/images/en/devices-dark.png)
 
 ## Run 1.0.0
 
@@ -24,6 +24,14 @@ Both packages are available on [GitHub Releases](https://github.com/DonkeyHotNew
 The installer and the bridge's own binaries have Authenticode status `NotSigned`. Windows may show a [SmartScreen warning](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) when an unsigned browser download is first opened. Compare the download's SHA-256 with the value on Releases, then use the included `SHA256SUMS` to verify the extracted or installed files.
 
 On first launch, review the Windows App SDK terms. On **Devices**, choose the input, ASIO driver and stereo output pair, then select **Start**. The offline guide is available from **About**.
+
+## FIFO buffer and clock drift
+
+On **FIFO buffer**, set the capacity and startup threshold for the selected ASIO driver. While audio is running, the tab shows the fill level, underruns, overruns, and the estimated clock drift in ppm for Virtual Audio Cable or VB-Audio Hi-Fi Cable.
+
+For Virtual Audio Cable (VAC), stop the stream and select **VAC calibration** on **Devices** to measure drift and verify corrections automatically for the 44.1 and 48 kHz sample rate families. The bridge saves the corrections per ASIO driver and applies the matching setting when a VAC stream starts or changes format.
+
+![FIFO buffer during an active stream, with fill level, underrun and overrun counts, and measured drift](docs/images/en/fifo-dark.png)
 
 ## Plug-ins and frequency response
 
