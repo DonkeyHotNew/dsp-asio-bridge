@@ -43,7 +43,11 @@ For Virtual Audio Cable (VAC), stop the stream and select **VAC calibration** on
 
 ## Plug-ins and frequency response
 
-On **Plugin chain**, add and order your own x64 VST3 plug-ins. Open **Frequency response** to see their combined effect. The example shows three enabled plug-ins at 48 kHz.
+On **Plugin chain**, add and order your own x64 VST3 plug-ins.
+
+The bridge supports native graphical user interfaces (GUIs) for VST3 plug-ins. If a plug-in provides an editor, select **Open editor** in its row to open the plug-in's own interface in a separate window.
+
+Open **Frequency response** to see their combined effect. The example shows three enabled plug-ins at 48 kHz.
 
 <p align="center">
   <a href="docs/images/en/plugins-dark.png">
