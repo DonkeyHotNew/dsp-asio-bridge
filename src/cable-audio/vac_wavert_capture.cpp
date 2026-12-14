@@ -99,14 +99,16 @@ KsHandle openVacWaveRtFilter(IMMDevice &endpoint) {
     return KsHandle(handle);
 }
 
-WaveRtCapture::WaveRtCapture(HANDLE filter, const WAVEFORMATEXTENSIBLE &format, unsigned overflows)
+WaveRtCapture::WaveRtCapture(HANDLE filter, const WAVEFORMATEXTENSIBLE &format, vac::CableCounters counters,
+                             unsigned bufferMs)
     : ioEvent_(makeEvent(true)), notifyEvent_(makeEvent(false)), pin_(openPin(filter, format)),
       bytesPerSecond_(format.Format.nSamplesPerSec * format.Format.nBlockAlign),
-      blockAlign_(format.Format.nBlockAlign), overflows_(overflows) {
-    const ULONG requested = (format.Format.nSamplesPerSec / 50) * blockAlign_;
+      blockAlign_(format.Format.nBlockAlign),
+      requestedBytes_(static_cast<UINT32>(UINT64{format.Format.nSamplesPerSec} * bufferMs / 1000) * blockAlign_),
+      counters_(counters), pendingCounters_{counters.periodMs} {
     KSRTAUDIO_BUFFER_PROPERTY_WITH_NOTIFICATION notify{};
     notify.Property = {KSPROPSETID_RtAudio, KSPROPERTY_RTAUDIO_BUFFER_WITH_NOTIFICATION, KSPROPERTY_TYPE_GET};
-    notify.RequestedBufferSize = requested;
+    notify.RequestedBufferSize = requestedBytes_;
     notify.NotificationCount = 2;
     KSRTAUDIO_BUFFER ring{};
     DWORD bytes{};
@@ -115,7 +117,7 @@ WaveRtCapture::WaveRtCapture(HANDLE filter, const WAVEFORMATEXTENSIBLE &format, 
     if (!supportsNotify) {
         KSRTAUDIO_BUFFER_PROPERTY plain{};
         plain.Property = {KSPROPSETID_RtAudio, KSPROPERTY_RTAUDIO_BUFFER, KSPROPERTY_TYPE_GET};
-        plain.RequestedBufferSize = requested;
+        plain.RequestedBufferSize = requestedBytes_;
         check(property(pin_.get(), ioEvent_.get(), &plain, sizeof(plain), &ring, sizeof(ring), bytes),
               "Map VAC WaveRT buffer");
     }
@@ -170,31 +172,39 @@ UINT64 WaveRtCapture::writeOffset() {
     return offset.WriteOffset - offset.WriteOffset % blockAlign_;
 }
 
-void WaveRtCapture::observeOverflows(unsigned count) noexcept {
-    discontinuity_ |= count > overflows_;
-    overflows_ = count;
+vac::CableCounterDelta WaveRtCapture::observeCounters(const vac::CableCounters &counters) noexcept {
+    const auto delta = vac::counterDelta(counters_, counters);
+    counters_ = counters;
+    pendingCounters_.add(delta);
+    return delta;
 }
 
-bool WaveRtCapture::read(Sink *sink) {
+WaveRtRead WaveRtCapture::read(Sink *sink) {
     const auto offset = writeOffset();
     const auto now = std::chrono::steady_clock::now();
     const auto capacity = UINT64{bufferBytes_};
     const auto old = previousOffset_;
-    const bool cursorReset = absolute_ && offset < old;
-    absolute_ |= offset >= capacity;
-    const auto delta = absolute_ ? (cursorReset ? 0 : offset - old) : (offset + capacity - old) % capacity;
-    const auto agedOut = !absolute_ &&
-        std::chrono::duration<double>(now - lastRead_).count() >= double(bufferBytes_) / bytesPerSecond_;
+    const auto elapsed = now - lastRead_;
+    const auto aged = std::chrono::duration<double>(elapsed).count() >= double(bufferBytes_) / bytesPerSecond_;
+    const auto counters = std::exchange(pendingCounters_, vac::CableCounterDelta{counters_.periodMs});
+    const auto position = classifyWaveRtPosition(old, offset, capacity, absolute_, aged, counters.overflows != 0);
+    absolute_ = position.absolute;
     previousOffset_ = offset;
     lastRead_ = now;
-    if (cursorReset || agedOut || delta >= capacity) {
-        position_ += (delta + (agedOut ? capacity : 0)) / blockAlign_;
+    WaveRtRead result;
+    if (position.gap != WaveRtGap::None) {
         discontinuity_ = true;
-        return false;
+        result.discontinuity.emplace(WaveRtDiscontinuity{
+            position.gap, position.deltaBytes / blockAlign_, bufferBytes_ / blockAlign_,
+            std::chrono::duration_cast<std::chrono::milliseconds>(elapsed), counters});
+        if (position.gap != WaveRtGap::VacOverflow) {
+            position_ += (position.deltaBytes + (position.gap == WaveRtGap::AgedOut ? capacity : 0)) / blockAlign_;
+            return result;
+        }
     }
-    const auto pendingBytes = static_cast<UINT32>(delta);
+    const auto pendingBytes = static_cast<UINT32>(position.deltaBytes);
     if (!pendingBytes) {
-        return false;
+        return result;
     }
     const auto frames = pendingBytes / blockAlign_;
     const auto start = static_cast<UINT32>(old % capacity);
@@ -214,6 +224,7 @@ bool WaveRtCapture::read(Sink *sink) {
         sink->packetReleased();
     }
     position_ += frames;
-    return true;
+    result.packet = true;
+    return result;
 }
 } // namespace bridge::capture

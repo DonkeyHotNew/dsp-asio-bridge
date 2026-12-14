@@ -161,6 +161,13 @@ class VacOutput final : public capture::Sink {
         packetReleased();
     }
 
+    void vacCounters(const vac::CableCounterDelta &delta) noexcept override {
+        vacPeriodMs_ = delta.periodMs;
+        if (producer_) {
+            producer_->vacCounters.add(delta);
+        }
+    }
+
     void packetReleased() noexcept override {
         if (!retired_) {
             return;
@@ -182,7 +189,7 @@ class VacOutput final : public capture::Sink {
             "vac fifo capture=%llu output=%llu startup_received_frames=%llu startup_retained_frames=%llu "
             "startup_discarded_frames=%llu overruns_before_first_callback=%llu underruns=%llu "
             "overruns=%llu discontinuities=%u timestamp_errors=%u superseded_frames=%llu "
-            "unsupported_frames=%llu startup_failure=%s\n",
+            "unsupported_frames=%llu startup_failure=%s vac_period_ms=%u vac_overflows=%llu vac_underflows=%llu\n",
             segment.captureId, segment.id, static_cast<unsigned long long>(segment.warmupReceived),
             static_cast<unsigned long long>(segment.warmupKept), static_cast<unsigned long long>(discarded),
             static_cast<unsigned long long>(segment.overrunsBeforeFirstCallback),
@@ -190,7 +197,9 @@ class VacOutput final : public capture::Sink {
             segment.discontinuities, segment.timestampErrors, static_cast<unsigned long long>(superseded),
             static_cast<unsigned long long>(unsupported && !segment.warmupFailure ? segment.warmupReceived
                                                                                   : 0),
-            segment.warmupFailure ? segment.warmupFailure : "-");
+            segment.warmupFailure ? segment.warmupFailure : "-", segment.vacCounters.periodMs,
+            static_cast<unsigned long long>(segment.vacCounters.overflows),
+            static_cast<unsigned long long>(segment.vacCounters.underflows));
         retired_.reset();
     }
 
@@ -201,7 +210,8 @@ class VacOutput final : public capture::Sink {
                                        "first_packet", "blocked", "current_mismatch", "formats_match",
                                        "clock_applied", "clock_error", "pb_paused", "pb_observed",
                                        "recording_open", "recording_close_begin", "unsupported_input_format",
-                                       "multiple_playback_streams"};
+                                       "multiple_playback_streams", "wavert_buffer", "wavert_discontinuity"};
+        static_assert(std::size(states) == static_cast<size_t>(capture::State::WaveRtDiscontinuity) + 1);
         const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(notice.time.time_since_epoch()).count();
         std::printf("vac %s capture=%llu ns=%lld %.*ls\n", states[static_cast<size_t>(notice.state)],
                     static_cast<unsigned long long>(notice.segment), static_cast<long long>(ns),
@@ -416,6 +426,7 @@ class VacOutput final : public capture::Sink {
         const unsigned bits, validBits;
         const LONG settings;
         unsigned discontinuities{}, timestampErrors{};
+        vac::CableCounterDelta vacCounters;
         std::atomic<bool> firstCallbackReported{}, firstFifoCallbackReported{};
         std::atomic<bool> retired{}, unsupportedRate{}, rateAccepted{}, awaitingClock{}, discardPreClockWarmup{};
         bool published{}, sourcePacketSeen{};
@@ -539,6 +550,7 @@ class VacOutput final : public capture::Sink {
         const auto frames = [this](unsigned ms) { return (size_t(rate_) * ms + 999) / 1000; };
         auto next = std::make_shared<Segment>(captureId_, ++outputId_, rate_, bits_, validBits_, settingsValue,
                                               frames(capacityMs), frames(prefillMs));
+        next->vacCounters.periodMs = vacPeriodMs_;
         const bool unsupported = !rateAccepted && rates_.rejects(rate_);
         next->unsupportedRate.store(unsupported, std::memory_order_relaxed);
         next->rateAccepted.store(rateAccepted, std::memory_order_relaxed);
@@ -594,7 +606,7 @@ class VacOutput final : public capture::Sink {
     std::shared_ptr<Segment> active_;
     std::optional<FifoOutput> output_;
     DWORD rate_{};
-    unsigned bits_{}, validBits_{};
+    unsigned bits_{}, validBits_{}, vacPeriodMs_{};
     std::chrono::steady_clock::time_point nextReport_{};
     pcm::SampleBytes layout_{};
     unsigned long long captureId_{}, outputId_{};

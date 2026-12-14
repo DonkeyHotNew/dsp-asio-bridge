@@ -10,7 +10,7 @@ DSP ASIO Bridge передаёт звук из виртуального кабе
   </a>
 </p>
 
-## Запуск 1.0.3
+## Запуск 1.0.5
 
 - **Windows 11 x64.** Сборка 22000 или новее.
 - **Microsoft Visual C++ Redistributable v14 (x64).** Обязательный компонент. Выберите `vc_redist.x64.exe` на официальной [странице Microsoft](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) или воспользуйтесь [прямой ссылкой на x64](https://aka.ms/vc14/vc_redist.x64.exe).
@@ -18,7 +18,7 @@ DSP ASIO Bridge передаёт звук из виртуального кабе
 - **Аудиодрайверы.** Для ввода отдельно установите [Virtual Audio Cable](https://vac.muzychenko.net/en/download.htm) или [VB-Audio Hi-Fi Cable](https://vb-audio.com/Cable/), для вывода — x64 ASIO-драйвер от производителя ЦАП или аудиоинтерфейса.
 - **Необязательные VST3-плагины.** Пользовательские x64 `.vst3` устанавливаются отдельно. Подборка готовых плагинов в комплект не входит.
 
-Оба пакета доступны на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.3).
+Оба пакета доступны на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.5).
 
 | Пакет | Как запустить |
 | --- | --- |
@@ -68,7 +68,7 @@ DSP ASIO Bridge передаёт звук из виртуального кабе
 Откройте Windows PowerShell, клонируйте тег выпуска и запустите сборку.
 
 ```powershell
-git clone --branch v1.0.3 --depth 1 https://github.com/DonkeyHotNew/dsp-asio-bridge.git
+git clone --branch v1.0.5 --depth 1 https://github.com/DonkeyHotNew/dsp-asio-bridge.git
 Set-Location dsp-asio-bridge
 
 $sdk = .\tools\packaging\Stage-Portable.ps1 -PrepareInputs
@@ -89,7 +89,7 @@ cmake --build --preset windows-x64-ui-release
 
 Код моста распространяется по [GPL-3.0-only](LICENSE), с [дополнительным разрешением](LICENSE-WINDOWS-APP-SDK-EXCEPTION.txt) для Windows App SDK. См. [зависимости](DEPENDENCIES.ru.md), [сторонние уведомления](dsp_asio_bridge/THIRD-PARTY-NOTICES.txt) и [историю изменений](CHANGELOG.md).
 
-В бинарных пакетах есть папка `sources`. Полный архив `DspAsioBridge-1.0.3-corresponding-source.zip` доступен на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.3).
+В бинарных пакетах есть папка `sources`. Полный архив `DspAsioBridge-1.0.5-corresponding-source.zip` доступен на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.5).
 
 ## Поддержка проекта
 

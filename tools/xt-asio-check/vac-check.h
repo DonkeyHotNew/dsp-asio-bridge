@@ -5,6 +5,7 @@
 #include "test-target.h"
 #include "vac_capture.h"
 #include "vac-output.h"
+#include "vac_wavert_capture.h"
 
 #include <future>
 
@@ -148,6 +149,11 @@ inline int verifyVacCore() {
     vac::PollCadence cadence;
     requireVac(cadence.interval(now) == 20ms && !cadence.observe(1, now) && cadence.interval(now) == 1ms,
                "VAC active cadence");
+    const auto afterSlowPoll = now + 3800us;
+    requireVac(now + 1ms < afterSlowPoll && cadence.nextPoll(afterSlowPoll, {}) == afterSlowPoll + 1ms &&
+                   cadence.nextPoll(afterSlowPoll, now + 2ms) == afterSlowPoll + 1ms &&
+                   cadence.nextPoll(afterSlowPoll, afterSlowPoll + 400us) == afterSlowPoll + 400us,
+               "VAC slow poll must leave time to wait for a packet; clamp only future retries");
     requireVac(cadence.observe(0, now) && !cadence.observe(0, now + 500ms) &&
                    cadence.interval(now + 749ms) == 1ms && cadence.interval(now + 750ms) == 20ms &&
                    !cadence.observe(1, now + 751ms) && cadence.interval(now + 751ms) == 1ms,
@@ -157,6 +163,29 @@ inline int verifyVacCore() {
     cadence.keepFast(now);
     requireVac(cadence.interval(now + 749ms) == 1ms && cadence.interval(now + 750ms) == 20ms,
                "VAC fast cadence after a paused Playback");
+    requireVac(cadence.nextPoll(now + 751ms, {}) == now + 771ms, "VAC hysteresis uses the completion time");
+
+    using capture::classifyWaveRtPosition;
+    using capture::WaveRtGap;
+    constexpr auto wrapped = classifyWaveRtPosition(90, 10, 100, false, false, false);
+    requireVac(wrapped.gap == WaveRtGap::None && wrapped.deltaBytes == 20 && !wrapped.absolute,
+               "VAC normal modulo wrap is not a discontinuity");
+    constexpr auto reset = classifyWaveRtPosition(190, 10, 100, true, true, true);
+    requireVac(reset.gap == WaveRtGap::CursorReset && reset.deltaBytes == 0 && reset.absolute,
+               "VAC absolute cursor reset takes precedence over counter increments");
+    constexpr auto aged = classifyWaveRtPosition(90, 10, 100, false, true, true);
+    requireVac(aged.gap == WaveRtGap::AgedOut && aged.deltaBytes == 20,
+               "VAC modulo cursor with an expired ring must discard the packet");
+    constexpr auto fullDelta = classifyWaveRtPosition(20, 120, 100, false, true, true);
+    requireVac(fullDelta.gap == WaveRtGap::DeltaOverflow && fullDelta.deltaBytes == 100 && fullDelta.absolute,
+               "VAC full absolute ring delta is an overflow, even on the first absolute offset");
+    constexpr auto vacOverflow = classifyWaveRtPosition(150, 174, 100, true, true, true);
+    requireVac(vacOverflow.gap == WaveRtGap::VacOverflow && vacOverflow.deltaBytes == 24,
+               "VAC driver overflow with readable audio must mark the packet without discarding the valid delta");
+    auto counters = vac::counterDelta({3, 100, 200}, {3, 101, 204});
+    counters.add(vac::counterDelta({3, 101, 204}, {3, 0, 205}));
+    requireVac(counters.periodMs == 3 && counters.overflows == 1 && counters.underflows == 5,
+               "VAC diagnostics use deltas and do not interpret a counter reset as packet loss");
 
     const auto format = wasapi::pcm(44100, 16, 16);
     const auto other = wasapi::pcm(96000, 24, 24);

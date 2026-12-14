@@ -4,10 +4,10 @@
 
 | Version | Supported |
 | --- | --- |
-| 1.0.0 | Yes |
+| 1.0.x | Yes |
 
 ## Reporting a Vulnerability
 
-Contact the project maintainer on GitHub (@DonkeyHotNew) to arrange a private reporting channel. If you reach out in a public thread, ask how to get in touch privately.
+Use [GitHub Private Vulnerability Reporting](https://github.com/DonkeyHotNew/dsp-asio-bridge/security/advisories/new) to report a vulnerability. Do not disclose vulnerability details in public issues.
 
 Share vulnerability details only in the private channel. Include the affected version and package type, your Windows build, the potential impact, and any relevant logs with personal information and secrets removed.

@@ -27,6 +27,11 @@ class PollCadence {
         return active_ || now < fastUntil_ ? std::chrono::milliseconds(1) : std::chrono::milliseconds(20);
     }
 
+    Clock::time_point nextPoll(Clock::time_point after, Clock::time_point retryAt) const noexcept {
+        const auto deadline = after + interval(after);
+        return retryAt > after ? (std::min)(deadline, retryAt) : deadline;
+    }
+
     void unavailable() noexcept {
         active_ = false;
         fastUntil_ = Clock::time_point::min();

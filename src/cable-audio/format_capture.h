@@ -7,7 +7,10 @@
 #include <optional>
 #include <string_view>
 
-namespace bridge::vac { struct ClockProfile; }
+namespace bridge::vac {
+struct CableCounterDelta;
+struct ClockProfile;
+}
 
 namespace bridge::capture {
 enum class Backend { HiFiEtw, Vac };
@@ -35,6 +38,8 @@ enum class State {
     RecordingCloseBegin,
     UnsupportedInputFormat,
     MultiplePlaybackStreams,
+    WaveRtBuffer,
+    WaveRtDiscontinuity,
 };
 
 struct Notice {
@@ -67,6 +72,7 @@ class Sink {
     }
     virtual void packet(const BYTE *data, UINT32 frames, DWORD flags, std::optional<UINT64> position) = 0;
     virtual void packetReleased() {}
+    virtual void vacCounters(const vac::CableCounterDelta &) noexcept {}
     virtual void end() noexcept = 0;
     virtual std::chrono::milliseconds finalCaptureTime() const noexcept = 0;
     virtual void ready() {}

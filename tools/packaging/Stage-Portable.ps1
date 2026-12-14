@@ -291,7 +291,9 @@ try {
     foreach ($entry in Get-ChildItem -LiteralPath $ui) {
         if ($entry.PSIsContainer) {
             if ($entry.Name -in 'en-US', 'ru-RU', 'Microsoft.UI.Xaml') {
-                Copy-Item -LiteralPath $entry.FullName -Destination $app -Recurse
+                # Give the ZIP a canonical locale path even if the WinUI runtime supplies 'en-us'.
+                $name = if ($entry.Name -eq 'en-US') { 'en-US' } else { $entry.Name }
+                Copy-Item -LiteralPath $entry.FullName -Destination (Join-Path $app $name) -Recurse
             }
         } elseif ($entry.Extension -match '^\.(dll|exe|xbf|pri|winmd|manifest)$' -and
                   $entry.Name -notmatch $unusedRuntime) {
@@ -383,8 +385,8 @@ try {
     New-BridgeZip -Archive $zip -Directory $stage -Members (Get-ChildItem -LiteralPath $stage -Name | Sort-Object)
     $portableZip = [IO.Compression.ZipFile]::OpenRead($zip)
     try {
-        foreach ($path in 'docs/guide.html', 'docs/guide.en.html', 'app/en-us/Resources.resw', 'app/ru-RU/Resources.resw') {
-            $entry = $portableZip.Entries | Where-Object FullName -eq $path | Select-Object -First 1
+        foreach ($path in 'docs/guide.html', 'docs/guide.en.html', 'app/en-US/Resources.resw', 'app/ru-RU/Resources.resw') {
+            $entry = $portableZip.Entries | Where-Object FullName -ceq $path | Select-Object -First 1
             if (!$entry) { throw "ZIP is missing $path." }
             $stream = $entry.Open()
             try {

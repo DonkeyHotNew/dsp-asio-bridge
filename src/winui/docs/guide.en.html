@@ -38,6 +38,7 @@
       <li>Enable exclusive mode in the player. The default endpoint names are <strong>Hi-Fi Cable Input</strong> in the player and <strong>Hi-Fi Cable Output</strong> in the bridge.</li>
       <li>Select the ASIO driver and output stereo pair, then select <strong>Start</strong>.</li>
     </ol>
+    <p>The bridge is not tied to a particular player. For Hi-Fi Cable, start the signal path before playback so the bridge can detect the stream opening.</p>
     <p>The bridge restores the last input and stereo pair at launch. If the input is missing, refresh and select it again. The input badge shows whether the bridge captures audio from Virtual Audio Cable through WaveRT Kernel Streaming or from VB-Audio Hi-Fi Cable through WASAPI. The bridge reads the Virtual Audio Cable line state through API v7.</p>
     <p>If the current Virtual Audio Cable line format differs from the playback format, output pauses and capture is released. Hover over <strong>Current VAC format differs</strong> to see both formats. Output resumes when the formats agree and capture reopens.</p>
     <h3 id="vac-calibration">Calibrate Virtual Audio Cable for an ASIO device</h3>
@@ -45,7 +46,7 @@
     <p>After a successful test, the bridge saves both corrections by ASIO driver CLSID in <code>%LOCALAPPDATA%\dsp_asio_bridge\vac-clock.ini</code>. The correction for the 44.1 or 48 kHz family is applied and read back at stream start and after format changes. The original line correction applies to rates outside those families and is restored on stop. For an uncalibrated line, use <code>Clock corr ratio = 100%</code> in the <a href="https://vac.muzychenko.net/en/manual/ctlpan.htm">Virtual Audio Cable control panel</a>.</p>
     <p>Supported ASIO output types are <code>ASIOSTInt16LSB</code> (2 bytes per sample), <code>ASIOSTInt24LSB</code> (3), and <code>ASIOSTInt32LSB</code> (4). Narrowing preserves the most significant bits. If the stereo pair list is empty, check the device status and <code>asio-host.log</code>.</p>
     <p>The DAC output badge appears on Devices and FIFO buffer. A dimmed speaker with a red slash means output is inactive. A bright speaker with a red slash indicates silent output during a test or calibration. A speaker with green sound waves indicates active output.</p>
-    <p>The bridge starts a new log on launch. Records start with local Windows time in <code>YYYY-MM-DD HH:MM:SS.mmm</code> format. After <code>[engine telemetry]</code>, the log retains up to 36,000 <code>engine running</code> samples, about an hour at the normal interval. For Virtual Audio Cable transitions, <code>vac pb_observed</code> records Playback observations, <code>vac recording_open</code> records WaveRT capture, and <code>vac output_stage</code> records ASIO and FIFO startup. Use the monotonic <code>ns</code> fields for durations.</p>
+    <p>The bridge starts a new log on launch. Records start with local Windows time in <code>YYYY-MM-DD HH:MM:SS.mmm</code> format. After <code>[engine telemetry]</code>, the log retains up to 36,000 <code>engine running</code> samples, about an hour at the normal interval. For Virtual Audio Cable transitions, <code>vac pb_observed</code> records Playback observations, <code>vac recording_open</code> records WaveRT capture, and <code>vac output_stage</code> records ASIO and FIFO startup. <code>vac wavert_buffer</code> records the requested and allocated ring size. <code>vac wavert_discontinuity</code> records the reason, gap and VAC counter deltas when a break occurs. The <code>vac fifo</code> summary reports VAC and bridge FIFO counters separately. Use the monotonic <code>ns</code> fields for durations.</p>
     <p><strong>Control panel</strong> opens the selected driver's panel. While streaming, the request goes to the running driver instance. <strong>Stop</strong> stops capture and output. The Devices tab shows the sample rate, PCM container width, and ASIO period in frames.</p>
     <h3 id="audio-formats">Input and output formats</h3>
     <ul>
@@ -59,6 +60,8 @@
     <h3 id="unsupported-rate">Unsupported sample rate</h3>
     <p>If ASIO rejects a rate, hover over the status on the Devices or FIFO buffer tab for the current input format and any reported supported rates. Output pauses and the FIFO remains empty. Leave the signal path running. Output resumes automatically on a supported stream. Opening Frequency response while the rate is unsupported uses 96 kHz for the measurement.</p>
     <p>Minimizing keeps the bridge running in the notification area. Select its icon to restore the window, or right-click for <strong>Show</strong> and <strong>Exit</strong>. Launching the app again restores the existing window.</p>
+    <p>If the ASIO driver reports no clock during rate negotiation, the bridge shows “Waiting for ASIO clock” and retries while the input stream remains active. This is separate from an unsupported rate.</p>
+    <p>While the stream is active, hover over the PCM container value on the Devices tab to see the capture rate, valid bits, container width and native format of each selected ASIO channel.</p>
   </section>
   <section id="fifo">
     <h2>FIFO buffer</h2>
@@ -66,6 +69,7 @@
     <p>During a Virtual Audio Cable transition, the new FIFO fills while ASIO is reconfigured. Output requires a confirmed sample rate, sufficient prefill, and room for one ASIO period. If there is not enough room, output stays closed and the reason is recorded in <code>asio-host.log</code>.</p>
     <p>Settings are stored per ASIO driver. Select the driver on Devices before editing. Drivers without a saved profile use the default settings. The gauge shows the fill level and a marker for the startup threshold. Underruns mean ASIO requested more frames than were available; overruns mean captured frames did not fit.</p>
     <p>The capture thread requests MMCSS priority when available and records the result in the log. Drift appears after about ten seconds of usable data and updates once per second. A positive value means the FIFO is filling; a negative value means it is draining. A format change or discontinuity restarts the estimate. With Virtual Audio Cable, the display shows residual drift after the <a href="#vac-calibration">clock correction</a>.</p>
+    <p>If you see “FIFO too small”, increase the capacity on the FIFO buffer tab and select Apply. The bridge does not increase the capacity automatically.</p>
   </section>
   <section id="plugins">
     <h2>Plugin chain</h2>
@@ -82,13 +86,9 @@
   <section id="about">
     <h2>About</h2>
     <p>About shows the version, build, guide, licenses, and settings folder. The bridge writes its logs and INI settings in ASCII without a BOM. Non-ASCII input data is escaped on disk; device labels and paths in the UI retain their original spelling. The new format does not migrate older files.</p>
+    <p>On the About tab, select Documentation and licenses → Export diagnostics. The <code>asio-diagnostics.txt</code> file in the settings folder contains selected records from the current and previous sessions: driver version, stereo pair, signal-path state and capture counters, without plug-in paths or settings files.</p>
   </section>
-  <footer><a href="components.en.html">Component licenses</a><a href="signature.en.html">Digital signature</a></footer>
+  <footer><a href="components.en.html">Component licenses</a><a href="signature.en.html">Verify the package</a></footer>
 </main>
-    <p>If you see “FIFO too small”, increase the capacity on the FIFO buffer tab and select Apply. The bridge does not increase the capacity automatically.</p>
-    <p>If the ASIO driver reports no clock during rate negotiation, the bridge shows “Waiting for ASIO clock” and retries while the input stream remains active. This is separate from an unsupported rate.</p>
-    <p>If you see “FIFO too small”, increase the capacity on the FIFO buffer tab and select Apply. The bridge does not increase the capacity automatically.</p>
-    <p>On the About tab, select Documentation and licenses → Export diagnostics. The <code>asio-diagnostics.txt</code> file in the settings folder contains selected records from the current and previous sessions: driver version, stereo pair and signal-path state, without plug-in paths or settings files.</p>
-    <p>While the stream is active, hover over the PCM container value on the Devices tab to see the capture rate, valid bits, container width and native format of each selected ASIO channel.</p>
 </body>
 </html>

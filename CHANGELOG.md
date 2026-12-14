@@ -1,9 +1,20 @@
 # Changelog
 
+## 1.0.5
+
+- For the WASAPI input, accept any compatible exclusive-mode player and ignore shared-mode streams.
+- Leave ASIO driver selection empty when multiple drivers are available and no route is saved.
+- Prevent slow WaveRT status polls from starving capture, and recover when the selected Windows endpoint returns.
+- Add WaveRT buffer and discontinuity details to diagnostics, with driver counters separate from FIFO counters.
+- Update the offline guide and package verification instructions.
+
+## 1.0.4 — not released publicly
+
+Version 1.0.4 was not published separately. Its changes were included in 1.0.5.
+
 ## 1.0.3
 
 - Fixed a 1.0.2 regression: an ASIO driver's rejection of a specific sample rate is no longer shown as a missing clock. The bridge still retries when the clock is temporarily unavailable.
-- On physical hardware, miniDSP correctly rejected 384 kHz and resumed at 48 kHz without restarting the ASIO host. RME successfully streamed at 384 kHz over USB. The autonomous audio-core suite passed all 22 scenarios.
 
 ## 1.0.2
 

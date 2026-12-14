@@ -5,6 +5,7 @@
 
 #include <winioctl.h>
 #include <ks.h>
+#include <wrl/implements.h>
 
 #include <array>
 #include <string>
@@ -36,17 +37,63 @@ struct PlaybackObservation {
     bool operator==(const PlaybackObservation &) const = default;
 };
 
+// A disabled Windows endpoint can leave an existing KS pin and VAC API handle working.
+// Latch just the selected endpoint's loss from the COM callback; recovery stays on the capture thread.
+class EndpointLossWatch final
+    : public Microsoft::WRL::RuntimeClass<Microsoft::WRL::RuntimeClassFlags<Microsoft::WRL::ClassicCom>,
+                                         IMMNotificationClient> {
+  public:
+    explicit EndpointLossWatch(const wchar_t *id) : id_(id), event_(CreateEventW(nullptr, FALSE, FALSE, nullptr)) {
+        if (!event_) {
+            throw Failure{"Create VAC endpoint loss event", HRESULT_FROM_WIN32(GetLastError())};
+        }
+    }
+
+    HANDLE event() const noexcept { return event_.get(); }
+    HRESULT STDMETHODCALLTYPE OnDeviceStateChanged(LPCWSTR id, DWORD state) noexcept override {
+        return state != DEVICE_STATE_ACTIVE ? OnDeviceRemoved(id) : S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE OnDeviceRemoved(LPCWSTR id) noexcept override {
+        if (id && _wcsicmp(id, id_.c_str()) == 0) {
+            SetEvent(event_.get());
+        }
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE OnDeviceAdded(LPCWSTR) noexcept override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE OnDefaultDeviceChanged(EDataFlow, ERole, LPCWSTR) noexcept override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE OnPropertyValueChanged(LPCWSTR, const PROPERTYKEY) noexcept override { return S_OK; }
+
+  private:
+    const std::wstring id_;
+    const std::unique_ptr<void, EventCloser> event_;
+};
+
+const wchar_t *gapReason(WaveRtGap reason) noexcept {
+    switch (reason) {
+    case WaveRtGap::CursorReset: return L"cursor_reset";
+    case WaveRtGap::AgedOut: return L"aged_out";
+    case WaveRtGap::DeltaOverflow: return L"delta_overflow";
+    case WaveRtGap::VacOverflow: return L"vac_overflow";
+    case WaveRtGap::None: return L"";
+    }
+    return L"";
+}
+
 class VacSession {
   public:
     VacSession(Route route, HANDLE stop, Sink &sink, const vac::ClockProfile *clockProfile)
-        : route_(route), stop_(stop), sink_(sink), clockProfile_(clockProfile), devices_(enumerateDevices()),
+        : route_(route), stop_(stop), sink_(sink), clockProfile_(clockProfile),
+          endpointWatch_(Microsoft::WRL::Make<EndpointLossWatch>(route.captureId)), devices_(enumerateDevices()),
           timer_(CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
                                        TIMER_MODIFY_STATE | SYNCHRONIZE)) {
         if (!timer_) {
             throw Failure{"Create VAC poll timer", HRESULT_FROM_WIN32(GetLastError())};
         }
+        check(endpointWatch_ ? S_OK : E_OUTOFMEMORY, "Create VAC endpoint watcher");
+        check(devices_->RegisterEndpointNotificationCallback(endpointWatch_.Get()), "Watch VAC endpoint state");
     }
     ~VacSession() {
+        devices_->UnregisterEndpointNotificationCallback(endpointWatch_.Get());
         stream_.reset();
         if (begun_) {
             sink_.end();
@@ -56,32 +103,38 @@ class VacSession {
     Result run() {
         sink_.ready();
         auto nextPoll = Clock::now();
+        const auto lossEvent = endpointWatch_->event();
         while (WaitForSingleObject(stop_, 0) != WAIT_OBJECT_0) {
-            const auto now = Clock::now();
-            if (now >= nextPoll) {
-                poll(now);
-                nextPoll = now + cadence_.interval(now);
-                if (retryAt_ > now) {
-                    nextPoll = (std::min)(nextPoll, retryAt_);
+            auto now = Clock::now();
+            bool packetReady = false;
+            bool lost = false;
+            if (now < nextPoll) {
+                LARGE_INTEGER due{};
+                using TimerTick = std::chrono::duration<LONGLONG, std::ratio<1, 10'000'000>>;
+                due.QuadPart = -std::chrono::ceil<TimerTick>(nextPoll - now).count();
+                if (!SetWaitableTimer(timer_.get(), &due, 0, nullptr, nullptr, FALSE)) {
+                    throw Failure{"Set VAC poll timer", HRESULT_FROM_WIN32(GetLastError())};
                 }
-                continue;
-            }
-            LARGE_INTEGER due{};
-            using TimerTick = std::chrono::duration<LONGLONG, std::ratio<1, 10'000'000>>;
-            due.QuadPart = -std::chrono::ceil<TimerTick>(nextPoll - now).count();
-            if (!SetWaitableTimer(timer_.get(), &due, 0, nullptr, nullptr, FALSE)) {
-                throw Failure{"Set VAC poll timer", HRESULT_FROM_WIN32(GetLastError())};
-            }
-            const auto event = stream_ ? stream_->event() : nullptr;
-            const std::array<HANDLE, 3> handles{stop_, timer_.get(), event};
-            const auto wait = WaitForMultipleObjects(event ? 3 : 2, handles.data(), FALSE, INFINITE);
-            if (wait == WAIT_OBJECT_0 + 2) {
-                // The WaveRT notification event is auto-reset. Check Playback before using this packet.
-                poll(Clock::now(), true);
-                nextPoll = Clock::now() + cadence_.interval(Clock::now());
-            } else {
+                const auto event = stream_ ? stream_->event() : nullptr;
+                const std::array<HANDLE, 4> handles{stop_, lossEvent, event ? event : timer_.get(), timer_.get()};
+                const auto wait = WaitForMultipleObjects(event ? 4 : 3, handles.data(), FALSE, INFINITE);
                 checkWait(wait);
+                if (wait == WAIT_OBJECT_0) {
+                    break;
+                }
+                lost = wait == WAIT_OBJECT_0 + 1;
+                // A packet wins over the poll timer; the auto-reset event was consumed by the wait.
+                packetReady = event && wait == WAIT_OBJECT_0 + 2;
+                now = Clock::now();
             }
+            if (lost || WaitForSingleObject(lossEvent, 0) == WAIT_OBJECT_0) {
+                handleEndpointLoss();
+            } else {
+                poll(now, packetReady);
+            }
+            // Reading the VAC API can take longer than the active poll interval.
+            const auto after = Clock::now();
+            nextPoll = cadence_.nextPoll(after, retryAt_);
         }
         close(false);
         restoreClock();
@@ -138,8 +191,19 @@ class VacSession {
 
     void readPacket() {
         try {
-            if (stream_->read(begun_ ? &sink_ : nullptr) && begun_ &&
-                std::exchange(firstPacket_, false)) {
+            const auto read = stream_->read(begun_ ? &sink_ : nullptr);
+            if (read.discontinuity) {
+                const auto &gap = *read.discontinuity;
+                wchar_t details[256]{};
+                swprintf_s(details, L"reason=%ls delta_frames=%llu capacity_frames=%u elapsed_ms=%lld "
+                                    L"vac_period_ms=%u vac_overflows=%llu vac_underflows=%llu",
+                           gapReason(gap.reason), static_cast<unsigned long long>(gap.deltaFrames),
+                           gap.capacityFrames, static_cast<long long>(gap.elapsed.count()), gap.counters.periodMs,
+                           static_cast<unsigned long long>(gap.counters.overflows),
+                           static_cast<unsigned long long>(gap.counters.underflows));
+                report(State::WaveRtDiscontinuity, details);
+            }
+            if (read.packet && begun_ && std::exchange(firstPacket_, false)) {
                 report(State::FirstPacket);
             }
         } catch (const Failure &error) {
@@ -151,6 +215,13 @@ class VacSession {
                 failed(error);
             }
             retryAt_ = Clock::now() + 250ms;
+        }
+    }
+
+    void readPacketIfReady(bool packetReady) {
+        const auto event = stream_->event();
+        if (packetReady || !event || WaitForSingleObject(event, 0) == WAIT_OBJECT_0 || stream_->readDue(Clock::now())) {
+            readPacket();
         }
     }
 
@@ -173,6 +244,12 @@ class VacSession {
         expected_.reset();
         mismatch_ = false;
         busyRetries_ = 0;
+    }
+
+    void handleEndpointLoss() {
+        close(false);
+        endpointLost();
+        retryAt_ = Clock::now() + 250ms;
     }
 
     void poll(Clock::time_point now, bool packetReady = false) {
@@ -202,18 +279,20 @@ class VacSession {
                 return;
             }
         }
-        if (now >= endpointCheckAt_) {
+        if (!stream_ && now >= endpointCheckAt_) {
             endpointCheckAt_ = now + 250ms;
             if (!endpointActive()) {
-                close(false);
-                endpointLost();
-                retryAt_ = endpointCheckAt_;
+                handleEndpointLoss();
                 return;
             }
         }
         const auto readBegin = Clock::now();
         const auto snapshot = reader_->read();
         const auto observed = Clock::now();
+        if (WaitForSingleObject(endpointWatch_->event(), 0) == WAIT_OBJECT_0) {
+            handleEndpointLoss();
+            return;
+        }
         const auto *playback = vac::uniqueStream(snapshot, vac::Role::Playback);
         tracePlayback(snapshot, playback, readBegin, observed);
         if (!usable(snapshot)) {
@@ -227,6 +306,9 @@ class VacSession {
                 retryAt_ = observed + 250ms;
             }
             return;
+        }
+        if (stream_) {
+            sink_.vacCounters(stream_->observeCounters(snapshot.counters));
         }
         const bool ended = cadence_.observe(snapshot.playback, observed);
         if (awaitingIdle_ && snapshot.recording == 0) {
@@ -289,17 +371,14 @@ class VacSession {
             if (snapshot.recording != 0) {
                 blocked(L"VAC line has an existing Recording stream");
             } else if (now >= retryAt_ && WaitForSingleObject(stop_, 0) != WAIT_OBJECT_0) {
-                open(*playback, snapshot.counters.overflows, observed);
+                open(*playback, snapshot.counters, observed);
             }
             return;
         }
-        stream_->observeOverflows(snapshot.counters.overflows);
         const auto agreement = vac::agreement(snapshot, *playback, recording_);
         if (agreement == vac::Agreement::RecordingMismatch) {
             if (!begun_ && snapshot.recording == 0 && now < confirmUntil_) {
-                if (packetReady) {
-                    readPacket();
-                }
+                readPacketIfReady(packetReady);
                 return;
             }
             const bool previouslyOpen = begun_;
@@ -320,9 +399,7 @@ class VacSession {
             reason_.clear();
             report(State::FormatsMatch, vac::describe(snapshot), observed);
         }
-        if (packetReady || !stream_->event()) {
-            readPacket();
-        }
+        readPacketIfReady(packetReady);
     }
 
     void tracePlayback(const vac::Snapshot &snapshot, const vac::Stream *playback,
@@ -379,7 +456,7 @@ class VacSession {
         }
     }
 
-    void open(const vac::Stream &playback, unsigned overflows, Clock::time_point observed) {
+    void open(const vac::Stream &playback, vac::CableCounters counters, Clock::time_point observed) {
         const auto attempt = ++openAttempt_;
         const auto begin = Clock::now();
         Clock::time_point filterReady{}, pinReady{}, clockReady{};
@@ -399,7 +476,7 @@ class VacSession {
                 filter_ = openVacWaveRtFilter(*endpoint.Get());
             }
             filterReady = Clock::now();
-            auto capture = std::make_unique<WaveRtCapture>(filter_.get(), playback.format, overflows);
+            auto capture = std::make_unique<WaveRtCapture>(filter_.get(), playback.format, counters);
             pinReady = Clock::now();
             applyClock(playback.format.Format.nSamplesPerSec);
             clockReady = Clock::now();
@@ -408,6 +485,13 @@ class VacSession {
             stream_ = std::move(capture);
             trace(S_OK, started);
             ++segment_;
+            const auto buffer = stream_->bufferInfo();
+            wchar_t details[192]{};
+            swprintf_s(details, L"requested_bytes=%u actual_bytes=%u buffer_frames=%u notified=%d "
+                                L"vac_period_ms=%u vac_overflows=0 vac_underflows=0",
+                       buffer.requestedBytes, buffer.actualBytes, buffer.frames, buffer.notified, counters.periodMs);
+            report(State::WaveRtBuffer, details, started);
+            sink_.vacCounters({counters.periodMs});
             busyRetries_ = 0;
             confirmUntil_ = Clock::now() + 20ms;
         } catch (const Failure &error) {
@@ -431,6 +515,8 @@ class VacSession {
     HANDLE stop_;
     Sink &sink_;
     const vac::ClockProfile *clockProfile_;
+    // Keep the callback alive until after the enumerator, including error unwinding.
+    ComPtr<EndpointLossWatch> endpointWatch_;
     ComPtr<IMMDeviceEnumerator> devices_;
     std::unique_ptr<void, EventCloser> timer_;
     std::optional<vac::Reader> reader_;

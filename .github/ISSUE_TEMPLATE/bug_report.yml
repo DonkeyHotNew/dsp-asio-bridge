@@ -30,7 +30,7 @@ body:
     id: app_version
     attributes:
       label: App version
-      value: "1.0.0"
+      placeholder: "1.0.5"
 
   - type: input
     id: os_build
@@ -89,8 +89,10 @@ body:
   - type: textarea
     id: logs_screens
     attributes:
-      label: Logs or Screenshots
-      description: Paste an excerpt from the logs or attach screenshots.
+      label: Bridge diagnostic export or screenshots
+      description: >-
+        Attach asio-diagnostics.txt from About → Documentation and licenses → Export diagnostics.
+        Do not attach third-party player logs or settings files. You may also attach relevant screenshots.
 
   - type: checkboxes
     id: checklist

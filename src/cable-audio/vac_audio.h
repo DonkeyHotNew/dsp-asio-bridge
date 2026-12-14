@@ -2,6 +2,7 @@
 
 #include "cable_audio.h"
 
+#include <cstdint>
 #include <optional>
 #include <vector>
 
@@ -33,6 +34,24 @@ struct CableCounters {
     unsigned overflows{};
     unsigned underflows{};
 };
+
+struct CableCounterDelta {
+    unsigned periodMs{};
+    std::uint64_t overflows{};
+    std::uint64_t underflows{};
+
+    constexpr void add(const CableCounterDelta &delta) noexcept {
+        periodMs = delta.periodMs;
+        overflows += delta.overflows;
+        underflows += delta.underflows;
+    }
+};
+
+constexpr CableCounterDelta counterDelta(const CableCounters &before, const CableCounters &after) noexcept {
+    // VAC can reset its cable counters independently of the capture pin.
+    return {after.periodMs, after.overflows >= before.overflows ? after.overflows - before.overflows : 0U,
+            after.underflows >= before.underflows ? after.underflows - before.underflows : 0U};
+}
 
 struct Snapshot {
     Status status = Status::Unavailable;

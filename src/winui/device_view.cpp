@@ -148,10 +148,9 @@ winrt::fire_and_forget MainWindow::loadDevices() {
             reselectCapture_ |= savedRoute_ && savedIndex < 0;
             CaptureInput().SelectedIndex(reselectCapture_ ? -1 : savedIndex);
         }
-        const auto driverIndex = findIndex(asioDrivers_, [&](const auto &driver) {
-            return savedRoute_ ? driver.matches(savedRoute_->driverKey, savedRoute_->driverClsid) :
-                                 driver.key == L"miniDSP ASIO Driver";
-        });
+        const auto driverIndex = savedRoute_ ? findIndex(asioDrivers_, [&](const auto &driver) {
+            return driver.matches(savedRoute_->driverKey, savedRoute_->driverClsid);
+        }) : -1;
         DriverInput().SelectedIndex(asioDrivers_.size() == 1 ? 0 : driverIndex);
         if (const auto *issue = std::get_if<std::wstring>(&deviceIssue_);
             issue && *issue == bridge::i18n::text(L"MessageCouldNotRefreshTheAudioDevices")) {
@@ -248,7 +247,7 @@ void MainWindow::toggleEngine() {
         if (const auto route = selectedRoute()) {
             deviceIssue_ = std::wstring{};
             const auto config = controller_.snapshot()->config;
-            const auto source = fixtureSource_ ? L"wasapi_render_check.exe" : L"TIDALPlayer.exe";
+            const auto source = fixtureSource_ ? L"wasapi_render_check.exe" : L"*";
             if (canStartVst3()) {
                 devices_.start(*route, xtPath_, source, config, fixtureSource_, hwnd_);
             }

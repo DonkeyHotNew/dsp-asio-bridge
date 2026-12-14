@@ -1,4 +1,4 @@
-# DSP ASIO Bridge 1.0.0 for Windows 11 x64
+# DSP ASIO Bridge for Windows 11 x64
 
 The app uses Russian on Russian Windows and English on other systems. [User guide](docs/guide.en.html) · [Verify the package](docs/signature.en.html)
 

@@ -4,6 +4,7 @@
 
 #include <evntrace.h>
 #include <tdh.h>
+#include <tlhelp32.h>
 
 #include <algorithm>
 #include <array>
@@ -82,21 +83,40 @@ std::wstring endpointProperty(EVENT_RECORD &event) {
     return result;
 }
 
-bool matchesSource(DWORD pid, const std::wstring &source) {
-    const std::unique_ptr<void, EventCloser> process(
-        OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid));
-    if (!process) {
+bool matchesExternalSource(DWORD pid) {
+    const HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot == INVALID_HANDLE_VALUE) {
         return false;
     }
+    const std::unique_ptr<void, EventCloser> processes(snapshot);
+    PROCESSENTRY32W process{};
+    process.dwSize = sizeof(process);
+    for (BOOL found = Process32FirstW(processes.get(), &process); found;
+         found = Process32NextW(processes.get(), &process)) {
+        if (process.th32ProcessID == pid) {
+            return _wcsicmp(process.szExeFile, L"audiodg.exe") != 0;
+        }
+    }
+    return false;
+}
+
+bool matchesSource(DWORD pid, const std::wstring &source) {
+    const bool anySource = source.empty() || source == L"*";
+    if (anySource && (!pid || pid == GetCurrentProcessId())) {
+        return false;
+    }
+    const std::unique_ptr<void, EventCloser> process(
+        OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid));
     std::array<wchar_t, 4096> path{};
     DWORD size = static_cast<DWORD>(path.size());
-    if (!QueryFullProcessImageNameW(process.get(), 0, path.data(), &size)) {
-        return false;
+    if (!process || !QueryFullProcessImageNameW(process.get(), 0, path.data(), &size)) {
+        return anySource && matchesExternalSource(pid);
     }
     const std::wstring_view full(path.data(), size);
     const size_t slash = full.find_last_of(L"\\/");
     const wchar_t *name = slash == std::wstring_view::npos ? path.data() : path.data() + slash + 1;
-    return _wcsicmp(name, source.c_str()) == 0;
+    // Event 150 has no share-mode field. Do not use the Windows mixer's device format.
+    return anySource ? _wcsicmp(name, L"audiodg.exe") != 0 : _wcsicmp(name, source.c_str()) == 0;
 }
 
 struct Mailbox {
