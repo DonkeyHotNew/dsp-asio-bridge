@@ -62,3 +62,10 @@ Use a new staging directory and unused output filenames. Pass `-IsccPath` if the
 The bridge is licensed under [GPL-3.0-only](LICENSE), with [additional permission](LICENSE-WINDOWS-APP-SDK-EXCEPTION.txt) for Windows App SDK. See [dependencies](DEPENDENCIES.md), the [source inventory](dsp_asio_bridge/SOURCES.md), [third-party notices](dsp_asio_bridge/THIRD-PARTY-NOTICES.txt) and the [changelog](CHANGELOG.md).
 
 The binary packages include a `sources` folder. The complete `DspAsioBridge-1.0.0-corresponding-source.zip` is available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases).
+
+## Support
+
+If you find DSP ASIO Bridge useful and want to support its development:
+
+- [Support on Boosty](https://boosty.to/donkeyhotnew)
+- [Support on Ko-fi](https://ko-fi.com/DonkeyHotNew)
