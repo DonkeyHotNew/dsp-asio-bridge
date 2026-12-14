@@ -1,0 +1,67 @@
+﻿#pragma code_page(65001)
+
+#include <winresrc.h>
+#include "BridgeBuildInfo.h"
+#include "resource.h"
+
+LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
+
+#ifdef BRIDGE_ASIO_HOST_RESOURCE
+#define BRIDGE_DESCRIPTION_RU L"ASIO-хост DSP ASIO Bridge"
+#define BRIDGE_DESCRIPTION_EN L"DSP ASIO Bridge ASIO Host"
+#define BRIDGE_INTERNAL_NAME L"dsp_asio_host"
+#define BRIDGE_FILENAME L"dsp_asio_host.exe"
+#else
+#define BRIDGE_DESCRIPTION_RU L"Аудиомост DSP ASIO Bridge"
+#define BRIDGE_DESCRIPTION_EN L"DSP ASIO Bridge"
+#define BRIDGE_INTERNAL_NAME L"DspAsioBridge"
+#define BRIDGE_FILENAME L"DspAsioBridge.exe"
+#endif
+
+#ifndef BRIDGE_ASIO_HOST_RESOURCE
+IDI_BRIDGE_APP ICON "DspAsioBridge.ico"
+#endif
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION BRIDGE_VERSION_NUMBERS
+ PRODUCTVERSION BRIDGE_VERSION_NUMBERS
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+#ifdef _DEBUG
+ FILEFLAGS VS_FF_DEBUG
+#else
+ FILEFLAGS 0
+#endif
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE 0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", BRIDGE_PUBLISHER
+            VALUE "FileDescription", BRIDGE_DESCRIPTION_EN
+            VALUE "FileVersion", BRIDGE_APP_VERSION
+            VALUE "InternalName", BRIDGE_INTERNAL_NAME
+            VALUE "LegalCopyright", BRIDGE_COPYRIGHT
+            VALUE "OriginalFilename", BRIDGE_FILENAME
+            VALUE "ProductName", L"DSP ASIO Bridge"
+            VALUE "ProductVersion", BRIDGE_APP_VERSION
+        END
+        BLOCK "041904B0"
+        BEGIN
+            VALUE "CompanyName", BRIDGE_PUBLISHER
+            VALUE "FileDescription", BRIDGE_DESCRIPTION_RU
+            VALUE "FileVersion", BRIDGE_APP_VERSION
+            VALUE "InternalName", BRIDGE_INTERNAL_NAME
+            VALUE "LegalCopyright", BRIDGE_COPYRIGHT
+            VALUE "OriginalFilename", BRIDGE_FILENAME
+            VALUE "ProductName", L"DSP ASIO Bridge"
+            VALUE "ProductVersion", BRIDGE_APP_VERSION
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200, 0x0419, 1200
+    END
+END

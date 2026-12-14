@@ -1,0 +1,13 @@
+namespace DspAsioBridge
+{
+    [default_interface]
+    runtimeclass MainWindow : Microsoft.UI.Xaml.Window
+    {
+        MainWindow();
+    }
+    [default_interface]
+    runtimeclass ResponseWindow : Microsoft.UI.Xaml.Window
+    {
+        ResponseWindow();
+    }
+}

@@ -1,0 +1,41 @@
+#include <windows.h>
+#include "BridgeBuildInfo.h"
+#include "resource.h"
+
+#ifdef BRIDGE_VST3_EDITOR
+#define BRIDGE_VST3_DESCRIPTION L"DSP ASIO Bridge VST3 Editor"
+#define BRIDGE_VST3_FILENAME L"dsp_vst3_editor.exe"
+#define BRIDGE_VST3_FILETYPE VFT_APP
+#else
+#define BRIDGE_VST3_DESCRIPTION L"DSP ASIO Bridge VST3 Proxy"
+#define BRIDGE_VST3_FILENAME L"dsp_vst3_proxy.vst3"
+#define BRIDGE_VST3_FILETYPE VFT_DLL
+#endif
+
+101 ICON "DspAsioBridge.ico"
+102 RCDATA "LICENSE-Steinberg-VST3-MIT.txt"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION BRIDGE_VERSION_NUMBERS
+ PRODUCTVERSION BRIDGE_VERSION_NUMBERS
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE BRIDGE_VST3_FILETYPE
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", BRIDGE_PUBLISHER
+            VALUE "FileDescription", BRIDGE_VST3_DESCRIPTION
+            VALUE "FileVersion", BRIDGE_APP_VERSION
+            VALUE "LegalCopyright", BRIDGE_COPYRIGHT
+            VALUE "OriginalFilename", BRIDGE_VST3_FILENAME
+            VALUE "ProductName", L"DSP ASIO Bridge"
+            VALUE "ProductVersion", BRIDGE_APP_VERSION
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

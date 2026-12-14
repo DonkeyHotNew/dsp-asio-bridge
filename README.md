@@ -1,0 +1,54 @@
+**English** | [Русский](README.ru.md)
+
+# DSP ASIO Bridge
+
+DSP ASIO Bridge routes audio from a virtual cable to an ASIO output on Windows. It hosts a chain of your own VST3 plug-ins and can display the chain's frequency response. The interface and offline guide are available in English and Russian.
+
+## Run 1.0.0
+
+- **Windows 11 x64.** Build 22000 or later.
+- **Microsoft Visual C++ Redistributable v14 (x64).** Required. Choose `vc_redist.x64.exe` on the official [Microsoft download page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist), or use the [direct x64 download](https://aka.ms/vc14/vc_redist.x64.exe).
+- **Windows App SDK 2.7.0.** The packages include the self-contained runtime. No separate installation is needed.
+- **Audio drivers.** Install [Virtual Audio Cable](https://vac.muzychenko.net/en/download.htm) or [VB-Audio Hi-Fi Cable](https://vb-audio.com/Cable/) for input, plus the x64 ASIO driver from your DAC or audio interface manufacturer for output.
+- **Optional VST3 plug-ins.** Supply your own x64 `.vst3` plug-ins. The packages ship without a plug-in collection.
+
+Both packages are available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases).
+
+| Package | How to run it |
+| --- | --- |
+| Setup EXE | Installs for the current user without administrator rights. The default folder is `%LocalAppData%\Programs\DspAsioBridge`. |
+| Portable ZIP | Extract the entire ZIP and run `DspAsioBridge.exe` from its root. Keep the subfolders beside it. |
+
+The installer and the bridge's own binaries have Authenticode status `NotSigned`. Windows may show a [SmartScreen warning](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) when an unsigned browser download is first opened. Compare the download's SHA-256 with the value on Releases, then use the included `SHA256SUMS` to verify the extracted or installed files.
+
+On first launch, review the Windows App SDK terms. On **Devices**, choose the input, ASIO driver and stereo output pair, then select **Start**. The offline guide is available from **About**.
+
+## Build from source
+
+Install Visual Studio 2026 or its Build Tools with MSVC v145 (C++20), MSBuild and NuGet restore support, and Windows 11 SDK `10.0.28000.0`. You also need Git, Windows PowerShell 5.1, Windows `tar.exe`, CMake 4.2 or later, and Inno Setup 6 (`ISCC.exe`).
+
+Open Windows PowerShell, clone the release tag and run the build.
+
+```powershell
+git clone --branch v1.0.0 --depth 1 https://github.com/DonkeyHotNew/dsp-asio-bridge.git
+Set-Location dsp-asio-bridge
+
+$sdk = .\tools\packaging\Stage-Portable.ps1 -PrepareInputs
+cmake --preset windows-x64-ui -DBRIDGE_LOCALE_EN=OFF "-DASIO_SDK_ROOT=$($sdk.AsioSdkRoot)" "-DVST3_SDK_ROOT=$($sdk.Vst3SdkRoot)"
+cmake --build --preset windows-x64-ui-release
+
+.\tools\packaging\Stage-Portable.ps1 `
+    -BuildDirectory .\build\windows-x64-ui\src\winui `
+    -Destination .\build\staging\dsp_asio_bridge `
+    -OutputDirectory .\build\release
+```
+
+`-PrepareInputs` downloads the pinned Steinberg ASIO SDK 2.3.4, Steinberg VST 3 SDK `v3.8.1_build_84`, EqualizerAPO-XT 2.97.0 and third-party source archives, and verifies each download against its SHA-256. MSBuild restores the pinned NuGet packages during the build.
+
+Use a new staging directory and unused output filenames. Pass `-IsccPath` if the packaging script cannot find `ISCC.exe`. The script writes the ZIP, the setup EXE and the Corresponding Source ZIP to `build/release`.
+
+## Licenses and source
+
+The bridge is licensed under [GPL-3.0-only](LICENSE), with [additional permission](LICENSE-WINDOWS-APP-SDK-EXCEPTION.txt) for Windows App SDK. See [dependencies](DEPENDENCIES.md), [third-party notices](dsp_asio_bridge/THIRD-PARTY-NOTICES.txt) and the [changelog](CHANGELOG.md).
+
+The binary packages include a `sources` folder. The complete `DspAsioBridge-1.0.0-corresponding-source.zip` is available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases).

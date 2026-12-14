@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Проверка комплекта — DSP ASIO Bridge</title>
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<main>
+  <h1>Проверка комплекта</h1>
+  <p>Сверьте SHA-256 скачанного файла со значением на <a href="https://github.com/DonkeyHotNew/dsp-asio-bridge/releases">странице выпусков</a>. Оба комплекта содержат файл <code>SHA256SUMS</code> с контрольными суммами содержимого.</p>
+  <pre>Get-FileHash -Algorithm SHA256 -LiteralPath '.\DspAsioBridge-1.0.0-win-x64.zip'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\DspAsioBridge-1.0.0-win-x64-setup.exe'</pre>
+  <p>Установщик и пять бинарных файлов проекта имеют статус Authenticode <code>NotSigned</code>. Файлы Microsoft и других поставщиков сохраняют исходные подписи.</p>
+  <footer><a href="guide.html">Руководство</a></footer>
+</main>
+</body>
+</html>

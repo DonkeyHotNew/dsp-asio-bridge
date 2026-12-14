@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>User guide — DSP ASIO Bridge</title>
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<main>
+  <h1>User guide</h1>
+  <p>DSP ASIO Bridge sends stereo PCM from Hi-Fi Cable or Virtual Audio Cable to an x64 ASIO driver through a FIFO buffer and a VST3 plug-in chain.</p>
+  <section id="requirements">
+    <h2>Before you start</h2>
+    <ul>
+      <li>Use Windows 11 x64 and extract the entire ZIP before running <strong>DspAsioBridge.exe</strong>.</li>
+      <li>On a clean Windows installation, install the latest <a href="https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist">Microsoft Visual C++ v14 Redistributable for x64</a> before launching. Update it if Windows reports that <code>MSVCP140_ATOMIC_WAIT.dll</code>, <code>MSVCP140.dll</code>, or <code>VCRUNTIME140.dll</code> is missing.</li>
+      <li>To route audio, install the Windows x64 ASIO driver from your audio device manufacturer's support site and one supported virtual cable: <a href="https://vb-audio.com/Cable/">VB-Audio Hi-Fi Cable &amp; ASIO Bridge</a> or <a href="https://vac.muzychenko.net/en/download.htm">Virtual Audio Cable (VAC)</a>. The VAC instructions below use 4.71 Trial.</li>
+    </ul>
+  </section>
+  <p>On first launch, read the <a href="../licenses/Microsoft.WindowsAppSDK-license.txt">Microsoft terms</a> for the included Windows App SDK components. Accept to open the main window or decline to end the current launch. The app uses Russian for a Russian Windows display language and English otherwise.</p>
+  <nav aria-label="Application tabs">
+    <a href="#devices">Devices</a><a href="#fifo">FIFO buffer</a><a href="#plugins">Plugin chain</a><a href="#response">Frequency response</a><a href="#about">About</a>
+  </nav>
+  <section id="devices">
+    <h2>Devices</h2>
+    <p>The input list shows active Windows endpoints by their original names. Cyrillic names appear first in Russian alphabetical order, followed by Latin names in English alphabetical order. After renaming an input, select <strong>Refresh list</strong>. The bridge retains the selection if that endpoint is still available. The signal path can start with a Hi-Fi Cable or VAC input.</p>
+    <h3>Virtual Audio Cable (VAC)</h3>
+    <ol>
+      <li>Install <strong>VAC 4.71 Trial</strong> from the <a href="https://vac.muzychenko.net/en/download.htm">VAC download page</a>.</li>
+      <li>For the selected line, the recommended settings are <code>Stream fmt limit = Cable format</code> and <code>Ms per int = 3</code>.</li>
+      <li>Select the VAC output in your player and enable exclusive mode. In the bridge, select the input for the same line, such as <strong>VAC Line Output</strong>.</li>
+      <li>Select the ASIO driver and output stereo pair, then select <strong>Start</strong>. When the player changes formats, the bridge reopens capture on the same line.</li>
+    </ol>
+    <h3>Hi-Fi Cable</h3>
+    <ol>
+      <li>Install Hi-Fi Cable from the <a href="https://vb-audio.com/Cable/">VB-Audio v1007 package</a> and grant access to ETW, for example through the Windows <code>Performance Log Users</code> group.</li>
+      <li>Enable exclusive mode in the player. The default endpoint names are <strong>Hi-Fi Cable Input</strong> in the player and <strong>Hi-Fi Cable Output</strong> in the bridge.</li>
+      <li>Select the ASIO driver and output stereo pair, then select <strong>Start</strong>.</li>
+    </ol>
+    <p>The bridge restores the last input and stereo pair at launch. If the input is missing, refresh and select it again. The input badge identifies direct VAC WaveRT Kernel Streaming capture or Hi-Fi Cable WASAPI capture. VAC uses API v7 to read the state of the line.</p>
+    <p>If the current VAC line format differs from the playback format, output pauses and capture is released. Hover over <strong>Current VAC format differs</strong> to see both formats. Output resumes when the formats agree and capture reopens.</p>
+    <h3 id="vac-calibration">VAC calibration for an ASIO device</h3>
+    <p>Stop playback on the selected VAC line and select <strong>Stop</strong>. Select the ASIO driver and stereo pair, then select <strong>VAC calibration</strong>. The bridge sends digital silence, measures drift at 44.1 and 48 kHz, and verifies both corrections. The test usually takes about 16 minutes. Canceling retains the previous profile.</p>
+    <p>After a successful test, the bridge saves both corrections by ASIO driver CLSID in <code>%LOCALAPPDATA%\dsp_asio_bridge\vac-clock.ini</code>. The correction for the 44.1 or 48 kHz family is applied and read back at stream start and after format changes. The original line correction applies to rates outside those families and is restored on stop. For an uncalibrated line, use <code>Clock corr ratio = 100%</code> in the <a href="https://vac.muzychenko.net/en/manual/ctlpan.htm">VAC control panel</a>.</p>
+    <p>Supported ASIO output types are <code>ASIOSTInt16LSB</code> (2 bytes per sample), <code>ASIOSTInt24LSB</code> (3), and <code>ASIOSTInt32LSB</code> (4). Narrowing preserves the most significant bits. If the stereo pair list is empty, check the device status and <code>asio-host.log</code>.</p>
+    <p>The DAC output badge appears on Devices and FIFO buffer. A dimmed speaker with a red slash means output is inactive. A bright speaker with a red slash indicates silent output during a test or calibration. A speaker with green sound waves indicates active output.</p>
+    <p>The bridge starts a new log on launch. Records start with local Windows time in <code>YYYY-MM-DD HH:MM:SS.mmm</code> format. After <code>[engine telemetry]</code>, the log retains up to 36,000 <code>engine running</code> samples, about an hour at the normal interval. For VAC transitions, <code>vac pb_observed</code> records Playback observations, <code>vac recording_open</code> records WaveRT capture, and <code>vac output_stage</code> records ASIO and FIFO startup. Use the monotonic <code>ns</code> fields for durations.</p>
+    <p><strong>Control panel</strong> opens the selected driver's panel. While streaming, the request goes to the running driver instance. <strong>Stop</strong> stops capture and output. The Devices tab shows the sample rate, PCM container width, and ASIO period in frames.</p>
+    <h3 id="audio-formats">Input and output formats</h3>
+    <ul>
+      <li><strong>VAC (WaveRT KS):</strong> 8-bit, 16-bit, and packed 24-bit stereo PCM. The bridge also recognizes 24 or 32 valid bits in a 32-bit container if the driver and selected VAC line accept that format at both ends.</li>
+      <li><strong>Hi-Fi Cable (WASAPI Exclusive):</strong> 8-bit, 16-bit, and packed 24-bit stereo PCM. This input does not support 32-bit containers.</li>
+      <li><strong>ASIO:</strong> the bridge supports <code>ASIOSTInt16LSB</code>, <code>ASIOSTInt24LSB</code>, and <code>ASIOSTInt32LSB</code>. The device and its driver determine the native format of the selected stereo pair and its supported sample rates.</li>
+    </ul>
+    <p>32-bit float input is not supported. A 32-bit integer input can use a 24-bit ASIO output: the bridge converts the processed samples to the output format without changing the sample rate.</p>
+    <p>Select only the input, ASIO driver, and stereo pair. The source sets the input format; the bridge opens capture in that format and uses the native format of the selected ASIO pair. You do not need to restart the signal path when the source changes format. For VAC, the bridge waits for a single playback stream and checks that the line and capture formats match playback before sending audio to ASIO.</p>
+    <p>If the input format is unsupported, VAC has multiple playback streams, or the current VAC line format differs, the bridge waits and shows the specific reason. An ASIO sample-rate rejection is reported separately. Output resumes automatically when a compatible stream becomes available.</p>
+    <h3 id="unsupported-rate">Unsupported sample rate</h3>
+    <p>If ASIO rejects a rate, hover over the status on the Devices or FIFO buffer tab for the current input format and any reported supported rates. Output pauses and the FIFO remains empty. Leave the signal path running. Output resumes automatically on a supported stream. Opening Frequency response while the rate is unsupported uses 96 kHz for the measurement.</p>
+    <p>Minimizing keeps the bridge running in the notification area. Select its icon to restore the window, or right-click for <strong>Show</strong> and <strong>Exit</strong>. Launching the app again restores the existing window.</p>
+  </section>
+  <section id="fifo">
+    <h2>FIFO buffer</h2>
+    <p>Capacity is the total amount of buffered audio. The startup threshold is how much audio must be queued before output begins. Enter both in milliseconds and select <strong>Apply</strong>. Changing the settings rebuilds the active buffer.</p>
+    <p>On a VAC transition, the new FIFO fills while ASIO is reconfigured. Output requires a confirmed sample rate, sufficient prefill, and room for one ASIO period. If there is not enough room, output stays closed and the reason is recorded in <code>asio-host.log</code>.</p>
+    <p>Settings are stored per ASIO driver. Select the driver on Devices before editing. Drivers without a saved profile use the default settings. The gauge shows the fill level and a marker for the startup threshold. Underruns mean ASIO requested more frames than were available; overruns mean captured frames did not fit.</p>
+    <p>The capture thread requests MMCSS priority when available and records the result in the log. Drift appears after about ten seconds of usable data and updates once per second. A positive value means the FIFO is filling; a negative value means it is draining. A format change or discontinuity restarts the estimate. On VAC, the display shows residual drift after the <a href="#vac-calibration">clock correction</a>.</p>
+  </section>
+  <section id="plugins">
+    <h2>Plugin chain</h2>
+    <p>Select <strong>Stop</strong>, then <strong>Add plug-in</strong>. Choose an x64 VST3 file or bundle. Use the arrows to change processing order, the check box to enable a plug-in, and the trash button to remove it. <strong>Global bypass</strong> selects the unprocessed signal and remains available while streaming.</p>
+    <p><strong>Open editor</strong> opens the plug-in's editor when available. While streaming, enabled slots use the live plug-in, and changes apply without an ASIO restart. Opening another editor closes the previous one. State is saved in <code>vst3.ini</code>.</p>
+    <p>An enabled VST2 DLL blocks startup unless Global bypass is on. Use <strong>Clear legacy entries</strong> to keep the VST3 entries and back up the list as <code>vst3.ini.v1.bak</code>.</p>
+  </section>
+  <section id="response">
+    <h2>Frequency response</h2>
+    <p>Open <strong>Frequency response</strong> on the Plugin chain tab. The plot shows how the chain processes an in-phase stereo signal from 20 Hz to 20 kHz. The test runs in a separate process and uses the current stream rate, or 96 kHz when idle.</p>
+    <p>Hover over the curve to read frequency and level. <strong>L / R</strong> shows the left channel in blue and the right channel in amber. <strong>Auto</strong> selects a vertical scale; <strong>±12 dB</strong> fixes its range. The summary shows the peak, minimum, number of active plug-ins, and test sample rate.</p>
+    <p>The test restores saved plug-in settings and processes 250 ms of silence before the impulse. Saving state, changing the test rate, or selecting <strong>Refresh</strong> reruns the test. An active chain also refreshes when the default Windows Multimedia output level changes. An empty or bypassed chain displays a flat 0.00 dB response.</p>
+  </section>
+  <section id="about">
+    <h2>About</h2>
+    <p>About shows the version, build, guide, licenses, and settings folder. The bridge writes its logs and INI settings in ASCII without a BOM. Non-ASCII input data is escaped on disk; device labels and paths in the UI retain their original spelling. The new format does not migrate older files.</p>
+  </section>
+  <footer><a href="components.en.html">Component licenses</a><a href="signature.en.html">Digital signature</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,10 @@
+* text=auto eol=lf
+/LICENSE -text -whitespace
+/LICENSE-WINDOWS-APP-SDK-EXCEPTION.txt -text -whitespace
+/src/vst3-editor/LICENSE-Steinberg-VST3-MIT.txt -text -whitespace
+/src/winui/docs/guide.html text eol=lf
+/src/winui/docs/guide.en.html text eol=lf
+/src/winui/Strings/**/Resources.resw text eol=lf
+/dsp_asio_bridge/licenses/* -text -whitespace
+/dsp_asio_bridge/*.md text eol=lf
+/dsp_asio_bridge/THIRD-PARTY-NOTICES.txt text eol=lf

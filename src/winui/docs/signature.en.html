@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify the package — DSP ASIO Bridge</title>
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<main>
+  <h1>Verify the package</h1>
+  <p>Compare the SHA-256 hash of your download with the value on the <a href="https://github.com/DonkeyHotNew/dsp-asio-bridge/releases">releases page</a>. Both packages include a <code>SHA256SUMS</code> file with checksums of their contents.</p>
+  <pre>Get-FileHash -Algorithm SHA256 -LiteralPath '.\DspAsioBridge-1.0.0-win-x64.zip'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\DspAsioBridge-1.0.0-win-x64-setup.exe'</pre>
+  <p>The installer and the five binaries built by DSP ASIO Bridge have Authenticode status <code>NotSigned</code>. Microsoft files and other third-party files retain their original signatures.</p>
+  <footer><a href="guide.en.html">User guide</a></footer>
+</main>
+</body>
+</html>

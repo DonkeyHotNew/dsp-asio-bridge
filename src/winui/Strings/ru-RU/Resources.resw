@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="12DB.Text" xml:space="preserve"><value>±12 дБ</value></data>
+  <data name="192KHz.Text" xml:space="preserve"><value>192 кГц</value></data>
+  <data name="441KHz.Text" xml:space="preserve"><value>44,1 кГц</value></data>
+  <data name="48KHz.Text" xml:space="preserve"><value>48 кГц</value></data>
+  <data name="96KHz.Text" xml:space="preserve"><value>96 кГц</value></data>
+  <data name="ASIOPeriodFrames.Text" xml:space="preserve"><value>Период ASIO, кадров</value></data>
+  <data name="ASIOPeriodFrames2.Text" xml:space="preserve"><value>Период ASIO, кадров</value></data>
+  <data name="About.Text" xml:space="preserve"><value>О программе</value></data>
+  <data name="AboutAsioLicenseItem.Text" xml:space="preserve"><value>Лицензия ASIO-хоста</value></data>
+  <data name="AboutDependenciesItem.Text" xml:space="preserve"><value>Лицензии компонентов</value></data>
+  <data name="AboutFolderButton.Content" xml:space="preserve"><value>Открыть папку настроек</value></data>
+  <data name="AboutProjectLicenseItem.Text" xml:space="preserve"><value>Лицензия проекта</value></data>
+  <data name="AboutReadmeItem.Text" xml:space="preserve"><value>Руководство</value></data>
+  <data name="AboutRepositoryButton.Content" xml:space="preserve"><value>Репозиторий на GitHub</value></data>
+  <data name="AboutSection.Text" xml:space="preserve"><value>О программе</value></data>
+  <data name="AddVst3Bundle.Text" xml:space="preserve"><value>Выбрать папку .vst3</value></data>
+  <data name="AddVst3Button.Content" xml:space="preserve"><value>Добавить плагин</value></data>
+  <data name="AddVst3File.Text" xml:space="preserve"><value>Выбрать файл плагина</value></data>
+  <data name="ApplyButton.Content" xml:space="preserve"><value>Применить</value></data>
+  <data name="AsioFormatsError" xml:space="preserve"><value>Не удалось прочитать форматы ASIO</value></data>
+  <data name="AsioGetRateError" xml:space="preserve"><value>Не удалось прочитать частоту ASIO</value></data>
+  <data name="AsioHostStartError" xml:space="preserve"><value>Не удалось запустить ASIO-хост</value></data>
+  <data name="AsioInspectError" xml:space="preserve"><value>Не удалось опросить драйвер ASIO</value></data>
+  <data name="AsioOpenError" xml:space="preserve"><value>Не удалось открыть драйвер ASIO</value></data>
+  <data name="AsioPanelError" xml:space="preserve"><value>Не удалось открыть панель драйвера</value></data>
+  <data name="AsioPanelUnavailable" xml:space="preserve"><value>У драйвера нет панели управления</value></data>
+  <data name="AsioRateMismatch" xml:space="preserve"><value>Частоты входа и ASIO не совпали</value></data>
+  <data name="AsioRatesDetails" xml:space="preserve"><value>Частоты ASIO — </value></data>
+  <data name="AsioSetRateError" xml:space="preserve"><value>Не удалось установить частоту ASIO</value></data>
+  <data name="AsioStartError" xml:space="preserve"><value>Не удалось запустить драйвер ASIO</value></data>
+  <data name="AsioStereoFormatUnavailable" xml:space="preserve"><value>Нет стереопары с подходящим форматом</value></data>
+  <data name="AsioStereoUnavailable" xml:space="preserve"><value>У драйвера нет стереовыхода</value></data>
+  <data name="AsioUnsupportedRate" xml:space="preserve"><value>ASIO не поддерживает </value></data>
+  <data name="AudioDevices.Text" xml:space="preserve"><value>Аудиоустройства</value></data>
+  <data name="Auto.Text" xml:space="preserve"><value>Авто</value></data>
+  <data name="BitDepthLine" xml:space="preserve"><value> бит
+</value></data>
+  <data name="BitsFormat" xml:space="preserve"><value> бит, </value></data>
+  <data name="BitsUnit" xml:space="preserve"><value> бит</value></data>
+  <data name="BuildAndRuntime.Text" xml:space="preserve"><value>Сборка и среда</value></data>
+  <data name="CalibrationPhase" xml:space="preserve"><value> · Этап </value></data>
+  <data name="CalibrationPhaseOfFour" xml:space="preserve"><value> из 4</value></data>
+  <data name="CalibrationRate441" xml:space="preserve"><value>44,1 кГц</value></data>
+  <data name="CalibrationRate48" xml:space="preserve"><value>48 кГц</value></data>
+  <data name="CaptureLabel.Text" xml:space="preserve"><value>Аудиовход</value></data>
+  <data name="Channels.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Каналы</value></data>
+  <data name="ChannelsFormat" xml:space="preserve"><value> кан.</value></data>
+  <data name="ClearLegacyEntries.Text" xml:space="preserve"><value>Очистить устаревшие записи</value></data>
+  <data name="ClearVst3Button.Content" xml:space="preserve"><value>Очистить список</value></data>
+  <data name="DacOutputStatus.Text" xml:space="preserve"><value>Вывод на ЦАП неактивен</value></data>
+  <data name="DepthLabel.Text" xml:space="preserve"><value>Глубина, мс</value></data>
+  <data name="DevicesSection.Text" xml:space="preserve"><value>Устройства</value></data>
+  <data name="DocumentationAndLicenses.Content" xml:space="preserve"><value>Документация и лицензии</value></data>
+  <data name="DriftPpm.Text" xml:space="preserve"><value>Дрейф, ppm</value></data>
+  <data name="DriftText.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Оценка по изменению заполнения FIFO. Плюс означает, что вход опережает выход.</value></data>
+  <data name="DriverLabel.Text" xml:space="preserve"><value>Драйвер ASIO x64</value></data>
+  <data name="DriverPanel.Content" xml:space="preserve"><value>Панель драйвера</value></data>
+  <data name="EmptyVst3Hint.Text" xml:space="preserve"><value>Цепочка пуста</value></data>
+  <data name="EngineError" xml:space="preserve"><value>Сбой аудиотракта. См. журнал</value></data>
+  <data name="EngineOpening" xml:space="preserve"><value>Открытие тракта</value></data>
+  <data name="EqualizerAPOXTGPLv2ASIOWrapperGPLv3.Text" xml:space="preserve"><value>EqualizerAPO-XT — GPLv2+ · обёртка ASIO — GPLv3</value></data>
+  <data name="FIFOBuffer.Text" xml:space="preserve"><value>Буфер FIFO</value></data>
+  <data name="FifoBufferReserve" xml:space="preserve"><value>Увеличьте глубину FIFO или уменьшите порог с учётом размера аудиобуферов</value></data>
+  <data name="FifoCapacityRange" xml:space="preserve"><value>Глубина FIFO должна быть от 20 до 1000 мс</value></data>
+  <data name="FifoDacOutputStatus.Text" xml:space="preserve"><value>Вывод на ЦАП неактивен</value></data>
+  <data name="FifoDefaultsRestored" xml:space="preserve"><value>Настройки FIFO повреждены. Загружены значения по умолчанию</value></data>
+  <data name="FifoEngineRunning" xml:space="preserve"><value>Поток запущен</value></data>
+  <data name="FifoFilling" xml:space="preserve"><value>Заполнение FIFO</value></data>
+  <data name="FifoFixtureFormatChanged" xml:space="preserve"><value>Формат тестового потока изменён</value></data>
+  <data name="FifoFixtureFormatError" xml:space="preserve"><value>Не удалось сменить тестовый формат</value></data>
+  <data name="FifoFixtureHeadroom" xml:space="preserve"><value>Увеличьте запас FIFO для тестового потока</value></data>
+  <data name="FifoIncreaseCapacity" xml:space="preserve"><value>Увеличьте ёмкость FIFO</value></data>
+  <data name="FifoInvalidConfig" xml:space="preserve"><value>Проверьте настройки FIFO</value></data>
+  <data name="FifoPrefillRange" xml:space="preserve"><value>Задайте порог от 5 мс и оставьте в буфере запас не менее 15 мс</value></data>
+  <data name="FifoSection.Text" xml:space="preserve"><value>Буфер FIFO</value></data>
+  <data name="FifoSettingsError" xml:space="preserve"><value>Не удалось применить или сохранить настройки FIFO</value></data>
+  <data name="FifoSettingsSaved" xml:space="preserve"><value>Настройки применены и сохранены</value></data>
+  <data name="FifoWaiting" xml:space="preserve"><value>Ожидание аудиопотока</value></data>
+  <data name="FillBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Заполнение FIFO</value></data>
+  <data name="Format.Text" xml:space="preserve"><value>Формат</value></data>
+  <data name="FormatUndefined" xml:space="preserve"><value>не определён</value></data>
+  <data name="FramesUnit" xml:space="preserve"><value> кадров</value></data>
+  <data name="ResponseWindowTitle" xml:space="preserve"><value>График АЧХ</value></data>
+  <data name="FrequencyResponse2.Text" xml:space="preserve"><value>График АЧХ</value></data>
+  <data name="GlobalBypassSwitch.OffContent" xml:space="preserve"><value>Общий обход</value></data>
+  <data name="GlobalBypassSwitch.OnContent" xml:space="preserve"><value>Общий обход</value></data>
+  <data name="GlobalBypassSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Общий обход (Bypass)</value></data>
+  <data name="HertzFormat" xml:space="preserve"><value> Гц, </value></data>
+  <data name="HertzUnit" xml:space="preserve"><value> Гц</value></data>
+  <data name="HifiTraceAccessDenied" xml:space="preserve"><value>Нет прав на трассировку Hi-Fi Cable</value></data>
+  <data name="HifiTraceError" xml:space="preserve"><value>Не удалось начать трассировку Hi-Fi</value></data>
+  <data name="InputFormatError" xml:space="preserve"><value>Формат входа не поддерживается</value></data>
+  <data name="InputInUse" xml:space="preserve"><value>Вход занят другой программой</value></data>
+  <data name="InputRateDetails" xml:space="preserve"><value>Вход — </value></data>
+  <data name="KilohertzUnit" xml:space="preserve"><value> кГц</value></data>
+  <data name="Layout.Language" xml:space="preserve"><value>ru-RU</value></data>
+  <data name="LegacyVst2Message" xml:space="preserve"><value>В цепочке остался устаревший плагин VST2 (.dll)</value></data>
+  <data name="LegacyVst3Warning.Title" xml:space="preserve"><value>Устаревшие плагины VST2</value></data>
+  <data name="MaximumRate" xml:space="preserve"><value> (макс. </value></data>
+  <data name="MessageASIOHostNotFound" xml:space="preserve"><value>Не найден ASIO-хост</value></data>
+  <data name="MessageActivePlugIns" xml:space="preserve"><value>Активных плагинов: </value></data>
+  <data name="MessageApplyingFIFOSettings" xml:space="preserve"><value>Применение параметров FIFO…</value></data>
+  <data name="MessageBuffering" xml:space="preserve"><value>Заполнение</value></data>
+  <data name="MessageCalibration" xml:space="preserve"><value>Калибровка</value></data>
+  <data name="MessageCancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="MessageCancelCalibration" xml:space="preserve"><value>Отменить калибровку</value></data>
+  <data name="MessageChannels" xml:space="preserve"><value>Каналы </value></data>
+  <data name="MessageCheckingChannels" xml:space="preserve"><value>Опрос каналов…</value></data>
+  <data name="MessageClear" xml:space="preserve"><value>Очистить</value></data>
+  <data name="MessageClearThePlugInChain" xml:space="preserve"><value>Очистить цепочку плагинов?</value></data>
+  <data name="MessageCloseTheControlPanelToStopThe" xml:space="preserve"><value>Закройте панель для остановки тракта</value></data>
+  <data name="MessageCouldNotAddThePlugIn" xml:space="preserve"><value>Не удалось добавить плагин</value></data>
+  <data name="MessageCouldNotLocateTheSettingsFolder" xml:space="preserve"><value>Не удалось определить папку настроек</value></data>
+  <data name="MessageCouldNotMeasureTheChainSFrequency" xml:space="preserve"><value>Не удалось измерить АЧХ цепочки</value></data>
+  <data name="MessageCouldNotOpenTheConfirmationDialog" xml:space="preserve"><value>Не удалось открыть окно подтверждения</value></data>
+  <data name="MessageCouldNotOpenTheDocumentFromThe" xml:space="preserve"><value>Не удалось открыть документ из папки приложения</value></data>
+  <data name="MessageCouldNotOpenTheFrequencyResponsePlot" xml:space="preserve"><value>Не удалось открыть график АЧХ</value></data>
+  <data name="MessageCouldNotOpenTheLinkInA" xml:space="preserve"><value>Не удалось открыть ссылку в браузере</value></data>
+  <data name="MessageCouldNotOpenThePlugInPicker" xml:space="preserve"><value>Не удалось открыть диалог выбора плагина</value></data>
+  <data name="MessageCouldNotOpenTheSettingsFolder" xml:space="preserve"><value>Не удалось открыть папку настроек</value></data>
+  <data name="MessageCouldNotOpenVACCalibration" xml:space="preserve"><value>Не удалось открыть калибровку VAC</value></data>
+  <data name="MessageCouldNotReadTheInputSettings" xml:space="preserve"><value>Не удалось прочитать настройки входа</value></data>
+  <data name="MessageCouldNotReadVst3Ini" xml:space="preserve"><value>Не удалось прочитать vst3.ini</value></data>
+  <data name="MessageCouldNotRefreshTheAudioDevices" xml:space="preserve"><value>Не удалось обновить список аудиоустройств</value></data>
+  <data name="MessageCouldNotSaveTheInputSettings" xml:space="preserve"><value>Не удалось сохранить настройки входа</value></data>
+  <data name="MessageCouldNotSaveVst3Ini" xml:space="preserve"><value>Не удалось сохранить vst3.ini</value></data>
+  <data name="MessageDACOutputActive" xml:space="preserve"><value>Вывод на ЦАП активен</value></data>
+  <data name="MessageDACOutputInactive" xml:space="preserve"><value>Вывод на ЦАП неактивен</value></data>
+  <data name="MessageDB" xml:space="preserve"><value> дБ</value></data>
+  <data name="MessageDBAt" xml:space="preserve"><value> дБ @ </value></data>
+  <data name="MessageDirectCaptureFromTheVACLineThrough" xml:space="preserve"><value>Прямой захват WaveRT Kernel Streaming с линии VAC.</value></data>
+  <data name="MessageDriverControlPanelOpen" xml:space="preserve"><value>Панель драйвера открыта</value></data>
+  <data name="MessageEmptyChainFlatAt000DB" xml:space="preserve"><value>Цепочка пуста — АЧХ 0,00 дБ</value></data>
+  <data name="MessageEnable" xml:space="preserve"><value>Включить </value></data>
+  <data name="MessageEngineRunning" xml:space="preserve"><value>Тракт запущен</value></data>
+  <data name="MessageEngineStopped" xml:space="preserve"><value>Тракт остановлен</value></data>
+  <data name="MessageEnterWholeMillisecondsFrom0To1000" xml:space="preserve"><value>Введите целые значения в миллисекундах от 0 до 1000</value></data>
+  <data name="MessageEqualizerAPOXTWrapperNotFound" xml:space="preserve"><value>Не найдена обёртка EqualizerAPO-XT</value></data>
+  <data name="MessageError" xml:space="preserve"><value>Ошибка</value></data>
+  <data name="MessageFrames" xml:space="preserve"><value> кадр.</value></data>
+  <data name="MessageGlobalBypassEnabled" xml:space="preserve"><value>Общий обход включён</value></data>
+  <data name="MessageGlobalBypassFlatAt000DB" xml:space="preserve"><value>Общий обход — АЧХ 0,00 дБ</value></data>
+  <data name="MessageHiFiCableIsUnavailableSelectAn" xml:space="preserve"><value>Hi-Fi Cable недоступен. Выберите вход</value></data>
+  <data name="MessageHz" xml:space="preserve"><value> Гц</value></data>
+  <data name="MessageInMemoryFIFOTest" xml:space="preserve"><value>Тест FIFO в памяти</value></data>
+  <data name="MessageInMemoryTest" xml:space="preserve"><value>Тест в памяти · </value></data>
+  <data name="MessageInstallHiFiCableOrVAC" xml:space="preserve"><value>Установите Hi-Fi Cable или VAC</value></data>
+  <data name="MessageInvalidInputSettingsSelectAnInput" xml:space="preserve"><value>Неверные настройки входа. Выберите вход</value></data>
+  <data name="MessageKHz" xml:space="preserve"><value> кГц</value></data>
+  <data name="MessageLatency" xml:space="preserve"><value> · Задержка: </value></data>
+  <data name="MessageLoadingFIFOSettings" xml:space="preserve"><value>Загрузка настроек FIFO…</value></data>
+  <data name="MessageMeasuringFrequencyResponse" xml:space="preserve"><value>Расчёт АЧХ…</value></data>
+  <data name="MessageMin" xml:space="preserve"><value> · Мин: </value></data>
+  <data name="MessageModified" xml:space="preserve"><value> · с изменениями</value></data>
+  <data name="MessageMoveDown" xml:space="preserve"><value>Переместить вниз</value></data>
+  <data name="MessageMoveUp" xml:space="preserve"><value>Переместить вверх</value></data>
+  <data name="MessageOpenEditorFor" xml:space="preserve"><value>Открыть окно </value></data>
+  <data name="MessageOpeningTheDriverControlPanel" xml:space="preserve"><value>Открытие панели драйвера</value></data>
+  <data name="MessagePassthrough" xml:space="preserve"><value>Прямой проход</value></data>
+  <data name="MessagePeak" xml:space="preserve"><value>Пик: </value></data>
+  <data name="MessagePlugInUnavailable" xml:space="preserve"><value>Недоступен плагин </value></data>
+  <data name="MessagePreparing" xml:space="preserve"><value>Подготовка</value></data>
+  <data name="MessageProcessingThroughXT" xml:space="preserve"><value>Обработка через XT</value></data>
+  <data name="MessageReadyToStart" xml:space="preserve"><value>Готово к запуску</value></data>
+  <data name="MessageReconfiguring" xml:space="preserve"><value>Перенастройка</value></data>
+  <data name="MessageRefreshingDevices" xml:space="preserve"><value>Обновление устройств…</value></data>
+  <data name="MessageRemovePlugIn" xml:space="preserve"><value>Удалить плагин</value></data>
+  <data name="MessageSelectAPlugInFile" xml:space="preserve"><value>Выберите файл плагина</value></data>
+  <data name="MessageSelectAVST3PlugInFolder" xml:space="preserve"><value>Выберите папку плагина VST3</value></data>
+  <data name="MessageSelectAnActiveVACOrHiFi" xml:space="preserve"><value>Выберите активный аудиовход VAC или Hi-Fi Cable.</value></data>
+  <data name="MessageSelectAnInputDriverAndStereoPair" xml:space="preserve"><value>Выберите вход, драйвер и стереопару</value></data>
+  <data name="MessageSelectAnX64VST3PlugInFile" xml:space="preserve"><value>Выберите файл или папку плагина VST3 x64 (.vst3)</value></data>
+  <data name="MessageSilentDACOutput" xml:space="preserve"><value>Нулевой выход на ЦАП</value></data>
+  <data name="MessageStart" xml:space="preserve"><value>Начать</value></data>
+  <data name="MessageStartEngine" xml:space="preserve"><value>Запустить тракт</value></data>
+  <data name="MessageStartupThreshold" xml:space="preserve"><value>Порог запуска — </value></data>
+  <data name="MessageStopEngine" xml:space="preserve"><value>Остановить тракт</value></data>
+  <data name="MessageStopPlaybackOnTheSelectedLineThe" xml:space="preserve"><value>Остановите воспроизведение на выбранной линии. Мост измерит дрейф на 44,1 и 48 кГц с нулевым выходом на ЦАП. Проверка займёт около 16 минут. Готовые поправки сохранятся для выбранного ASIO-драйвера.</value></data>
+  <data name="MessageStopping" xml:space="preserve"><value>Остановка…</value></data>
+  <data name="MessageStreamActive" xml:space="preserve"><value>Поток активен</value></data>
+  <data name="MessageTheVST3EditorIsCurrentlyUnavailable" xml:space="preserve"><value>Окно редактора VST3 сейчас недоступно</value></data>
+  <data name="MessageThisAudioInputIsNotSupported" xml:space="preserve"><value>Этот аудиовход не поддерживается</value></data>
+  <data name="MessageUnknown" xml:space="preserve"><value>Неизвестно</value></data>
+  <data name="MessageUnsupportedInput" xml:space="preserve"><value>Вход не поддерживается</value></data>
+  <data name="MessageVACCalibration" xml:space="preserve"><value>Калибровка VAC</value></data>
+  <data name="MessageVST3PlugInsVst3" xml:space="preserve"><value>Плагины VST3 (*.vst3)</value></data>
+  <data name="MessageVersion" xml:space="preserve"><value>Версия </value></data>
+  <data name="MessageWASAPIExclusiveCaptureWithStreamStartAnd" xml:space="preserve"><value>Захват WASAPI Exclusive, начало и конец потока определяются через ETW.</value></data>
+  <data name="MessageWaiting" xml:space="preserve"><value>Ожидание</value></data>
+  <data name="MessageWaitingForHiFiCable" xml:space="preserve"><value>Ожидание Hi-Fi Cable</value></data>
+  <data name="MessageWaitingForSetup" xml:space="preserve"><value>Ожидание настройки</value></data>
+  <data name="MessageWaitingForVAC" xml:space="preserve"><value>Ожидание VAC</value></data>
+  <data name="Milliseconds" xml:space="preserve"><value> мс</value></data>
+  <data name="MillisecondsUnit" xml:space="preserve"><value> мс</value></data>
+  <data name="MinMaxFrames.Text" xml:space="preserve"><value>Мин. / макс., кадров</value></data>
+  <data name="Overruns.Text" xml:space="preserve"><value>Переполнения</value></data>
+  <data name="PCMContainerBits.Text" xml:space="preserve"><value>Контейнер PCM, бит</value></data>
+  <data name="PairLabel.Text" xml:space="preserve"><value>Выходная стереопара</value></data>
+  <data name="PluginChain.Text" xml:space="preserve"><value>Цепочка плагинов</value></data>
+  <data name="PrefillLabel.Text" xml:space="preserve"><value>Порог запуска, мс</value></data>
+  <data name="ProjectCode.Text" xml:space="preserve"><value>Собственный код</value></data>
+  <data name="ProjectLicenseGPL30Only.Text" xml:space="preserve"><value>Лицензия проекта — GPL-3.0-only</value></data>
+  <data name="Rates.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Частота дискретизации</value></data>
+  <data name="Refresh.Text" xml:space="preserve"><value>Обновить</value></data>
+  <data name="RefreshDevices.Content" xml:space="preserve"><value>Обновить список</value></data>
+  <data name="ResponseButton.Content" xml:space="preserve"><value>График АЧХ</value></data>
+  <data name="ResumeOnRateChange" xml:space="preserve"><value>Вывод возобновится автоматически при смене частоты источника</value></data>
+  <data name="RootLayout.Language" xml:space="preserve"><value>ru-RU</value></data>
+  <data name="SampleRate.Text" xml:space="preserve"><value>Частота дискретизации</value></data>
+  <data name="Scale.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Масштаб</value></data>
+  <data name="SelectAnotherStereoPair" xml:space="preserve"><value>Выберите другую стереопару</value></data>
+  <data name="SelectAvailableVacLine" xml:space="preserve"><value>Линия VAC недоступна. Выберите вход</value></data>
+  <data name="SteinbergASIOSDKGPLv3Option.Text" xml:space="preserve"><value>Steinberg ASIO SDK — выбран вариант GPLv3</value></data>
+  <data name="ThirdPartyComponents.Text" xml:space="preserve"><value>Сторонние компоненты</value></data>
+  <data name="ToggleEngine.Content" xml:space="preserve"><value>Запустить тракт</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Выход</value></data>
+  <data name="TrayShow" xml:space="preserve"><value>Показать</value></data>
+  <data name="Underruns.Text" xml:space="preserve"><value>Опустошения</value></data>
+  <data name="UnsupportedRateTitle" xml:space="preserve"><value>Частота не поддерживается</value></data>
+  <data name="VACWaveRTKSHiFiCableWASAPI.Text" xml:space="preserve"><value>Аудиомост VAC (WaveRT KS) / Hi-Fi Cable (WASAPI) → FIFO → EqualizerAPO-XT / VST 3 → ASIO</value></data>
+  <data name="VBAudioHiFiCableExternalDriver.Text" xml:space="preserve"><value>VB-Audio Hi-Fi Cable — внешний драйвер</value></data>
+  <data name="VacAccessDenied" xml:space="preserve"><value>Нет доступа к линии VAC</value></data>
+  <data name="VacActive" xml:space="preserve"><value>На линии VAC открыт аудиопоток</value></data>
+  <data name="VacCalibration.Content" xml:space="preserve"><value>Калибровка VAC</value></data>
+  <data name="VacCalibrationAsioError" xml:space="preserve"><value>Не удалось открыть ASIO для замера</value></data>
+  <data name="VacCalibrationCancelled" xml:space="preserve"><value>Калибровка отменена</value></data>
+  <data name="VacCalibrationDrift" xml:space="preserve"><value>Дрейф выше допуска калибровки</value></data>
+  <data name="VacCalibrationError" xml:space="preserve"><value>Калибровка не завершена. См. журнал</value></data>
+  <data name="VacCalibrationNeedsIdle" xml:space="preserve"><value>Освободите выбранную линию VAC</value></data>
+  <data name="VacCalibrationNeedsSignal" xml:space="preserve"><value>Недостаточно данных для калибровки</value></data>
+  <data name="VacCalibrationPreparing" xml:space="preserve"><value>Подготовка калибровки</value></data>
+  <data name="VacCalibrationSaveError" xml:space="preserve"><value>Не удалось сохранить поправки VAC</value></data>
+  <data name="VacCalibrationTimeout" xml:space="preserve"><value>Истекло время калибровки</value></data>
+  <data name="VacChanging" xml:space="preserve"><value>VAC переключает поток</value></data>
+  <data name="VacCorrectionApplyError" xml:space="preserve"><value>Не удалось задать поправку VAC</value></data>
+  <data name="VacCorrectionError" xml:space="preserve"><value>Не удалось применить поправку VAC</value></data>
+  <data name="VacCorrectionRestoreError" xml:space="preserve"><value>Не удалось вернуть поправку VAC</value></data>
+  <data name="VacCorrectionsSaved" xml:space="preserve"><value>Поправки VAC сохранены</value></data>
+  <data name="VacCurrentFormat" xml:space="preserve"><value>Текущий формат — </value></data>
+  <data name="VacFormatWarningTitle" xml:space="preserve"><value>Текущий формат VAC отличается</value></data>
+  <data name="VacUnsupportedInputFormat" xml:space="preserve"><value>Формат входа VAC не поддерживается</value></data>
+  <data name="HiFiUnsupportedInputFormat" xml:space="preserve"><value>Формат входа Hi-Fi Cable не поддерживается</value></data>
+  <data name="VacMultiplePlaybackStreams" xml:space="preserve"><value>Несколько потоков воспроизведения VAC</value></data>
+  <data name="VacIdle" xml:space="preserve"><value>Линия VAC свободна</value></data>
+  <data name="VacInvalidResponse" xml:space="preserve"><value>Не удалось прочитать состояние VAC</value></data>
+  <data name="VacPlaybackFormat" xml:space="preserve"><value>
+Воспроизведение — </value></data>
+  <data name="VacStatusUnavailable" xml:space="preserve"><value>Состояние VAC недоступно</value></data>
+  <data name="VacUnavailable" xml:space="preserve"><value>Линия VAC недоступна</value></data>
+  <data name="VacUnsupportedApi" xml:space="preserve"><value>Обновите VAC до версии с API v7</value></data>
+  <data name="VacUnsupportedFormat" xml:space="preserve"><value>Формат звука VAC не поддерживается</value></data>
+  <data name="VacWaitingForFormatMatch" xml:space="preserve"><value>
+Вывод приостановлен до совпадения форматов VAC</value></data>
+  <data name="VirtualAudioCableVACExternalDriver.Text" xml:space="preserve"><value>Virtual Audio Cable (VAC) — внешний драйвер</value></data>
+  <data name="Vst3EditorConnectError" xml:space="preserve"><value>Не удалось подключиться к редакторам VST3</value></data>
+  <data name="Vst3EditorError" xml:space="preserve"><value>Не удалось открыть редактор VST3 или сохранить состояние</value></data>
+  <data name="Vst3Section.Text" xml:space="preserve"><value>Цепочка плагинов</value></data>
+  <data name="WaitingForHiFi" xml:space="preserve"><value>Ожидание нового потока Hi-Fi Cable</value></data>
+  <data name="WaitingForVac" xml:space="preserve"><value>Ожидание нового потока VAC</value></data>
+  <data name="XtLoadError" xml:space="preserve"><value>Не удалось загрузить обёртку XT</value></data>
+</root>

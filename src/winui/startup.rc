@@ -1,0 +1,28 @@
+#pragma code_page(65001)
+
+#include <winresrc.h>
+#include "resource.h"
+
+LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
+IDR_WINDOWS_APP_SDK_TERMS RCDATA "../../dsp_asio_bridge/licenses/Microsoft.WindowsAppSDK-license.txt"
+
+LANGUAGE LANG_RUSSIAN, SUBLANG_DEFAULT
+#define BRIDGE_TERMS_DIALOG IDD_WINDOWS_APP_SDK_TERMS
+#define BRIDGE_TERMS_TITLE "Условия использования Windows App SDK"
+#define BRIDGE_TERMS_PROMPT "Для запуска DSP ASIO Bridge прочитайте и примите условия использования компонентов Microsoft Windows App SDK, включённых в этот выпуск."
+#define BRIDGE_TERMS_ACCEPT "Согласиться"
+#define BRIDGE_TERMS_DECLINE "Отказаться"
+#include "startup_dialog.rcinc"
+#undef BRIDGE_TERMS_DIALOG
+#undef BRIDGE_TERMS_TITLE
+#undef BRIDGE_TERMS_PROMPT
+#undef BRIDGE_TERMS_ACCEPT
+#undef BRIDGE_TERMS_DECLINE
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#define BRIDGE_TERMS_DIALOG IDD_WINDOWS_APP_SDK_TERMS_EN
+#define BRIDGE_TERMS_TITLE "Windows App SDK terms of use"
+#define BRIDGE_TERMS_PROMPT "To start DSP ASIO Bridge, read and accept the terms of use for the Microsoft Windows App SDK components included in this release."
+#define BRIDGE_TERMS_ACCEPT "Accept"
+#define BRIDGE_TERMS_DECLINE "Decline"
+#include "startup_dialog.rcinc"

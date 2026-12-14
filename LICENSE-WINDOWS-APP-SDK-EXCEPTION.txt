@@ -1,0 +1,14 @@
+DSP ASIO Bridge — additional permission under GNU GPL version 3, section 7
+
+Copyright (C) 2026 Yevgeniy Dundukov
+
+The copyright holder grants permission to combine the covered DSP ASIO Bridge
+window with the Microsoft Windows App SDK runtime components that Microsoft
+permits redistribution with an application, and to convey the resulting work.
+The Corresponding Source for the resulting work includes the source for the
+covered code and its build and installation scripts. It need not include the
+source for those Microsoft runtime components.
+
+This permission applies to the project's own code linked into the WinUI window.
+The GNU General Public License version 3 continues to apply to the covered
+code. The Microsoft components remain subject to their own license terms.

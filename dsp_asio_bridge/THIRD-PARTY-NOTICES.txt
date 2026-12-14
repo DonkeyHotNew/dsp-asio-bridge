@@ -1,0 +1,15 @@
+DSP ASIO Bridge x64: Third-party components
+
+See licenses/ for the original license texts and notices. SOURCES.md lists
+component versions, licenses and corresponding source locations.
+
+- Microsoft Windows App SDK, WinUI, DWrite and Runtime 2.7.0: Microsoft terms and Windows App SDK and WinUI notices.
+- Microsoft WebView2 SDK 1.0.3719.77: BSD-3-Clause and WebView2 notice.
+- Microsoft C++/WinRT 3.0.260818.1: MIT.
+- Steinberg ASIO SDK 2.3.4: GPLv3 option for the bridge's ASIO host.
+- Steinberg VST 3 SDK 3.8.1: MIT for the VST3 editor and proxy; see LICENSE-Steinberg-VST3-MIT.txt.
+- EqualizerAPO-XT 2.97.0: GPL-2.0-or-later; ASIO wrapper under GPLv3.
+- EqualizerAPOHost.exe from EqualizerAPO-XT 2.97.0: Xaymar vst2sdk v0.4.0 header under BSD-3-Clause; see EqualizerAPO-XT-Xaymar-vst2sdk-BSD-3-Clause.txt.
+- EqualizerAPO-XT audio libraries: see SOURCES.md for licenses, notices and source archives.
+
+ASIO and VST are trademarks of Steinberg Media Technologies GmbH.

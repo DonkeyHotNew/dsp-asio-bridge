@@ -1,0 +1,54 @@
+[English](README.md) | **Русский**
+
+# DSP ASIO Bridge
+
+DSP ASIO Bridge передаёт звук из виртуального кабеля на ASIO-выход в Windows. В мосте можно собрать цепочку собственных VST3-плагинов и посмотреть её АЧХ. Интерфейс и офлайн-руководство доступны на русском и английском.
+
+## Запуск 1.0.0
+
+- **Windows 11 x64.** Сборка 22000 или новее.
+- **Microsoft Visual C++ Redistributable v14 (x64).** Обязательный компонент. Выберите `vc_redist.x64.exe` на официальной [странице Microsoft](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) или воспользуйтесь [прямой ссылкой на x64](https://aka.ms/vc14/vc_redist.x64.exe).
+- **Windows App SDK 2.7.0.** Среда выполнения уже входит в поставку (self-contained). Отдельная установка не требуется.
+- **Аудиодрайверы.** Для ввода отдельно установите [Virtual Audio Cable](https://vac.muzychenko.net/en/download.htm) или [VB-Audio Hi-Fi Cable](https://vb-audio.com/Cable/), для вывода — x64 ASIO-драйвер от производителя ЦАП или аудиоинтерфейса.
+- **Необязательные VST3-плагины.** Пользовательские x64 `.vst3` устанавливаются отдельно. Подборка готовых плагинов в комплект не входит.
+
+Оба пакета доступны на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases).
+
+| Пакет | Как запустить |
+| --- | --- |
+| Установщик EXE | Устанавливает мост для текущего пользователя без прав администратора. Папка по умолчанию — `%LocalAppData%\Programs\DspAsioBridge`. |
+| Портативный ZIP | Распакуйте ZIP целиком и запустите `DspAsioBridge.exe` из корня. Сохраните структуру подпапок. |
+
+Установщик и собственные бинарники моста имеют статус Authenticode `NotSigned`. При первом запуске неподписанного файла, скачанного через браузер, Windows может показать [предупреждение SmartScreen](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation). Сверьте SHA-256 скачанного файла со значением на странице выпусков. Затем проверьте распакованные или установленные файлы по `SHA256SUMS` из комплекта.
+
+При первом запуске прочитайте условия Windows App SDK. На вкладке «Устройства» выберите вход, ASIO-драйвер и стереопару, затем запустите тракт. Офлайн-руководство доступно на вкладке «О программе».
+
+## Сборка из исходников
+
+Установите Visual Studio 2026 или соответствующие Build Tools с MSVC v145 (C++20), MSBuild и поддержкой восстановления пакетов NuGet, а также Windows 11 SDK `10.0.28000.0`. Понадобятся Git, Windows PowerShell 5.1, системный `tar.exe`, CMake 4.2 или новее и Inno Setup 6 (`ISCC.exe`).
+
+Откройте Windows PowerShell, клонируйте тег выпуска и запустите сборку.
+
+```powershell
+git clone --branch v1.0.0 --depth 1 https://github.com/DonkeyHotNew/dsp-asio-bridge.git
+Set-Location dsp-asio-bridge
+
+$sdk = .\tools\packaging\Stage-Portable.ps1 -PrepareInputs
+cmake --preset windows-x64-ui -DBRIDGE_LOCALE_EN=OFF "-DASIO_SDK_ROOT=$($sdk.AsioSdkRoot)" "-DVST3_SDK_ROOT=$($sdk.Vst3SdkRoot)"
+cmake --build --preset windows-x64-ui-release
+
+.\tools\packaging\Stage-Portable.ps1 `
+    -BuildDirectory .\build\windows-x64-ui\src\winui `
+    -Destination .\build\staging\dsp_asio_bridge `
+    -OutputDirectory .\build\release
+```
+
+`-PrepareInputs` скачивает закреплённые Steinberg ASIO SDK 2.3.4, Steinberg VST 3 SDK `v3.8.1_build_84`, EqualizerAPO-XT 2.97.0 и сторонние архивы исходников, затем сверяет SHA-256 каждого файла. MSBuild восстанавливает закреплённые пакеты NuGet при сборке.
+
+Используйте новый каталог staging и свободные имена файлов. Если упаковщик не находит `ISCC.exe`, укажите `-IsccPath`. ZIP, установщик EXE и архив соответствующих исходников появятся в `build/release`.
+
+## Лицензии и исходники
+
+Код моста распространяется по [GPL-3.0-only](LICENSE), с [дополнительным разрешением](LICENSE-WINDOWS-APP-SDK-EXCEPTION.txt) для Windows App SDK. См. [зависимости](DEPENDENCIES.md), [сторонние уведомления](dsp_asio_bridge/THIRD-PARTY-NOTICES.txt) и [историю изменений](CHANGELOG.md).
+
+В бинарных пакетах есть папка `sources`. Полный архив `DspAsioBridge-1.0.0-corresponding-source.zip` доступен на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases).

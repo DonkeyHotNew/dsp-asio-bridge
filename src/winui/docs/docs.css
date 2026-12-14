@@ -1,0 +1,49 @@
+:root {
+  color-scheme: light dark;
+  font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  line-height: 1.55;
+}
+
+body {
+  margin: 0;
+  color: CanvasText;
+  background: Canvas;
+}
+
+main {
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: 2.5rem 1.5rem;
+}
+
+h1, h2 { line-height: 1.2; }
+h2 { margin-top: 1.8em; }
+
+nav, footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding-block: 0.75rem;
+  border-block: 1px solid GrayText;
+}
+
+footer { margin-top: 2rem; }
+a:focus-visible { outline-offset: 3px; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid GrayText;
+  text-align: start;
+  vertical-align: top;
+}
+
+pre {
+  font-family: Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

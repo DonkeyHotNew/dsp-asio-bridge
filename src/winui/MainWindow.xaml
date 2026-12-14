@@ -1,0 +1,1080 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="DspAsioBridge.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:media="using:Microsoft.UI.Xaml.Media"
+    Title="DSP ASIO Bridge">
+    <Window.SystemBackdrop>
+        <media:MicaBackdrop Kind="BaseAlt" />
+    </Window.SystemBackdrop>
+    <Grid x:Uid="RootLayout" x:Name="RootLayout">
+        <Grid.Resources>
+            <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="BridgeWindowCanvas" Color="Transparent" />
+                    <StaticResource x:Key="StatusBadgeFill" ResourceKey="ControlFillColorSecondaryBrush" />
+                    <StaticResource x:Key="StatusBadgeStroke" ResourceKey="ControlStrokeColorDefaultBrush" />
+                    <SolidColorBrush x:Key="DacOutputMuteStroke" Color="#FF6B6B" />
+                    <SolidColorBrush x:Key="DacOutputWaveStroke" Color="#8CE99A" />
+                    <StaticResource x:Key="DeviceFieldLabelBrush" ResourceKey="TextFillColorPrimaryBrush" />
+                    <SolidColorBrush x:Key="StopButtonFill" Color="#A52B3E" />
+                    <SolidColorBrush x:Key="StopButtonHoverFill" Color="#B64052" />
+                    <SolidColorBrush x:Key="StopButtonPressedFill" Color="#8C2536" />
+                    <SolidColorBrush x:Key="StopButtonText" Color="#FFFFFF" />
+                    <StaticResource x:Key="StopButtonInteractionText" ResourceKey="StopButtonText" />
+                    <SolidColorBrush x:Key="StreamWarningForeground" Color="#FFC86A" />
+                    <SolidColorBrush x:Key="StreamActiveDotFill" Color="#C6E9AA" />
+                    <SolidColorBrush x:Key="StreamActiveFill" Color="#704A8B3B" />
+                    <SolidColorBrush x:Key="StreamActiveStroke" Color="#604CBE54" />
+                    <SolidColorBrush x:Key="StreamWaitingFill" Color="#57D98A16" />
+                    <SolidColorBrush x:Key="StreamWaitingStroke" Color="#66FFC86A" />
+                    <SolidColorBrush x:Key="StreamErrorFill" Color="#6BB83B54" />
+                    <SolidColorBrush x:Key="StreamErrorStroke" Color="#6BFF8298" />
+                    <SolidColorBrush x:Key="StreamErrorDotFill" Color="#FF99A4" />
+                    <SolidColorBrush x:Key="CaptureVacFill" Color="#1F4CC2FF" />
+                    <SolidColorBrush x:Key="CaptureVacStroke" Color="#524CC2FF" />
+                    <SolidColorBrush x:Key="CaptureVacText" Color="#93DDFF" />
+                    <SolidColorBrush x:Key="CaptureHiFiFill" Color="#24A78BFA" />
+                    <SolidColorBrush x:Key="CaptureHiFiStroke" Color="#57A78BFA" />
+                    <SolidColorBrush x:Key="CaptureHiFiText" Color="#C8B6FF" />
+                    <SolidColorBrush x:Key="CaptureUnsupportedFill" Color="#1FFF99A4" />
+                    <SolidColorBrush x:Key="CaptureUnsupportedStroke" Color="#4DFF99A4" />
+                    <SolidColorBrush x:Key="CaptureUnsupportedText" Color="#FF99A4" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <!-- Linear Light -->
+                    <SolidColorBrush x:Key="BridgeWindowCanvas" Color="#E6E7EA" />
+                    <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="#C8CBD0" />
+                    <SolidColorBrush x:Key="StatusBadgeFill" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="StatusBadgeStroke" Color="#C2C5CC" />
+                    <SolidColorBrush x:Key="DacOutputMuteStroke" Color="#C52940" />
+                    <SolidColorBrush x:Key="DacOutputWaveStroke" Color="#198754" />
+                    <SolidColorBrush x:Key="DeviceFieldLabelBrush" Color="#4E525A" />
+
+                    <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#181A1F" />
+                    <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#4E525A" />
+                    <SolidColorBrush x:Key="TextFillColorDisabledBrush" Color="#7A7F87" />
+                    <SolidColorBrush x:Key="SelectorBarItemForeground" Color="#4E525A" />
+                    <SolidColorBrush x:Key="SelectorBarItemForegroundSelected" Color="#181A1F" />
+                    <SolidColorBrush x:Key="SelectorBarItemPillFill" Color="#005FB8" />
+                    <SolidColorBrush x:Key="ButtonBackground" Color="#F4F5F7" />
+                    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#B8BCC2" />
+                    <SolidColorBrush x:Key="ButtonForeground" Color="#181A1F" />
+                    <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#ECEEF1" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#D5D8DE" />
+                    <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#7A7F87" />
+                    <SolidColorBrush x:Key="ComboBoxBackground" Color="#F4F5F7" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#B8BCC2" />
+                    <SolidColorBrush x:Key="ComboBoxForeground" Color="#181A1F" />
+                    <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="#ECEEF1" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="#D5D8DE" />
+                    <SolidColorBrush x:Key="ComboBoxForegroundDisabled" Color="#7A7F87" />
+                    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundDisabled" Color="#7A7F87" />
+                    <SolidColorBrush x:Key="TextControlBackground" Color="#F4F5F7" />
+                    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#B8BCC2" />
+                    <SolidColorBrush x:Key="TextControlForeground" Color="#181A1F" />
+                    <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#ECEEF1" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#D5D8DE" />
+                    <SolidColorBrush x:Key="TextControlForegroundDisabled" Color="#7A7F87" />
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="#005FB8" />
+                    <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundDisabled" Color="#ECEEF1" />
+                    <SolidColorBrush x:Key="AccentButtonBorderBrushDisabled" Color="#D5D8DE" />
+                    <SolidColorBrush x:Key="AccentButtonForegroundDisabled" Color="#7A7F87" />
+
+                    <SolidColorBrush x:Key="StopButtonFill" Color="#A8283B" />
+                    <SolidColorBrush x:Key="StopButtonHoverFill" Color="#B63B4E" />
+                    <SolidColorBrush x:Key="StopButtonPressedFill" Color="#8D2233" />
+                    <SolidColorBrush x:Key="StopButtonText" Color="#FFFFFF" />
+                    <StaticResource x:Key="StopButtonInteractionText" ResourceKey="StopButtonText" />
+
+                    <SolidColorBrush x:Key="StreamWarningForeground" Color="#8A4F00" />
+                    <SolidColorBrush x:Key="StreamActiveDotFill" Color="#0F7B0F" />
+                    <SolidColorBrush x:Key="StreamActiveFill" Color="#26107826" />
+                    <SolidColorBrush x:Key="StreamActiveStroke" Color="#50107826" />
+                    <SolidColorBrush x:Key="StreamWaitingFill" Color="#26C87A00" />
+                    <SolidColorBrush x:Key="StreamWaitingStroke" Color="#57C87A00" />
+                    <SolidColorBrush x:Key="StreamErrorFill" Color="#26C42B48" />
+                    <SolidColorBrush x:Key="StreamErrorStroke" Color="#57C42B48" />
+                    <SolidColorBrush x:Key="StreamErrorDotFill" Color="#B81D3A" />
+                    <SolidColorBrush x:Key="CaptureVacFill" Color="#E4EFFA" />
+                    <SolidColorBrush x:Key="CaptureVacStroke" Color="#8FB8E3" />
+                    <SolidColorBrush x:Key="CaptureVacText" Color="#0B4A8A" />
+                    <SolidColorBrush x:Key="CaptureHiFiFill" Color="#1A6D28D9" />
+                    <SolidColorBrush x:Key="CaptureHiFiStroke" Color="#476D28D9" />
+                    <SolidColorBrush x:Key="CaptureHiFiText" Color="#5B21B6" />
+                    <SolidColorBrush x:Key="CaptureUnsupportedFill" Color="#1AC42B1C" />
+                    <SolidColorBrush x:Key="CaptureUnsupportedStroke" Color="#47C42B1C" />
+                    <SolidColorBrush x:Key="CaptureUnsupportedText" Color="#9E1C10" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="BridgeWindowCanvas" Color="Transparent" />
+                    <StaticResource x:Key="StatusBadgeFill" ResourceKey="ControlFillColorSecondaryBrush" />
+                    <StaticResource x:Key="StatusBadgeStroke" ResourceKey="ControlStrokeColorDefaultBrush" />
+                    <StaticResource x:Key="DacOutputMuteStroke" ResourceKey="TextFillColorPrimaryBrush" />
+                    <StaticResource x:Key="DacOutputWaveStroke" ResourceKey="TextFillColorPrimaryBrush" />
+                    <StaticResource x:Key="DeviceFieldLabelBrush" ResourceKey="TextFillColorPrimaryBrush" />
+                    <SolidColorBrush x:Key="StopButtonFill" Color="{ThemeResource SystemColorButtonFaceColor}" />
+                    <SolidColorBrush x:Key="StopButtonHoverFill" Color="{ThemeResource SystemColorHighlightColor}" />
+                    <SolidColorBrush x:Key="StopButtonPressedFill" Color="{ThemeResource SystemColorHighlightColor}" />
+                    <SolidColorBrush x:Key="StopButtonInteractionText" Color="{ThemeResource SystemColorHighlightTextColor}" />
+                    <SolidColorBrush x:Key="StopButtonText" Color="{ThemeResource SystemColorButtonTextColor}" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <Style x:Key="StopButtonStyle" TargetType="Button">
+                <Setter Property="Background" Value="{ThemeResource StopButtonFill}" />
+                <Setter Property="Foreground" Value="{ThemeResource StopButtonText}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <ContentPresenter x:Name="StopPresenter"
+                                              Background="{TemplateBinding Background}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              BorderBrush="{TemplateBinding BorderBrush}"
+                                              BorderThickness="{TemplateBinding BorderThickness}"
+                                              CornerRadius="{TemplateBinding CornerRadius}"
+                                              Padding="{TemplateBinding Padding}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}">
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="StopPresenter.Background" Value="{ThemeResource StopButtonHoverFill}" />
+                                                <Setter Target="StopPresenter.Foreground" Value="{ThemeResource StopButtonInteractionText}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="StopPresenter.Background" Value="{ThemeResource StopButtonPressedFill}" />
+                                                <Setter Target="StopPresenter.Foreground" Value="{ThemeResource StopButtonInteractionText}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="StopPresenter.Background" Value="{ThemeResource ButtonBackgroundDisabled}" />
+                                                <Setter Target="StopPresenter.Foreground" Value="{ThemeResource ButtonForegroundDisabled}" />
+                                                <Setter Target="StopPresenter.BorderBrush" Value="{ThemeResource ButtonBorderBrushDisabled}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </ContentPresenter>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="CaptureVacBadgeStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CaptureVacFill}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CaptureVacStroke}" />
+            </Style>
+            <Style x:Key="CaptureVacIconStyle" TargetType="FontIcon">
+                <Setter Property="Foreground" Value="{ThemeResource CaptureVacText}" />
+            </Style>
+            <Style x:Key="CaptureHiFiBadgeStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CaptureHiFiFill}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CaptureHiFiStroke}" />
+            </Style>
+            <Style x:Key="CaptureHiFiIconStyle" TargetType="FontIcon">
+                <Setter Property="Foreground" Value="{ThemeResource CaptureHiFiText}" />
+            </Style>
+            <Style x:Key="CaptureUnsupportedBadgeStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CaptureUnsupportedFill}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CaptureUnsupportedStroke}" />
+            </Style>
+            <Style x:Key="CaptureUnsupportedIconStyle" TargetType="FontIcon">
+                <Setter Property="Foreground" Value="{ThemeResource CaptureUnsupportedText}" />
+            </Style>
+            <x:Double x:Key="CardActionHeight">32</x:Double>
+            <x:Double x:Key="CardStatusHeight">60</x:Double>
+            <x:Double x:Key="CardRowSpacing">12</x:Double>
+            <Style x:Key="CardActionRow" TargetType="Grid">
+                <Setter Property="Height" Value="{StaticResource CardActionHeight}" />
+                <Setter Property="ColumnSpacing" Value="12" />
+                <Setter Property="RenderTransform">
+                    <Setter.Value>
+                        <TranslateTransform Y="5" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="CardStatusRow" TargetType="Grid">
+                <Setter Property="Height" Value="{StaticResource CardStatusHeight}" />
+                <Setter Property="RenderTransform">
+                    <Setter.Value>
+                        <TranslateTransform Y="1" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="CardStatusRowWithBadges" TargetType="Grid" BasedOn="{StaticResource CardStatusRow}">
+                <Setter Property="RenderTransform">
+                    <Setter.Value>
+                        <TranslateTransform Y="2" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="CardStatusText" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Segoe UI Variable Text" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="CenteredLabel" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Segoe UI Variable Text" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="TextLineBounds" Value="Tight" />
+            </Style>
+            <Style x:Key="FifoActionLabel" TargetType="TextBlock">
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="VerticalAlignment" Value="Bottom" />
+                <Setter Property="RenderTransform">
+                    <Setter.Value>
+                        <TranslateTransform Y="3" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="FifoNumberBox" TargetType="NumberBox">
+                <Setter Property="Height" Value="{StaticResource CardActionHeight}" />
+                <Setter Property="FontFamily" Value="Consolas" />
+                <Setter Property="Padding" Value="10,7,6,4" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="ValidationMode" Value="Disabled" />
+                <Setter Property="SmallChange" Value="5" />
+                <Setter Property="LargeChange" Value="25" />
+                <Setter Property="SpinButtonPlacementMode" Value="Inline" />
+            </Style>
+            <DataTemplate x:Key="BypassLabel">
+                <TextBlock Text="{Binding}" Style="{StaticResource CenteredLabel}" />
+            </DataTemplate>
+            <Style x:Key="DacOutputMutedIconStyle" TargetType="ContentControl">
+                <Setter Property="Width" Value="16" />
+                <Setter Property="Height" Value="16" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                <Setter Property="IsTabStop" Value="False" />
+                <Setter Property="IsHitTestVisible" Value="False" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ContentControl">
+                            <Canvas Width="16" Height="16">
+                                <!-- Two faces leave a 3.75 DIP gap centered on the mute slash. -->
+                                <Polygon Points="5.945,3.694 9.5,1 9.5,6.822"
+                                         Fill="{TemplateBinding Foreground}" />
+                                <Polygon Points="9.5,11.818 9.5,15 4.55,11.25 1.5,11.25 0.75,10.5 0.75,5.5 1.485,4.765"
+                                         Fill="{TemplateBinding Foreground}" />
+                                <Line X1="1.75" Y1="2.5" X2="14.25" Y2="13.5" Stroke="{ThemeResource DacOutputMuteStroke}"
+                                      StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                            </Canvas>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="DacOutputInactiveIconStyle" TargetType="ContentControl" BasedOn="{StaticResource DacOutputMutedIconStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+            <Style x:Key="DacOutputActiveIconStyle" TargetType="ContentControl" BasedOn="{StaticResource DacOutputMutedIconStyle}">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ContentControl">
+                            <Canvas Width="16" Height="16">
+                                <Polygon Points="1.5,4.75 4.55,4.75 9.5,1 9.5,15 4.55,11.25 1.5,11.25 0.75,10.5 0.75,5.5"
+                                         Fill="{TemplateBinding Foreground}" />
+                                <Path Stroke="{ThemeResource DacOutputWaveStroke}" StrokeThickness="1.35"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+                                    <Path.Data>
+                                        <PathGeometry>
+                                            <PathFigure StartPoint="10.75,5.3" IsFilled="False">
+                                                <QuadraticBezierSegment Point1="13.45,8" Point2="10.75,10.7" />
+                                            </PathFigure>
+                                            <PathFigure StartPoint="12.9,3.25" IsFilled="False">
+                                                <QuadraticBezierSegment Point1="17.05,8" Point2="12.9,12.75" />
+                                            </PathFigure>
+                                        </PathGeometry>
+                                    </Path.Data>
+                                </Path>
+                            </Canvas>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="StatusBadge" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource StatusBadgeFill}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource StatusBadgeStroke}" />
+            </Style>
+            <Style x:Key="ActiveStatusBadge" TargetType="Border" BasedOn="{StaticResource StatusBadge}">
+                <Setter Property="Background" Value="{ThemeResource StreamActiveFill}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource StreamActiveStroke}" />
+            </Style>
+            <Style x:Key="WaitingStatusBadge" TargetType="Border" BasedOn="{StaticResource StatusBadge}">
+                <Setter Property="Background" Value="{ThemeResource StreamWaitingFill}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource StreamWaitingStroke}" />
+            </Style>
+            <Style x:Key="VacWarningStatusText" TargetType="TextBlock" BasedOn="{StaticResource CardStatusText}">
+                <Setter Property="Foreground" Value="{ThemeResource StreamWarningForeground}" />
+            </Style>
+            <Style x:Key="WaitingStatusDot" TargetType="Ellipse">
+                <Setter Property="Fill" Value="{ThemeResource StreamWarningForeground}" />
+            </Style>
+            <Style x:Key="ActiveStatusDot" TargetType="Ellipse">
+                <Setter Property="Fill" Value="{ThemeResource StreamActiveDotFill}" />
+            </Style>
+            <Style x:Key="ErrorStatusBadge" TargetType="Border" BasedOn="{StaticResource StatusBadge}">
+                <Setter Property="Background" Value="{ThemeResource StreamErrorFill}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource StreamErrorStroke}" />
+            </Style>
+            <Style x:Key="ErrorStatusDot" TargetType="Ellipse">
+                <Setter Property="Fill" Value="{ThemeResource StreamErrorDotFill}" />
+            </Style>
+            <Style x:Key="FifoMetricLabel" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="SectionHeading" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+            </Style>
+            <Style x:Key="FifoMetricValue" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+                <Setter Property="FontFamily" Value="Consolas" />
+                <Setter Property="FontSize" Value="18" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="FifoCriticalCounter" TargetType="TextBlock" BasedOn="{StaticResource FifoMetricValue}">
+                <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+            </Style>
+            </ResourceDictionary>
+        </Grid.Resources>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Rectangle Grid.RowSpan="3" Fill="{ThemeResource BridgeWindowCanvas}" IsHitTestVisible="False" />
+        <Grid Height="48">
+            <TitleBar x:Name="WindowTitleBar" VerticalAlignment="Center" />
+            <TextBlock Text="DSP ASIO Bridge" FontFamily="Segoe UI Variable Text" FontSize="16" FontWeight="SemiBold"
+                       Foreground="{ThemeResource TextFillColorPrimaryBrush}" Margin="16,0,0,0"
+                       HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False" />
+            <Border x:Name="StreamBadge" CornerRadius="14" Padding="11,0" Height="28" BorderThickness="1"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
+                    Style="{StaticResource StatusBadge}">
+                <Grid ColumnSpacing="7">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Ellipse x:Name="StreamStatusDot" Width="7" Height="7" VerticalAlignment="Center">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <TextBlock x:Name="StreamState" Grid.Column="1" Style="{StaticResource BodyTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                               FontFamily="Segoe UI Variable Text" VerticalAlignment="Center"
+                               TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="StreamState" />
+                </Grid>
+            </Border>
+        </Grid>
+        <SelectorBar x:Name="Sections" Grid.Row="1" Margin="20,0,20,0" Height="48"
+                     AutomationProperties.AutomationId="BridgeSections">
+            <SelectorBar.Resources>
+                <!-- The native selected state scales this width by four. -->
+                <x:Double x:Key="SelectorBarItemPillWidth">12</x:Double>
+            </SelectorBar.Resources>
+            <!-- WinUI resolves the selected text animation from each item’s local resources. -->
+            <SelectorBarItem x:Uid="DevicesSection" x:Name="DevicesSection" FontSize="18" AutomationProperties.AutomationId="DevicesSection">
+                <SelectorBarItem.Resources>
+                    <ResourceDictionary>
+                        <ResourceDictionary.ThemeDictionaries>
+                            <ResourceDictionary x:Key="Light">
+                                <SolidColorBrush x:Key="SelectorBarItemForegroundSelected" Color="#181A1F" />
+                            </ResourceDictionary>
+                        </ResourceDictionary.ThemeDictionaries>
+                    </ResourceDictionary>
+                </SelectorBarItem.Resources>
+            </SelectorBarItem>
+            <SelectorBarItem x:Uid="FifoSection" x:Name="FifoSection" FontSize="18" AutomationProperties.AutomationId="FifoSection">
+                <SelectorBarItem.Resources>
+                    <ResourceDictionary>
+                        <ResourceDictionary.ThemeDictionaries>
+                            <ResourceDictionary x:Key="Light">
+                                <SolidColorBrush x:Key="SelectorBarItemForegroundSelected" Color="#181A1F" />
+                            </ResourceDictionary>
+                        </ResourceDictionary.ThemeDictionaries>
+                    </ResourceDictionary>
+                </SelectorBarItem.Resources>
+            </SelectorBarItem>
+            <SelectorBarItem x:Uid="Vst3Section" x:Name="Vst3Section" FontSize="18" AutomationProperties.AutomationId="Vst3Section">
+                <SelectorBarItem.Resources>
+                    <ResourceDictionary>
+                        <ResourceDictionary.ThemeDictionaries>
+                            <ResourceDictionary x:Key="Light">
+                                <SolidColorBrush x:Key="SelectorBarItemForegroundSelected" Color="#181A1F" />
+                            </ResourceDictionary>
+                        </ResourceDictionary.ThemeDictionaries>
+                    </ResourceDictionary>
+                </SelectorBarItem.Resources>
+            </SelectorBarItem>
+            <SelectorBarItem x:Uid="AboutSection" x:Name="AboutSection" FontSize="18" AutomationProperties.AutomationId="AboutSection">
+                <SelectorBarItem.Resources>
+                    <ResourceDictionary>
+                        <ResourceDictionary.ThemeDictionaries>
+                            <ResourceDictionary x:Key="Light">
+                                <SolidColorBrush x:Key="SelectorBarItemForegroundSelected" Color="#181A1F" />
+                            </ResourceDictionary>
+                        </ResourceDictionary.ThemeDictionaries>
+                    </ResourceDictionary>
+                </SelectorBarItem.Resources>
+            </SelectorBarItem>
+        </SelectorBar>
+        <Grid x:Name="DevicesPage" Grid.Row="2" Margin="20,8,20,20">
+            <Border Padding="20,15,20,0" CornerRadius="8" BorderThickness="1"
+                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                <Grid RowSpacing="{StaticResource CardRowSpacing}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="AudioDevices" Style="{StaticResource SectionHeading}"
+                                   VerticalAlignment="Center" AutomationProperties.AutomationId="DevicesHeading">
+                            <TextBlock.RenderTransform>
+                                <TranslateTransform Y="-2" />
+                            </TextBlock.RenderTransform>
+                        </TextBlock>
+                        <TextBlock x:Name="DeviceStateText" Grid.Column="1" HorizontalAlignment="Right" Margin="0,-1,0,1"
+                                   VerticalAlignment="Center" TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="DeviceState"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Button x:Uid="VacCalibration" x:Name="VacCalibration" Grid.Column="2"
+                                Height="28" Padding="12,0,12,2" VerticalAlignment="Center" Visibility="Collapsed"
+                                AutomationProperties.AutomationId="VacCalibration">
+                            <Button.Resources>
+                                <ResourceDictionary>
+                                    <ResourceDictionary.ThemeDictionaries>
+                                        <ResourceDictionary x:Key="Light">
+                                            <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#ECEEF1" />
+                                            <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#D5D8DE" />
+                                            <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#7A7F87" />
+                                        </ResourceDictionary>
+                                    </ResourceDictionary.ThemeDictionaries>
+                                </ResourceDictionary>
+                            </Button.Resources>
+                        </Button>
+                    </Grid>
+                    <Grid Grid.Row="1" RowSpacing="16">
+                        <Grid.Resources>
+                            <DataTemplate x:Key="DeviceNameTemplate">
+                                <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"
+                                           ToolTipService.ToolTip="{Binding}" />
+                            </DataTemplate>
+                        </Grid.Resources>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid ColumnSpacing="12" RowSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="32" />
+                            </Grid.RowDefinitions>
+                            <TextBlock x:Uid="CaptureLabel" x:Name="CaptureLabel" Foreground="{ThemeResource DeviceFieldLabelBrush}" />
+                            <TextBlock x:Uid="DriverLabel" x:Name="DriverLabel" Grid.Column="1" Foreground="{ThemeResource DeviceFieldLabelBrush}" />
+                            <TextBlock x:Uid="PairLabel" x:Name="PairLabel" Grid.Column="2" Foreground="{ThemeResource DeviceFieldLabelBrush}" />
+                            <ComboBox x:Name="CaptureInput" Grid.Row="1" HorizontalAlignment="Stretch"
+                                      HorizontalContentAlignment="Stretch" ItemTemplate="{StaticResource DeviceNameTemplate}"
+                                      AutomationProperties.AutomationId="CaptureInput"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=CaptureLabel}" />
+                            <ComboBox x:Name="DriverInput" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch"
+                                      HorizontalContentAlignment="Stretch" ItemTemplate="{StaticResource DeviceNameTemplate}"
+                                      AutomationProperties.AutomationId="AsioDriver"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=DriverLabel}" />
+                            <ComboBox x:Name="PairInput" Grid.Row="1" Grid.Column="2" HorizontalAlignment="Stretch"
+                                      AutomationProperties.AutomationId="AsioPair"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=PairLabel}" />
+                        </Grid>
+                        <Grid Grid.Row="1" ColumnSpacing="12" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="4">
+                                <TextBlock x:Uid="SampleRate" Style="{StaticResource FifoMetricLabel}" />
+                                <TextBlock x:Name="DeviceRate" Text="—" Style="{StaticResource FifoMetricValue}"
+                                           AutomationProperties.AutomationId="DeviceRate" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock x:Uid="PCMContainerBits" Style="{StaticResource FifoMetricLabel}" />
+                                <TextBlock x:Name="DeviceBits" Text="—" Style="{StaticResource FifoMetricValue}"
+                                           AutomationProperties.AutomationId="DeviceBits" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="4">
+                                <TextBlock x:Uid="ASIOPeriodFrames" Style="{StaticResource FifoMetricLabel}" />
+                                <TextBlock x:Name="DevicePeriod" Text="—" Style="{StaticResource FifoMetricValue}"
+                                           AutomationProperties.AutomationId="DevicePeriod" />
+                            </StackPanel>
+                        </Grid>
+                        <Border Grid.Row="2" Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                    </Grid>
+                    <Grid Grid.Row="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid Style="{StaticResource CardActionRow}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button x:Uid="DriverPanel" x:Name="DriverPanel" HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                    AutomationProperties.AutomationId="AsioPanel" />
+                            <Button x:Uid="RefreshDevices" x:Name="RefreshDevices" Grid.Column="1"
+                                    VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center" AutomationProperties.AutomationId="RefreshDevices">
+                                <Button.Resources>
+                                    <ResourceDictionary>
+                                        <ResourceDictionary.ThemeDictionaries>
+                                            <ResourceDictionary x:Key="Light">
+                                                <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#ECEEF1" />
+                                                <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#D5D8DE" />
+                                                <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#7A7F87" />
+                                            </ResourceDictionary>
+                                        </ResourceDictionary.ThemeDictionaries>
+                                    </ResourceDictionary>
+                                </Button.Resources>
+                            </Button>
+                            <Button x:Uid="ToggleEngine" x:Name="ToggleEngine" Grid.Column="2"
+                                    VerticalAlignment="Stretch" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                    Style="{StaticResource AccentButtonStyle}" AutomationProperties.AutomationId="ToggleEngine" />
+                        </Grid>
+                        <Grid Grid.Row="1" ColumnSpacing="10" Style="{StaticResource CardStatusRowWithBadges}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="DacOutputBadge" Grid.Column="0" Padding="8,3" CornerRadius="5" HorizontalAlignment="Left"
+                                    VerticalAlignment="Center" Style="{StaticResource StatusBadge}" BorderThickness="1">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <ContentControl x:Name="DacOutputIcon" Style="{StaticResource DacOutputInactiveIconStyle}"
+                                                    AutomationProperties.AccessibilityView="Raw" />
+                                    <TextBlock x:Uid="DacOutputStatus" x:Name="DacOutputStatus"
+                                               Style="{StaticResource CardStatusText}"
+                                               AutomationProperties.AutomationId="DacOutputStatus" />
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="CaptureModeBadge" Grid.Column="1" Padding="8,3" CornerRadius="5"
+                                    HorizontalAlignment="Left" VerticalAlignment="Center" BorderThickness="1"
+                                    Style="{StaticResource CaptureUnsupportedBadgeStyle}" Visibility="Collapsed">
+                                <ToolTipService.ToolTip>
+                                    <ToolTip x:Name="CaptureModeTip" />
+                                </ToolTipService.ToolTip>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon x:Name="CaptureModeIcon" Glyph="&#xE8AB;" FontFamily="Segoe Fluent Icons"
+                                              FontSize="12" VerticalAlignment="Center"
+                                              Style="{StaticResource CaptureUnsupportedIconStyle}"
+                                              AutomationProperties.AccessibilityView="Raw" />
+                                    <TextBlock x:Name="CaptureModeStatus" Style="{StaticResource CardStatusText}"
+                                               AutomationProperties.AutomationId="CaptureMode"
+                                               Foreground="{Binding ElementName=CaptureModeIcon, Path=Foreground}" />
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="DeviceMessageTarget" Grid.Column="2"
+                                    VerticalAlignment="Center" Background="Transparent">
+                                <ToolTipService.ToolTip>
+                                    <ToolTip x:Name="DeviceMessageTip" />
+                                </ToolTipService.ToolTip>
+                                <TextBlock x:Name="DeviceMessage" Style="{StaticResource CardStatusText}" TextTrimming="CharacterEllipsis"
+                                           AutomationProperties.LiveSetting="Polite"
+                                           AutomationProperties.AutomationId="DeviceMessage" />
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+        <Grid x:Name="FifoPage" Grid.Row="2" Margin="20,8,20,20" Visibility="Collapsed">
+            <Border Padding="20,10,20,0" CornerRadius="8" BorderThickness="1"
+                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                <Grid RowSpacing="{StaticResource CardRowSpacing}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="FIFOBuffer" Style="{StaticResource SectionHeading}"
+                                   VerticalAlignment="Center" AutomationProperties.AutomationId="FifoHeading">
+                            <TextBlock.RenderTransform>
+                                <TranslateTransform Y="-2" />
+                            </TextBlock.RenderTransform>
+                        </TextBlock>
+                        <TextBlock x:Name="FillText" Grid.Column="1" VerticalAlignment="Center"
+                                   HorizontalAlignment="Right" TextWrapping="Wrap" FontFamily="Consolas"
+                                   AutomationProperties.AutomationId="FifoFillText" />
+                    </Grid>
+                    <Grid Grid.Row="1">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <ScrollViewer x:Name="FifoOverview" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled">
+                            <Grid MinHeight="{Binding ViewportHeight, ElementName=FifoOverview}" RowDefinitions="Auto,Auto,*">
+                                <Grid Height="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition x:Name="BeforePrefill" Width="30*" />
+                                        <ColumnDefinition x:Name="AfterPrefill" Width="70*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ProgressBar x:Uid="FillBar" x:Name="FillBar" Grid.ColumnSpan="2" Maximum="1"
+                                                 VerticalAlignment="Center" MinHeight="8" CornerRadius="4"
+                                                 AutomationProperties.AutomationId="FifoProgress"
+                                                >
+                                        <ProgressBar.Template>
+                                            <ControlTemplate TargetType="ProgressBar">
+                                                <Border Height="8" CornerRadius="{TemplateBinding CornerRadius}"
+                                                        Background="{ThemeResource ControlStrongFillColorDefaultBrush}">
+                                                    <Border CornerRadius="{TemplateBinding CornerRadius}"
+                                                            Background="{TemplateBinding Foreground}"
+                                                            RenderTransformOrigin="0,0">
+                                                        <Border.RenderTransform>
+                                                            <ScaleTransform ScaleX="{Binding Value, RelativeSource={RelativeSource TemplatedParent}}" />
+                                                        </Border.RenderTransform>
+                                                    </Border>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </ProgressBar.Template>
+                                    </ProgressBar>
+                                    <Border Grid.Column="1" HorizontalAlignment="Left" Width="2" CornerRadius="1"
+                                            IsHitTestVisible="False" Background="{ThemeResource TextFillColorPrimaryBrush}">
+                                        <Border.RenderTransform>
+                                            <TranslateTransform X="-1" />
+                                        </Border.RenderTransform>
+                                    </Border>
+                                </Grid>
+                                <TextBlock x:Name="PrefillText" Grid.Row="1" Margin="0,4,0,0" Style="{StaticResource FifoMetricLabel}"
+                                           AutomationProperties.AutomationId="FifoPrefillMarker" />
+                                <!-- Balance the visible text strokes against the threshold label and divider. -->
+                                <Grid Grid.Row="2" RowSpacing="10" Padding="0,0,0,5" VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <StackPanel Margin="0,0,12,0" Spacing="2">
+                                        <TextBlock x:Uid="MinMaxFrames" Style="{StaticResource FifoMetricLabel}" />
+                                        <TextBlock x:Name="RangeText" Style="{StaticResource FifoMetricValue}"
+                                                   AutomationProperties.AutomationId="FifoRange" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="0,0,12,0" Spacing="2">
+                                        <TextBlock x:Uid="Underruns" Style="{StaticResource FifoMetricLabel}" />
+                                        <TextBlock x:Name="UnderrunsText" Style="{StaticResource FifoMetricValue}"
+                                                   AutomationProperties.AutomationId="FifoUnderruns" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Margin="0,0,12,0" Spacing="2">
+                                        <TextBlock x:Uid="Overruns" Style="{StaticResource FifoMetricLabel}" />
+                                        <TextBlock x:Name="OverrunsText" Style="{StaticResource FifoMetricValue}"
+                                                   AutomationProperties.AutomationId="FifoOverruns" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Margin="0,0,12,0" Spacing="2">
+                                        <TextBlock x:Uid="Format" Style="{StaticResource FifoMetricLabel}" />
+                                        <TextBlock x:Name="FormatText" Style="{StaticResource FifoMetricValue}"
+                                                   AutomationProperties.AutomationId="FifoFormat" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,12,0" Spacing="2">
+                                        <TextBlock x:Uid="ASIOPeriodFrames2" Style="{StaticResource FifoMetricLabel}" />
+                                        <TextBlock x:Name="AsioText" Style="{StaticResource FifoMetricValue}"
+                                                   AutomationProperties.AutomationId="AsioPeriod" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,12,0" Spacing="2">
+                                        <TextBlock x:Uid="DriftPpm" Style="{StaticResource FifoMetricLabel}" />
+                                        <TextBlock x:Uid="DriftText" x:Name="DriftText" Style="{StaticResource FifoMetricValue}"
+                                                   AutomationProperties.AutomationId="FifoDrift"
+                                                   />
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        </ScrollViewer>
+                        <Grid Grid.Row="1" ColumnSpacing="12" RowSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Border Grid.ColumnSpan="3" Height="1"
+                                    Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                            <TextBlock x:Uid="DepthLabel" x:Name="DepthLabel" Grid.Row="1"
+                                       Style="{StaticResource FifoActionLabel}"
+                                       AutomationProperties.AutomationId="FifoDepthLabel" />
+                            <TextBlock x:Uid="PrefillLabel" x:Name="PrefillLabel" Grid.Row="1" Grid.Column="1"
+                                       Style="{StaticResource FifoActionLabel}"
+                                       AutomationProperties.AutomationId="FifoPrefillLabel" />
+                        </Grid>
+                    </Grid>
+                    <Grid Grid.Row="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid Style="{StaticResource CardActionRow}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <NumberBox x:Name="DepthInput" AutomationProperties.AutomationId="FifoDepth"
+                                       AutomationProperties.LabeledBy="{Binding ElementName=DepthLabel}"
+                                       Minimum="20" Maximum="1000" Style="{StaticResource FifoNumberBox}" />
+                            <NumberBox x:Name="PrefillInput" Grid.Column="1"
+                                       AutomationProperties.AutomationId="FifoPrefill"
+                                       AutomationProperties.LabeledBy="{Binding ElementName=PrefillLabel}"
+                                       Minimum="5" Maximum="985" Style="{StaticResource FifoNumberBox}" />
+                            <Button x:Uid="ApplyButton" x:Name="ApplyButton" Grid.Column="2"
+                                    VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
+                                    VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
+                                    AutomationProperties.AutomationId="ApplyFifo" />
+                        </Grid>
+                        <Grid Grid.Row="1" ColumnSpacing="12" Style="{StaticResource CardStatusRowWithBadges}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="FifoDacOutputBadge" Padding="8,3" CornerRadius="5" HorizontalAlignment="Left"
+                                    VerticalAlignment="Center" Style="{StaticResource StatusBadge}" BorderThickness="1">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <ContentControl x:Name="FifoDacOutputIcon" Style="{StaticResource DacOutputInactiveIconStyle}"
+                                                    AutomationProperties.AccessibilityView="Raw" />
+                                    <TextBlock x:Uid="FifoDacOutputStatus" x:Name="FifoDacOutputStatus"
+                                               Style="{StaticResource CardStatusText}"
+                                               AutomationProperties.AutomationId="FifoDacOutputStatus" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock x:Name="ValidationText" Grid.Column="1" Style="{StaticResource CardStatusText}" Visibility="Collapsed"
+                                       AutomationProperties.AutomationId="FifoValidation" AutomationProperties.LiveSetting="Polite"
+                                       ToolTipService.ToolTip="{Binding Text, ElementName=ValidationText}" />
+                            <Border x:Name="FifoStatusTarget" Grid.Column="1" HorizontalAlignment="Left"
+                                    VerticalAlignment="Center" Background="Transparent">
+                                <TextBlock x:Name="StatusText" Style="{StaticResource CardStatusText}" TextTrimming="None"
+                                           AutomationProperties.AutomationId="FifoStatus"
+                                           AutomationProperties.LiveSetting="Polite"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+        <Grid x:Name="Vst3Page" Grid.Row="2" Margin="20,8,20,20" Visibility="Collapsed">
+            <Border Padding="20,15,20,0" CornerRadius="8" BorderThickness="1"
+                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                <Grid RowSpacing="{StaticResource CardRowSpacing}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="PluginChain" Style="{StaticResource SectionHeading}"
+                                   VerticalAlignment="Top" AutomationProperties.AutomationId="Vst3Heading">
+                            <TextBlock.RenderTransform>
+                                <TranslateTransform Y="-2" />
+                            </TextBlock.RenderTransform>
+                        </TextBlock>
+                        <ToggleSwitch x:Uid="GlobalBypassSwitch" x:Name="GlobalBypassSwitch" Grid.Column="1" MinWidth="0"
+                                      VerticalAlignment="Top" VerticalContentAlignment="Center"
+                                      AutomationProperties.AutomationId="GlobalBypass"
+
+                                      OffContentTemplate="{StaticResource BypassLabel}"
+                                      OnContentTemplate="{StaticResource BypassLabel}">
+                            <ToggleSwitch.Resources>
+                                <x:Double x:Key="ToggleSwitchPreContentMargin">4</x:Double>
+                                <x:Double x:Key="ToggleSwitchPostContentMargin">4</x:Double>
+                            </ToggleSwitch.Resources>
+                        </ToggleSwitch>
+                    </Grid>
+                    <Grid x:Name="Vst3Body" Grid.Row="1">
+                        <Grid.Resources>
+                            <Style x:Key="Vst3SecondaryText" TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                            </Style>
+                            <Style x:Key="Vst3SlotCard" TargetType="Border">
+                                <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                                <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+                                <Setter Property="BorderThickness" Value="1" />
+                                <Setter Property="CornerRadius" Value="6" />
+                                <Setter Property="Padding" Value="10,4,8,4" />
+                            </Style>
+                        </Grid.Resources>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <InfoBar x:Uid="LegacyVst3Warning" x:Name="LegacyVst3Warning" IsOpen="False" Visibility="Collapsed" IsClosable="False"
+                                 Severity="Warning" MinHeight="0" Margin="0,0,0,6"
+                                 AutomationProperties.AutomationId="LegacyVst3Warning">
+                            <InfoBar.Template>
+                                <ControlTemplate TargetType="InfoBar">
+                                    <ContentPresenter Content="{TemplateBinding Content}" HorizontalContentAlignment="Stretch"
+                                                      Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
+                                                      BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                                      BorderThickness="1" CornerRadius="4" Padding="10,2" />
+                                </ControlTemplate>
+                            </InfoBar.Template>
+                            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8">
+                                <FontIcon Glyph="&#xE7BA;" FontSize="16" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+                                <TextBlock Grid.Column="1" Text="{Binding Title, ElementName=LegacyVst3Warning}" FontWeight="SemiBold"
+                                           Style="{StaticResource CenteredLabel}" />
+                                <TextBlock Grid.Column="2" x:Name="LegacyVst3Names" TextTrimming="CharacterEllipsis"
+                                           Style="{StaticResource CenteredLabel}" ToolTipService.ToolTip="{Binding Text, ElementName=LegacyVst3Names}"
+                                           AutomationProperties.AutomationId="LegacyVst3Names" />
+                                <Button Grid.Column="3" x:Name="CleanLegacyVst3Button"
+                                        Height="30" MinHeight="0" Padding="10,0" AutomationProperties.AutomationId="CleanLegacyVst3">
+                                    <TextBlock x:Uid="ClearLegacyEntries" Style="{StaticResource CenteredLabel}" />
+                                </Button>
+                            </Grid>
+                        </InfoBar>
+                        <TextBlock x:Uid="EmptyVst3Hint" x:Name="EmptyVst3Hint" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   />
+                        <ListView x:Name="Vst3SlotsListView" Grid.Row="1" Visibility="Collapsed" SelectionMode="None"
+                                  AutomationProperties.AutomationId="Vst3Slots">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Padding" Value="0,2" />
+                                    <Setter Property="MinHeight" Value="38" />
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                        </ListView>
+                    </Grid>
+                    <Grid Grid.Row="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid Style="{StaticResource CardActionRow}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <DropDownButton x:Uid="AddVst3Button" x:Name="AddVst3Button" Padding="12,0" VerticalContentAlignment="Center"
+                                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                            AutomationProperties.AutomationId="AddVst3"
+                                            FontFamily="Segoe UI Variable Text">
+                                <DropDownButton.Flyout>
+                                    <MenuFlyout>
+                                        <MenuFlyoutItem x:Uid="AddVst3File" x:Name="AddVst3File"
+                                                        AutomationProperties.AutomationId="AddVst3File" />
+                                        <MenuFlyoutItem x:Uid="AddVst3Bundle" x:Name="AddVst3Bundle"
+                                                        AutomationProperties.AutomationId="AddVst3Bundle" />
+                                    </MenuFlyout>
+                                </DropDownButton.Flyout>
+                            </DropDownButton>
+                            <Button x:Uid="ClearVst3Button" x:Name="ClearVst3Button" Grid.Column="1" Padding="12,0" VerticalContentAlignment="Center"
+                                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                    AutomationProperties.AutomationId="ClearVst3"
+                                    FontFamily="Segoe UI Variable Text" />
+                            <Button x:Uid="ResponseButton" x:Name="ResponseButton" Grid.Column="2" Padding="12,0" VerticalContentAlignment="Center"
+                                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                    AutomationProperties.AutomationId="OpenResponse"
+                                    FontFamily="Segoe UI Variable Text" />
+                        </Grid>
+                        <Grid Grid.Row="1" Style="{StaticResource CardStatusRow}">
+                            <TextBlock x:Name="Vst3Status" Style="{StaticResource CardStatusText}"
+                                       AutomationProperties.AutomationId="Vst3Status" AutomationProperties.LiveSetting="Polite"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+        <Grid x:Name="AboutPage" Grid.Row="2" Margin="20,8,20,20" Visibility="Collapsed">
+            <Grid.Resources>
+                <Style x:Key="AboutDetailText" TargetType="TextBlock">
+                    <Setter Property="FontFamily" Value="Segoe UI Variable Text" />
+                    <Setter Property="FontSize" Value="14" />
+                    <Setter Property="LineHeight" Value="20" />
+                    <Setter Property="TextWrapping" Value="Wrap" />
+                </Style>
+            </Grid.Resources>
+            <Border Padding="20,15,20,0" CornerRadius="8" BorderThickness="1"
+                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                <Grid RowSpacing="{StaticResource CardRowSpacing}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="About" Style="{StaticResource SectionHeading}"
+                                   VerticalAlignment="Center" AutomationProperties.AutomationId="AboutHeading">
+                            <TextBlock.RenderTransform>
+                                <TranslateTransform Y="-2" />
+                            </TextBlock.RenderTransform>
+                        </TextBlock>
+                        <TextBlock x:Name="AboutVersionText" Grid.Column="1" VerticalAlignment="Center"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   AutomationProperties.AutomationId="AboutVersion" />
+                    </Grid>
+                    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                                  AutomationProperties.AutomationId="AboutDetails">
+                        <Grid RowSpacing="11" ColumnSpacing="24">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Uid="VACWaveRTKSHiFiCableWASAPI" Grid.ColumnSpan="2" TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="AboutDescription"
+                                       />
+                            <StackPanel Grid.Row="1" Spacing="12">
+                                <StackPanel Spacing="6">
+                                    <TextBlock x:Uid="BuildAndRuntime" Style="{StaticResource BodyStrongTextBlockStyle}"
+                                               AutomationProperties.AutomationId="AboutBuildHeading" />
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Name="AboutBuildText" Style="{StaticResource AboutDetailText}"
+                                                   AutomationProperties.AutomationId="AboutBuild" />
+                                        <TextBlock x:Name="AboutEnvironmentText" Style="{StaticResource AboutDetailText}"
+                                                   AutomationProperties.AutomationId="AboutEnvironment" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Spacing="6">
+                                    <TextBlock x:Uid="ProjectCode" Style="{StaticResource BodyStrongTextBlockStyle}"
+                                               AutomationProperties.AutomationId="AboutProjectHeading" />
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Name="AboutCopyrightText" Style="{StaticResource AboutDetailText}"
+                                                   AutomationProperties.AutomationId="AboutCopyright" />
+                                        <TextBlock x:Uid="ProjectLicenseGPL30Only" Style="{StaticResource AboutDetailText}"
+                                                   AutomationProperties.AutomationId="AboutProjectLicense" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="6">
+                                <TextBlock x:Uid="ThirdPartyComponents" Style="{StaticResource BodyStrongTextBlockStyle}"
+                                           AutomationProperties.AutomationId="AboutComponentsHeading" />
+                                <StackPanel Spacing="4">
+                                    <TextBlock x:Name="AboutSdkText" Style="{StaticResource AboutDetailText}"
+                                               AutomationProperties.AutomationId="AboutSdk" />
+                                    <TextBlock x:Uid="EqualizerAPOXTGPLv2ASIOWrapperGPLv3" Style="{StaticResource AboutDetailText}"
+                                               AutomationProperties.AutomationId="AboutXtLicense" />
+                                    <TextBlock x:Uid="SteinbergASIOSDKGPLv3Option" Style="{StaticResource AboutDetailText}"
+                                               AutomationProperties.AutomationId="AboutAsioSdkLicense" />
+                                    <TextBlock Text="Steinberg VST 3 SDK — MIT" Style="{StaticResource AboutDetailText}"
+                                               AutomationProperties.AutomationId="AboutVst3SdkLicense" />
+                                    <TextBlock x:Uid="VBAudioHiFiCableExternalDriver" Style="{StaticResource AboutDetailText}"
+                                               AutomationProperties.AutomationId="AboutCableLicense" />
+                                    <TextBlock x:Uid="VirtualAudioCableVACExternalDriver" Style="{StaticResource AboutDetailText}"
+                                               AutomationProperties.AutomationId="AboutVacDriver" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                    <Grid Grid.Row="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid Style="{StaticResource CardActionRow}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button x:Uid="AboutRepositoryButton" x:Name="AboutRepositoryButton" Padding="12,0" VerticalContentAlignment="Center"
+                                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                    AutomationProperties.AutomationId="AboutRepository"
+                                    FontFamily="Segoe UI Variable Text" />
+                            <DropDownButton x:Uid="DocumentationAndLicenses" Grid.Column="1" Padding="12,0" VerticalContentAlignment="Center"
+                                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                            AutomationProperties.AutomationId="AboutDocumentation"
+                                            FontFamily="Segoe UI Variable Text">
+                                <DropDownButton.Flyout>
+                                    <MenuFlyout>
+                                        <MenuFlyoutItem x:Uid="AboutReadmeItem" x:Name="AboutReadmeItem"
+                                                        AutomationProperties.AutomationId="AboutReadme" />
+                                        <MenuFlyoutItem x:Uid="AboutDependenciesItem" x:Name="AboutDependenciesItem"
+                                                        AutomationProperties.AutomationId="AboutDependencies" />
+                                        <MenuFlyoutItem x:Uid="AboutProjectLicenseItem" x:Name="AboutProjectLicenseItem"
+                                                        AutomationProperties.AutomationId="AboutProjectLicenseLink" />
+                                        <MenuFlyoutItem x:Uid="AboutAsioLicenseItem" x:Name="AboutAsioLicenseItem"
+                                                        AutomationProperties.AutomationId="AboutAsioLicense" />
+                                    </MenuFlyout>
+                                </DropDownButton.Flyout>
+                            </DropDownButton>
+                            <Button x:Uid="AboutFolderButton" x:Name="AboutFolderButton" Grid.Column="2" Padding="12,0" VerticalContentAlignment="Center"
+                                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                    AutomationProperties.AutomationId="AboutFolder"
+                                    FontFamily="Segoe UI Variable Text" />
+                        </Grid>
+                        <Grid Grid.Row="1" Style="{StaticResource CardStatusRow}">
+                            <Border Background="Transparent" VerticalAlignment="Center" ToolTipService.Placement="Top">
+                                <ToolTipService.ToolTip>
+                                    <ToolTip>
+                                        <TextBlock Text="{Binding Text, ElementName=AboutStatusText}" TextWrapping="Wrap" />
+                                    </ToolTip>
+                                </ToolTipService.ToolTip>
+                                <TextBlock x:Name="AboutStatusText" Style="{StaticResource CardStatusText}"
+                                           AutomationProperties.AutomationId="AboutStatus" AutomationProperties.LiveSetting="Polite"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+        <Popup x:Name="VacFormatDetails" DesiredPlacement="Top" VerticalOffset="-6" IsHitTestVisible="False">
+            <Border Padding="8,6" CornerRadius="4" BorderThickness="1"
+                    Background="{ThemeResource SolidBackgroundFillColorTertiaryBrush}"
+                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}">
+                <TextBlock x:Name="VacFormatDetailsText" FontSize="12" />
+            </Border>
+        </Popup>
+    </Grid>
+</Window>

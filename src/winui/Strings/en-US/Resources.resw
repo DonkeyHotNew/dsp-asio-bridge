@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="12DB.Text" xml:space="preserve"><value>±12 dB</value></data>
+  <data name="192KHz.Text" xml:space="preserve"><value>192 kHz</value></data>
+  <data name="441KHz.Text" xml:space="preserve"><value>44.1 kHz</value></data>
+  <data name="48KHz.Text" xml:space="preserve"><value>48 kHz</value></data>
+  <data name="96KHz.Text" xml:space="preserve"><value>96 kHz</value></data>
+  <data name="ASIOPeriodFrames.Text" xml:space="preserve"><value>ASIO period, frames</value></data>
+  <data name="ASIOPeriodFrames2.Text" xml:space="preserve"><value>ASIO period, frames</value></data>
+  <data name="About.Text" xml:space="preserve"><value>About</value></data>
+  <data name="AboutAsioLicenseItem.Text" xml:space="preserve"><value>ASIO host license</value></data>
+  <data name="AboutDependenciesItem.Text" xml:space="preserve"><value>Component licenses</value></data>
+  <data name="AboutFolderButton.Content" xml:space="preserve"><value>Open settings folder</value></data>
+  <data name="AboutProjectLicenseItem.Text" xml:space="preserve"><value>Project license</value></data>
+  <data name="AboutReadmeItem.Text" xml:space="preserve"><value>User guide</value></data>
+  <data name="AboutRepositoryButton.Content" xml:space="preserve"><value>GitHub repository</value></data>
+  <data name="AboutSection.Text" xml:space="preserve"><value>About</value></data>
+  <data name="AddVst3Bundle.Text" xml:space="preserve"><value>Select .vst3 folder</value></data>
+  <data name="AddVst3Button.Content" xml:space="preserve"><value>Add plug-in</value></data>
+  <data name="AddVst3File.Text" xml:space="preserve"><value>Select plug-in file</value></data>
+  <data name="ApplyButton.Content" xml:space="preserve"><value>Apply</value></data>
+  <data name="AsioFormatsError" xml:space="preserve"><value>Could not read the ASIO formats</value></data>
+  <data name="AsioGetRateError" xml:space="preserve"><value>Could not read the ASIO sample rate</value></data>
+  <data name="AsioHostStartError" xml:space="preserve"><value>Could not start the ASIO host</value></data>
+  <data name="AsioInspectError" xml:space="preserve"><value>Could not query the ASIO driver</value></data>
+  <data name="AsioOpenError" xml:space="preserve"><value>Could not open the ASIO driver</value></data>
+  <data name="AsioPanelError" xml:space="preserve"><value>Could not open the driver control panel</value></data>
+  <data name="AsioPanelUnavailable" xml:space="preserve"><value>The driver has no control panel</value></data>
+  <data name="AsioRateMismatch" xml:space="preserve"><value>Input and ASIO sample rates differ</value></data>
+  <data name="AsioRatesDetails" xml:space="preserve"><value>ASIO sample rates: </value></data>
+  <data name="AsioSetRateError" xml:space="preserve"><value>Could not set the ASIO sample rate</value></data>
+  <data name="AsioStartError" xml:space="preserve"><value>Could not start the ASIO driver</value></data>
+  <data name="AsioStereoFormatUnavailable" xml:space="preserve"><value>No stereo pair supports the required format</value></data>
+  <data name="AsioStereoUnavailable" xml:space="preserve"><value>The driver has no stereo output</value></data>
+  <data name="AsioUnsupportedRate" xml:space="preserve"><value>ASIO does not support </value></data>
+  <data name="AudioDevices.Text" xml:space="preserve"><value>Audio devices</value></data>
+  <data name="Auto.Text" xml:space="preserve"><value>Auto</value></data>
+  <data name="BitDepthLine" xml:space="preserve"><value> bit
+</value></data>
+  <data name="BitsFormat" xml:space="preserve"><value> bit, </value></data>
+  <data name="BitsUnit" xml:space="preserve"><value> bit</value></data>
+  <data name="BuildAndRuntime.Text" xml:space="preserve"><value>Build and runtime</value></data>
+  <data name="CalibrationPhase" xml:space="preserve"><value> · Step </value></data>
+  <data name="CalibrationPhaseOfFour" xml:space="preserve"><value> of 4</value></data>
+  <data name="CalibrationRate441" xml:space="preserve"><value>44.1 kHz</value></data>
+  <data name="CalibrationRate48" xml:space="preserve"><value>48 kHz</value></data>
+  <data name="CaptureLabel.Text" xml:space="preserve"><value>Audio input</value></data>
+  <data name="Channels.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Channels</value></data>
+  <data name="ChannelsFormat" xml:space="preserve"><value> ch.</value></data>
+  <data name="ClearLegacyEntries.Text" xml:space="preserve"><value>Clear legacy entries</value></data>
+  <data name="ClearVst3Button.Content" xml:space="preserve"><value>Clear list</value></data>
+  <data name="DacOutputStatus.Text" xml:space="preserve"><value>DAC output inactive</value></data>
+  <data name="DepthLabel.Text" xml:space="preserve"><value>Capacity, ms</value></data>
+  <data name="DevicesSection.Text" xml:space="preserve"><value>Devices</value></data>
+  <data name="DocumentationAndLicenses.Content" xml:space="preserve"><value>Documentation and licenses</value></data>
+  <data name="DriftPpm.Text" xml:space="preserve"><value>Drift, ppm</value></data>
+  <data name="DriftText.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Estimated from the change in FIFO fill. A positive value means the input is ahead of the output.</value></data>
+  <data name="DriverLabel.Text" xml:space="preserve"><value>ASIO driver x64</value></data>
+  <data name="DriverPanel.Content" xml:space="preserve"><value>Control panel</value></data>
+  <data name="EmptyVst3Hint.Text" xml:space="preserve"><value>The chain is empty</value></data>
+  <data name="EngineError" xml:space="preserve"><value>Audio engine error. See the log</value></data>
+  <data name="EngineOpening" xml:space="preserve"><value>Opening the audio engine</value></data>
+  <data name="EqualizerAPOXTGPLv2ASIOWrapperGPLv3.Text" xml:space="preserve"><value>EqualizerAPO-XT — GPLv2+ · ASIO wrapper — GPLv3</value></data>
+  <data name="FIFOBuffer.Text" xml:space="preserve"><value>FIFO buffer</value></data>
+  <data name="FifoBufferReserve" xml:space="preserve"><value>Increase FIFO capacity or lower the startup threshold to leave room for the audio buffers</value></data>
+  <data name="FifoCapacityRange" xml:space="preserve"><value>FIFO capacity must be between 20 and 1000 ms</value></data>
+  <data name="FifoDacOutputStatus.Text" xml:space="preserve"><value>DAC output inactive</value></data>
+  <data name="FifoDefaultsRestored" xml:space="preserve"><value>Invalid FIFO settings. Defaults loaded</value></data>
+  <data name="FifoEngineRunning" xml:space="preserve"><value>Audio stream started</value></data>
+  <data name="FifoFilling" xml:space="preserve"><value>Filling the FIFO</value></data>
+  <data name="FifoFixtureFormatChanged" xml:space="preserve"><value>Test stream format changed</value></data>
+  <data name="FifoFixtureFormatError" xml:space="preserve"><value>Could not change the test stream format</value></data>
+  <data name="FifoFixtureHeadroom" xml:space="preserve"><value>Increase FIFO headroom for the test stream</value></data>
+  <data name="FifoIncreaseCapacity" xml:space="preserve"><value>Increase the FIFO capacity</value></data>
+  <data name="FifoInvalidConfig" xml:space="preserve"><value>Check the FIFO settings</value></data>
+  <data name="FifoPrefillRange" xml:space="preserve"><value>Set a startup threshold of at least 5 ms and leave at least 15 ms of headroom</value></data>
+  <data name="FifoSection.Text" xml:space="preserve"><value>FIFO buffer</value></data>
+  <data name="FifoSettingsError" xml:space="preserve"><value>Could not apply or save the FIFO settings</value></data>
+  <data name="FifoSettingsSaved" xml:space="preserve"><value>Settings applied and saved</value></data>
+  <data name="FifoWaiting" xml:space="preserve"><value>Waiting for an audio stream</value></data>
+  <data name="FillBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>FIFO fill</value></data>
+  <data name="Format.Text" xml:space="preserve"><value>Format</value></data>
+  <data name="FormatUndefined" xml:space="preserve"><value>undefined</value></data>
+  <data name="FramesUnit" xml:space="preserve"><value> frames</value></data>
+  <data name="ResponseWindowTitle" xml:space="preserve"><value>Frequency response</value></data>
+  <data name="FrequencyResponse2.Text" xml:space="preserve"><value>Frequency response</value></data>
+  <data name="GlobalBypassSwitch.OffContent" xml:space="preserve"><value>Global bypass</value></data>
+  <data name="GlobalBypassSwitch.OnContent" xml:space="preserve"><value>Global bypass</value></data>
+  <data name="GlobalBypassSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Global bypass</value></data>
+  <data name="HertzFormat" xml:space="preserve"><value> Hz, </value></data>
+  <data name="HertzUnit" xml:space="preserve"><value> Hz</value></data>
+  <data name="HifiTraceAccessDenied" xml:space="preserve"><value>Access denied to Hi-Fi Cable tracing</value></data>
+  <data name="HifiTraceError" xml:space="preserve"><value>Could not start Hi-Fi tracing</value></data>
+  <data name="InputFormatError" xml:space="preserve"><value>Unsupported input format</value></data>
+  <data name="InputInUse" xml:space="preserve"><value>Another application is using the input</value></data>
+  <data name="InputRateDetails" xml:space="preserve"><value>Input: </value></data>
+  <data name="KilohertzUnit" xml:space="preserve"><value> kHz</value></data>
+  <data name="Layout.Language" xml:space="preserve"><value>en-US</value></data>
+  <data name="LegacyVst2Message" xml:space="preserve"><value>A legacy VST2 plug-in (.dll) remains in the chain</value></data>
+  <data name="LegacyVst3Warning.Title" xml:space="preserve"><value>Legacy VST2 plug-ins</value></data>
+  <data name="MaximumRate" xml:space="preserve"><value> (max. </value></data>
+  <data name="MessageASIOHostNotFound" xml:space="preserve"><value>ASIO host not found</value></data>
+  <data name="MessageActivePlugIns" xml:space="preserve"><value>Active plug-ins: </value></data>
+  <data name="MessageApplyingFIFOSettings" xml:space="preserve"><value>Applying FIFO settings…</value></data>
+  <data name="MessageBuffering" xml:space="preserve"><value>Buffering</value></data>
+  <data name="MessageCalibration" xml:space="preserve"><value>Calibration</value></data>
+  <data name="MessageCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="MessageCancelCalibration" xml:space="preserve"><value>Cancel calibration</value></data>
+  <data name="MessageChannels" xml:space="preserve"><value>Channels </value></data>
+  <data name="MessageCheckingChannels" xml:space="preserve"><value>Checking channels…</value></data>
+  <data name="MessageClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="MessageClearThePlugInChain" xml:space="preserve"><value>Clear the plug-in chain?</value></data>
+  <data name="MessageCloseTheControlPanelToStopThe" xml:space="preserve"><value>Close the control panel to stop the signal path</value></data>
+  <data name="MessageCouldNotAddThePlugIn" xml:space="preserve"><value>Could not add the plug-in</value></data>
+  <data name="MessageCouldNotLocateTheSettingsFolder" xml:space="preserve"><value>Could not locate the settings folder</value></data>
+  <data name="MessageCouldNotMeasureTheChainSFrequency" xml:space="preserve"><value>Could not measure the chain's frequency response</value></data>
+  <data name="MessageCouldNotOpenTheConfirmationDialog" xml:space="preserve"><value>Could not open the confirmation dialog</value></data>
+  <data name="MessageCouldNotOpenTheDocumentFromThe" xml:space="preserve"><value>Could not open the document from the application folder</value></data>
+  <data name="MessageCouldNotOpenTheFrequencyResponsePlot" xml:space="preserve"><value>Could not open the frequency response plot</value></data>
+  <data name="MessageCouldNotOpenTheLinkInA" xml:space="preserve"><value>Could not open the link in a browser</value></data>
+  <data name="MessageCouldNotOpenThePlugInPicker" xml:space="preserve"><value>Could not open the plug-in picker</value></data>
+  <data name="MessageCouldNotOpenTheSettingsFolder" xml:space="preserve"><value>Could not open the settings folder</value></data>
+  <data name="MessageCouldNotOpenVACCalibration" xml:space="preserve"><value>Could not open VAC calibration</value></data>
+  <data name="MessageCouldNotReadTheInputSettings" xml:space="preserve"><value>Could not read the input settings</value></data>
+  <data name="MessageCouldNotReadVst3Ini" xml:space="preserve"><value>Could not read vst3.ini</value></data>
+  <data name="MessageCouldNotRefreshTheAudioDevices" xml:space="preserve"><value>Could not refresh the audio devices</value></data>
+  <data name="MessageCouldNotSaveTheInputSettings" xml:space="preserve"><value>Could not save the input settings</value></data>
+  <data name="MessageCouldNotSaveVst3Ini" xml:space="preserve"><value>Could not save vst3.ini</value></data>
+  <data name="MessageDACOutputActive" xml:space="preserve"><value>DAC output active</value></data>
+  <data name="MessageDACOutputInactive" xml:space="preserve"><value>DAC output inactive</value></data>
+  <data name="MessageDB" xml:space="preserve"><value> dB</value></data>
+  <data name="MessageDBAt" xml:space="preserve"><value> dB at </value></data>
+  <data name="MessageDirectCaptureFromTheVACLineThrough" xml:space="preserve"><value>Direct capture from the VAC line through WaveRT Kernel Streaming.</value></data>
+  <data name="MessageDriverControlPanelOpen" xml:space="preserve"><value>Driver control panel open</value></data>
+  <data name="MessageEmptyChainFlatAt000DB" xml:space="preserve"><value>Empty chain — flat at 0.00 dB</value></data>
+  <data name="MessageEnable" xml:space="preserve"><value>Enable </value></data>
+  <data name="MessageEngineRunning" xml:space="preserve"><value>Signal path running</value></data>
+  <data name="MessageEngineStopped" xml:space="preserve"><value>Signal path stopped</value></data>
+  <data name="MessageEnterWholeMillisecondsFrom0To1000" xml:space="preserve"><value>Enter whole milliseconds from 0 to 1000</value></data>
+  <data name="MessageEqualizerAPOXTWrapperNotFound" xml:space="preserve"><value>EqualizerAPO-XT wrapper not found</value></data>
+  <data name="MessageError" xml:space="preserve"><value>Error</value></data>
+  <data name="MessageFrames" xml:space="preserve"><value> frames</value></data>
+  <data name="MessageGlobalBypassEnabled" xml:space="preserve"><value>Global bypass enabled</value></data>
+  <data name="MessageGlobalBypassFlatAt000DB" xml:space="preserve"><value>Global bypass — flat at 0.00 dB</value></data>
+  <data name="MessageHiFiCableIsUnavailableSelectAn" xml:space="preserve"><value>Hi-Fi Cable is unavailable. Select an input</value></data>
+  <data name="MessageHz" xml:space="preserve"><value> Hz</value></data>
+  <data name="MessageInMemoryFIFOTest" xml:space="preserve"><value>In-memory FIFO test</value></data>
+  <data name="MessageInMemoryTest" xml:space="preserve"><value>In-memory test · </value></data>
+  <data name="MessageInstallHiFiCableOrVAC" xml:space="preserve"><value>Install Hi-Fi Cable or VAC</value></data>
+  <data name="MessageInvalidInputSettingsSelectAnInput" xml:space="preserve"><value>Invalid input settings. Select an input</value></data>
+  <data name="MessageKHz" xml:space="preserve"><value> kHz</value></data>
+  <data name="MessageLatency" xml:space="preserve"><value> · Latency: </value></data>
+  <data name="MessageLoadingFIFOSettings" xml:space="preserve"><value>Loading FIFO settings…</value></data>
+  <data name="MessageMeasuringFrequencyResponse" xml:space="preserve"><value>Measuring frequency response…</value></data>
+  <data name="MessageMin" xml:space="preserve"><value> · Min: </value></data>
+  <data name="MessageModified" xml:space="preserve"><value> · modified</value></data>
+  <data name="MessageMoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="MessageMoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="MessageOpenEditorFor" xml:space="preserve"><value>Open editor for </value></data>
+  <data name="MessageOpeningTheDriverControlPanel" xml:space="preserve"><value>Opening the driver control panel</value></data>
+  <data name="MessagePassthrough" xml:space="preserve"><value>Passthrough</value></data>
+  <data name="MessagePeak" xml:space="preserve"><value>Peak: </value></data>
+  <data name="MessagePlugInUnavailable" xml:space="preserve"><value>Plug-in unavailable: </value></data>
+  <data name="MessagePreparing" xml:space="preserve"><value>Preparing</value></data>
+  <data name="MessageProcessingThroughXT" xml:space="preserve"><value>Processing through XT</value></data>
+  <data name="MessageReadyToStart" xml:space="preserve"><value>Ready to start</value></data>
+  <data name="MessageReconfiguring" xml:space="preserve"><value>Reconfiguring</value></data>
+  <data name="MessageRefreshingDevices" xml:space="preserve"><value>Refreshing devices…</value></data>
+  <data name="MessageRemovePlugIn" xml:space="preserve"><value>Remove plug-in</value></data>
+  <data name="MessageSelectAPlugInFile" xml:space="preserve"><value>Select a plug-in file</value></data>
+  <data name="MessageSelectAVST3PlugInFolder" xml:space="preserve"><value>Select a VST3 plug-in folder</value></data>
+  <data name="MessageSelectAnActiveVACOrHiFi" xml:space="preserve"><value>Select an active VAC or Hi-Fi Cable input.</value></data>
+  <data name="MessageSelectAnInputDriverAndStereoPair" xml:space="preserve"><value>Select an input, driver, and stereo pair</value></data>
+  <data name="MessageSelectAnX64VST3PlugInFile" xml:space="preserve"><value>Select an x64 VST3 plug-in file or folder (.vst3)</value></data>
+  <data name="MessageSilentDACOutput" xml:space="preserve"><value>Silent DAC output</value></data>
+  <data name="MessageStart" xml:space="preserve"><value>Start</value></data>
+  <data name="MessageStartEngine" xml:space="preserve"><value>Start</value></data>
+  <data name="MessageStartupThreshold" xml:space="preserve"><value>Startup threshold: </value></data>
+  <data name="MessageStopEngine" xml:space="preserve"><value>Stop</value></data>
+  <data name="MessageStopPlaybackOnTheSelectedLineThe" xml:space="preserve"><value>Stop playback on the selected line. The bridge measures drift at 44.1 and 48 kHz with silent DAC output. The test takes about 16 minutes and saves corrections for the selected ASIO driver.</value></data>
+  <data name="MessageStopping" xml:space="preserve"><value>Stopping…</value></data>
+  <data name="MessageStreamActive" xml:space="preserve"><value>Stream active</value></data>
+  <data name="MessageTheVST3EditorIsCurrentlyUnavailable" xml:space="preserve"><value>The VST3 editor is currently unavailable</value></data>
+  <data name="MessageThisAudioInputIsNotSupported" xml:space="preserve"><value>This audio input is not supported</value></data>
+  <data name="MessageUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="MessageUnsupportedInput" xml:space="preserve"><value>Unsupported input</value></data>
+  <data name="MessageVACCalibration" xml:space="preserve"><value>VAC calibration</value></data>
+  <data name="MessageVST3PlugInsVst3" xml:space="preserve"><value>VST3 plug-ins (*.vst3)</value></data>
+  <data name="MessageVersion" xml:space="preserve"><value>Version </value></data>
+  <data name="MessageWASAPIExclusiveCaptureWithStreamStartAnd" xml:space="preserve"><value>WASAPI Exclusive capture with stream start and end detected through ETW.</value></data>
+  <data name="MessageWaiting" xml:space="preserve"><value>Waiting</value></data>
+  <data name="MessageWaitingForHiFiCable" xml:space="preserve"><value>Waiting for Hi-Fi Cable</value></data>
+  <data name="MessageWaitingForSetup" xml:space="preserve"><value>Waiting for setup</value></data>
+  <data name="MessageWaitingForVAC" xml:space="preserve"><value>Waiting for VAC</value></data>
+  <data name="Milliseconds" xml:space="preserve"><value> ms</value></data>
+  <data name="MillisecondsUnit" xml:space="preserve"><value> ms</value></data>
+  <data name="MinMaxFrames.Text" xml:space="preserve"><value>Min. / max., frames</value></data>
+  <data name="Overruns.Text" xml:space="preserve"><value>Overruns</value></data>
+  <data name="PCMContainerBits.Text" xml:space="preserve"><value>PCM container, bits</value></data>
+  <data name="PairLabel.Text" xml:space="preserve"><value>Output stereo pair</value></data>
+  <data name="PluginChain.Text" xml:space="preserve"><value>Plugin chain</value></data>
+  <data name="PrefillLabel.Text" xml:space="preserve"><value>Startup threshold, ms</value></data>
+  <data name="ProjectCode.Text" xml:space="preserve"><value>Project code</value></data>
+  <data name="ProjectLicenseGPL30Only.Text" xml:space="preserve"><value>Project license — GPL-3.0-only</value></data>
+  <data name="Rates.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sample rate</value></data>
+  <data name="Refresh.Text" xml:space="preserve"><value>Refresh</value></data>
+  <data name="RefreshDevices.Content" xml:space="preserve"><value>Refresh list</value></data>
+  <data name="ResponseButton.Content" xml:space="preserve"><value>Frequency response</value></data>
+  <data name="ResumeOnRateChange" xml:space="preserve"><value>Output resumes automatically when the source sample rate changes</value></data>
+  <data name="RootLayout.Language" xml:space="preserve"><value>en-US</value></data>
+  <data name="SampleRate.Text" xml:space="preserve"><value>Sample rate</value></data>
+  <data name="Scale.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Scale</value></data>
+  <data name="SelectAnotherStereoPair" xml:space="preserve"><value>Select another stereo pair</value></data>
+  <data name="SelectAvailableVacLine" xml:space="preserve"><value>The VAC line is unavailable. Select an input</value></data>
+  <data name="SteinbergASIOSDKGPLv3Option.Text" xml:space="preserve"><value>Steinberg ASIO SDK — GPLv3 option</value></data>
+  <data name="ThirdPartyComponents.Text" xml:space="preserve"><value>Third-party components</value></data>
+  <data name="ToggleEngine.Content" xml:space="preserve"><value>Start</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Exit</value></data>
+  <data name="TrayShow" xml:space="preserve"><value>Show</value></data>
+  <data name="Underruns.Text" xml:space="preserve"><value>Underruns</value></data>
+  <data name="UnsupportedRateTitle" xml:space="preserve"><value>Unsupported sample rate</value></data>
+  <data name="VACWaveRTKSHiFiCableWASAPI.Text" xml:space="preserve"><value>VAC (WaveRT KS) / Hi-Fi Cable (WASAPI) → FIFO → EqualizerAPO-XT / VST 3 → ASIO</value></data>
+  <data name="VBAudioHiFiCableExternalDriver.Text" xml:space="preserve"><value>VB-Audio Hi-Fi Cable — external driver</value></data>
+  <data name="VacAccessDenied" xml:space="preserve"><value>Access to the VAC line was denied</value></data>
+  <data name="VacActive" xml:space="preserve"><value>An audio stream is open on the VAC line</value></data>
+  <data name="VacCalibration.Content" xml:space="preserve"><value>VAC calibration</value></data>
+  <data name="VacCalibrationAsioError" xml:space="preserve"><value>Could not open ASIO for calibration</value></data>
+  <data name="VacCalibrationCancelled" xml:space="preserve"><value>Calibration canceled</value></data>
+  <data name="VacCalibrationDrift" xml:space="preserve"><value>Clock drift exceeds the calibration tolerance</value></data>
+  <data name="VacCalibrationError" xml:space="preserve"><value>Calibration did not complete. See the log</value></data>
+  <data name="VacCalibrationNeedsIdle" xml:space="preserve"><value>Stop playback on the selected VAC line</value></data>
+  <data name="VacCalibrationNeedsSignal" xml:space="preserve"><value>Not enough data for calibration</value></data>
+  <data name="VacCalibrationPreparing" xml:space="preserve"><value>Preparing calibration</value></data>
+  <data name="VacCalibrationSaveError" xml:space="preserve"><value>Could not save VAC clock corrections</value></data>
+  <data name="VacCalibrationTimeout" xml:space="preserve"><value>Calibration timed out</value></data>
+  <data name="VacChanging" xml:space="preserve"><value>VAC is switching streams</value></data>
+  <data name="VacCorrectionApplyError" xml:space="preserve"><value>Could not set the VAC clock correction</value></data>
+  <data name="VacCorrectionError" xml:space="preserve"><value>Could not apply the VAC clock correction</value></data>
+  <data name="VacCorrectionRestoreError" xml:space="preserve"><value>Could not restore the VAC clock correction</value></data>
+  <data name="VacCorrectionsSaved" xml:space="preserve"><value>VAC clock corrections saved</value></data>
+  <data name="VacCurrentFormat" xml:space="preserve"><value>Current format: </value></data>
+  <data name="VacFormatWarningTitle" xml:space="preserve"><value>Current VAC format differs</value></data>
+  <data name="VacUnsupportedInputFormat" xml:space="preserve"><value>VAC input format not supported</value></data>
+  <data name="HiFiUnsupportedInputFormat" xml:space="preserve"><value>Hi-Fi Cable input format not supported</value></data>
+  <data name="VacMultiplePlaybackStreams" xml:space="preserve"><value>Multiple VAC playback streams</value></data>
+  <data name="VacIdle" xml:space="preserve"><value>The VAC line is idle</value></data>
+  <data name="VacInvalidResponse" xml:space="preserve"><value>Could not read the VAC line status</value></data>
+  <data name="VacPlaybackFormat" xml:space="preserve"><value>
+Playback: </value></data>
+  <data name="VacStatusUnavailable" xml:space="preserve"><value>VAC status is unavailable</value></data>
+  <data name="VacUnavailable" xml:space="preserve"><value>The VAC line is unavailable</value></data>
+  <data name="VacUnsupportedApi" xml:space="preserve"><value>Update VAC to a version with API v7</value></data>
+  <data name="VacUnsupportedFormat" xml:space="preserve"><value>Unsupported VAC audio format</value></data>
+  <data name="VacWaitingForFormatMatch" xml:space="preserve"><value>
+Output is paused until the VAC formats match</value></data>
+  <data name="VirtualAudioCableVACExternalDriver.Text" xml:space="preserve"><value>Virtual Audio Cable (VAC) — external driver</value></data>
+  <data name="Vst3EditorConnectError" xml:space="preserve"><value>Could not connect to the VST3 editors</value></data>
+  <data name="Vst3EditorError" xml:space="preserve"><value>Could not open the VST3 editor or save its state</value></data>
+  <data name="Vst3Section.Text" xml:space="preserve"><value>Plugin chain</value></data>
+  <data name="WaitingForHiFi" xml:space="preserve"><value>Waiting for a new Hi-Fi Cable stream</value></data>
+  <data name="WaitingForVac" xml:space="preserve"><value>Waiting for a new VAC stream</value></data>
+  <data name="XtLoadError" xml:space="preserve"><value>Could not load the XT wrapper</value></data>
+</root>

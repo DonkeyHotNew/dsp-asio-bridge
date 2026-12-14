@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{1287AD81-12EB-40E0-9031-5369E06C4A0D}</ProjectGuid>
+    <RootNamespace>DspAsioBridge</RootNamespace>
+    <DefaultLanguage>en-US</DefaultLanguage>
+    <WindowsTargetPlatformVersion>10.0.28000.0</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformMinVersion>10.0.22000.0</WindowsTargetPlatformMinVersion>
+    <AppContainerApplication>false</AppContainerApplication>
+    <ManagedAssembly>false</ManagedAssembly>
+    <UseWinUI>true</UseWinUI>
+    <AppxPackage>false</AppxPackage>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <WindowsAppSdkAutoInitialize>false</WindowsAppSdkAutoInitialize>
+    <WindowsAppSdkUndockedRegFreeWinRTInitialize>false</WindowsAppSdkUndockedRegFreeWinRTInitialize>
+    <BridgeWindowsAppSDKVersion>2.7.0</BridgeWindowsAppSDKVersion>
+    <BridgeVersion Condition="'$(BridgeVersion)' == ''">1.0.0</BridgeVersion>
+    <CppWinRTOptimized>true</CppWinRTOptimized>
+    <CppWinRTRootNamespaceAutoMerge>true</CppWinRTRootNamespaceAutoMerge>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+    <RestoreSources>https://api.nuget.org/v3/index.json</RestoreSources>
+    <RestorePackagesPath Condition="'$(RestorePackagesPath)' == ''">$(MSBuildThisFileDirectory)..\..\build\nuget</RestorePackagesPath>
+    <BridgeBuildRoot Condition="'$(BridgeBuildRoot)' == ''">$(MSBuildThisFileDirectory)..\..\build\windows-x64-ui\src\winui\</BridgeBuildRoot>
+    <BaseIntermediateOutputPath>$(BridgeBuildRoot)obj\</BaseIntermediateOutputPath>
+    <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <DesktopCompatible>true</DesktopCompatible>
+    <UseDebugLibraries Condition="'$(Configuration)' == 'Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)' == 'Release'">false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <IntDir>$(BaseIntermediateOutputPath)$(Configuration)\</IntDir>
+    <OutDir>$(BridgeBuildRoot)$(Configuration)\</OutDir>
+    <OutputPath>$(OutDir)</OutputPath>
+    <GeneratedFilesDir>$(IntDir)Generated Files\</GeneratedFilesDir>
+    <XamlGeneratedOutputPath>$(GeneratedFilesDir)</XamlGeneratedOutputPath>
+    <TargetName>DspAsioBridge</TargetName>
+    <!-- Build Tools can advertise an optional IDE library directory that is absent. -->
+    <LibraryPath Condition="'$(VCInstallDir)' != '' and !Exists('$(VCInstallDir)Auxiliary\VS\lib\$(Platform)')">$(LibraryPath.Replace('$(VCInstallDir)Auxiliary\VS\lib\$(Platform);', ''))</LibraryPath>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <WarningLevel>Level4</WarningLevel>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory);$(GeneratedFilesDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 /bigobj %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>WIN32_LEAN_AND_MEAN;NOMINMAX;DISABLE_XAML_GENERATED_MAIN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <AdditionalDependencies>shell32.lib;comctl32.lib;ole32.lib;oleaut32.lib;advapi32.lib;uuid.lib;bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <ResourceCompile>
+      <AdditionalIncludeDirectories>$(GeneratedFilesDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(BridgeLocaleEn)' == '1'">
+    <ClCompile>
+      <PreprocessorDefinitions>BRIDGE_LOCALE_EN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>BRIDGE_LOCALE_EN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)' == 'Release'">
+    <ClCompile>
+      <AdditionalOptions>/d1trimfile:&quot;$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..'))&quot; /d1trimfile:&quot;$([System.IO.Path]::GetFullPath('$(BridgeBuildRoot).'))&quot; %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <AdditionalOptions>/PDBALTPATH:DspAsioBridge.pdb %(AdditionalOptions)</AdditionalOptions>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="[$(BridgeWindowsAppSDKVersion)]" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.DWrite" Version="[$(BridgeWindowsAppSDKVersion)]" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="[$(BridgeWindowsAppSDKVersion)]" />
+    <PackageReference Include="Microsoft.Windows.CppWinRT" Version="[3.0.260818.1]" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="[10.0.26100.4654]" />
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml" />
+    <Page Include="MainWindow.xaml" />
+    <Page Include="ResponseWindow.xaml" />
+    <Midl Include="DspAsioBridge.idl" />
+    <ClInclude Include="pch.h" />
+    <ClInclude Include="App.xaml.h" />
+    <ClInclude Include="MainWindow.xaml.h" />
+    <ClInclude Include="ResponseWindow.xaml.h" />
+    <ClInclude Include="response_data.h" />
+    <ClInclude Include="fifo_controller.h" />
+    <ClInclude Include="device_controller.h" />
+    <ClInclude Include="asio_host_log.h" />
+    <ClInclude Include="tray_icon.h" />
+    <ClCompile Include="App.xaml.cpp" />
+    <ClCompile Include="MainWindow.xaml.cpp" />
+    <ClCompile Include="ResponseWindow.xaml.cpp" />
+    <ClCompile Include="response_plot.cpp" />
+    <ClCompile Include="response_data.cpp" />
+    <ClCompile Include="device_view.cpp" />
+    <ClCompile Include="vst3_view.cpp" />
+    <ClCompile Include="about_view.cpp" />
+    <ClCompile Include="tray_icon.cpp" />
+    <ClCompile Include="startup.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\vst3-chain\vst3_chain.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="device_controller.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\cable-audio;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="asio_host_log.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\cable-audio\cable_audio.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\cable-audio\vac_audio.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="fifo_controller.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\cable-audio;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="pch.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="$(GeneratedFilesDir)module.g.cpp" />
+    <ClCompile Include="$(GeneratedFilesDir)XamlTypeInfo.g.cpp" />
+    <ClCompile Include="$(GeneratedFilesDir)XamlTypeInfo.Impl.g.cpp" />
+    <ClCompile Include="$(GeneratedFilesDir)XamlLibMetadataProvider.g.cpp" />
+    <Manifest Include="app.manifest" />
+    <ResourceCompile Include="app.rc" />
+    <ResourceCompile Include="startup.rc" />
+    <ClCompile Include="controller_strings.cpp" />
+    <PRIResource Include="Strings\**\Resources.resw" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ItemGroup>
+    <BridgeOfflineDoc Include="$(MSBuildThisFileDirectory)docs\*.html;$(MSBuildThisFileDirectory)docs\*.css" />
+    <BridgeOfflineLicense Include="$(MSBuildThisFileDirectory)..\..\dsp_asio_bridge\licenses\*.txt;$(MSBuildThisFileDirectory)..\vst3-editor\LICENSE-Steinberg-VST3-MIT.txt" />
+  </ItemGroup>
+  <Target Name="BridgeCopyOfflineDocs" AfterTargets="Build">
+    <Copy SourceFiles="@(BridgeOfflineDoc)" DestinationFolder="$(OutDir)docs\" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(BridgeOfflineLicense)" DestinationFolder="$(OutDir)licenses\" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(PRIResource)"
+          DestinationFiles="@(PRIResource->'$(OutDir)Strings\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+  <PropertyGroup>
+    <BeforeMidlCompileTargets>$(BeforeMidlCompileTargets);MarkupCompilePass1</BeforeMidlCompileTargets>
+    <BeforeClCompileTargets>$(BeforeClCompileTargets);BridgeAddXamlReferences;MarkupCompilePass2</BeforeClCompileTargets>
+    <ComputeCompileInputsTargets>$(ComputeCompileInputsTargets);BridgeCompileGeneratedXaml</ComputeCompileInputsTargets>
+  </PropertyGroup>
+  <Target Name="BridgeAddXamlReferences">
+    <ItemGroup>
+      <WinMDReferenceToCompile Include="@(ReferencePath)" Condition="'%(ReferencePath.Extension)' == '.winmd'" />
+    </ItemGroup>
+  </Target>
+  <Target Name="BridgeGenerateBuildInfo" BeforeTargets="ResourceCompile;ClCompile">
+    <Exec Command="git -C &quot;$(MSBuildThisFileDirectory)..\..&quot; rev-parse --short=7 HEAD"
+          ConsoleToMSBuild="true" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true"
+          StandardOutputImportance="Low" StandardErrorImportance="Low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="BridgeGitRevision" />
+      <Output TaskParameter="ExitCode" PropertyName="BridgeGitExitCode" />
+    </Exec>
+    <Exec Command="git -C &quot;$(MSBuildThisFileDirectory)..\..&quot; diff-index --quiet HEAD --"
+          Condition="'$(BridgeGitExitCode)' == '0'" IgnoreExitCode="true"
+          IgnoreStandardErrorWarningFormat="true" StandardOutputImportance="Low" StandardErrorImportance="Low">
+      <Output TaskParameter="ExitCode" PropertyName="BridgeDirtyExitCode" />
+    </Exec>
+    <PropertyGroup>
+      <BridgeGitRevision Condition="'$(BridgeGitExitCode)' != '0'">local</BridgeGitRevision>
+      <BridgeGitRevision Condition="'$(BridgeGitExitCode)' == '0' and '$(BridgeDirtyExitCode)' == '1'">$(BridgeGitRevision)-dirty</BridgeGitRevision>
+    </PropertyGroup>
+    <MakeDir Directories="$(GeneratedFilesDir)" />
+    <WriteLinesToFile File="$(GeneratedFilesDir)BridgeBuildInfo.h"
+                      Lines="#pragma once;#define BRIDGE_BUILD_REVISION L&quot;$(BridgeGitRevision)&quot;;#define BRIDGE_BUILD_CONFIGURATION L&quot;$(Configuration)&quot;;#define BRIDGE_WINDOWS_APP_SDK_VERSION L&quot;$(BridgeWindowsAppSDKVersion)&quot;;#define BRIDGE_APP_VERSION L&quot;$(BridgeVersion)&quot;;#define BRIDGE_VERSION_NUMBERS $(BridgeVersion.Replace('.', ',')),0"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" Encoding="UTF-8" />
+  </Target>
+  <Target Name="BridgeCompileGeneratedXaml">
+    <ItemGroup>
+      <ClCompile Update="@(ClCompile)" Condition="'%(ClCompile.CompilerIteration)' == 'XamlGenerated'">
+        <CompilerIteration></CompilerIteration>
+      </ClCompile>
+    </ItemGroup>
+  </Target>
+</Project>
