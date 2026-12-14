@@ -66,3 +66,10 @@ cmake --build --preset windows-x64-ui-release
 Код моста распространяется по [GPL-3.0-only](LICENSE), с [дополнительным разрешением](LICENSE-WINDOWS-APP-SDK-EXCEPTION.txt) для Windows App SDK. См. [зависимости](DEPENDENCIES.ru.md), [сторонние уведомления](dsp_asio_bridge/THIRD-PARTY-NOTICES.txt) и [историю изменений](CHANGELOG.md).
 
 В бинарных пакетах есть папка `sources`. Полный архив `DspAsioBridge-1.0.3-corresponding-source.zip` доступен на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.3).
+
+## Поддержка проекта
+
+Если проект DSP ASIO Bridge оказался вам полезен и вы хотите поддержать его развитие:
+
+- [Поддержать на Ko-fi](https://ko-fi.com/donkeyhotnew/tip) (Международные карты / PayPal)
+- [Поддержать на Boosty](https://boosty.to/donkeyhotnew/donate) (Банковские карты / МИР / СБП)
