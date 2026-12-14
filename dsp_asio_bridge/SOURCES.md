@@ -1,5 +1,7 @@
 # Corresponding source and license notices
 
+The relative archive paths below are for the extracted release or Corresponding Source package. [Release downloads](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases)
+
 ## DSP ASIO Bridge
 
 The bridge source archive comes from the revision shown in About. It contains the source of the launcher, WinUI application, ASIO host, VST3 editor and VST3 proxy, as well as resources and scripts to build and package the release. [Bridge source](sources/DSP-ASIO-Bridge-source.zip) · [GPL-3.0-only](licenses/DSP-ASIO-Bridge-GPL-3.0.txt) · [Additional permission](licenses/LICENSE-WINDOWS-APP-SDK-EXCEPTION.txt)
@@ -28,3 +30,7 @@ The ASIO DLL, host EXE and the audio DLLs listed below come from the official Eq
 | `vorbis.dll`, `vorbisenc.dll` | Vorbis 1.3.7, BSD-3-Clause. [Source](sources/vorbis-1.3.7.tar.gz) |
 
 The recipes and patches match the SSE2 vcpkg revision. The remaining source dependencies include the muparserx parser, Highway, TCLAP and the VST3 interfaces used by XT. ASIO and VST are trademarks of Steinberg Media Technologies GmbH. [vcpkg recipes and patches](sources/vcpkg-ports-d87340acc4.zip) · [Full vcpkg revision](https://github.com/microsoft/vcpkg/tree/d87340acc46bdeda386037b38aca30136e667e47) · [muparserx parser](sources/xt-muparserx-source.zip) · [Highway](sources/xt-highway-1.4.0.zip) · [TCLAP](sources/xt-tclap-1.2.5.zip) · [XT VST3 interfaces](sources/xt-vst3-pluginterfaces.zip)
+
+## External audio drivers
+
+Install VB-Audio Hi-Fi Cable or Virtual Audio Cable (VAC) separately for audio input. Your DAC or audio interface manufacturer supplies the x64 ASIO driver for output. [VB-Audio Hi-Fi Cable](https://vb-audio.com/Cable/) · [Virtual Audio Cable](https://vac.muzychenko.net/en/download.htm)

@@ -12,4 +12,7 @@ component versions, licenses and corresponding source locations.
 - EqualizerAPOHost.exe from EqualizerAPO-XT 2.97.0: Xaymar vst2sdk v0.4.0 header under BSD-3-Clause; see EqualizerAPO-XT-Xaymar-vst2sdk-BSD-3-Clause.txt.
 - EqualizerAPO-XT audio libraries: see SOURCES.md for licenses, notices and source archives.
 
+Install VB-Audio Hi-Fi Cable or Virtual Audio Cable (VAC) separately for
+audio input.
+
 ASIO and VST are trademarks of Steinberg Media Technologies GmbH.
