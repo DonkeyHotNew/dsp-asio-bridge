@@ -4,13 +4,7 @@
 
 DSP ASIO Bridge routes audio from a virtual cable to an ASIO output on Windows. It hosts a chain of your own VST3 plug-ins and can display the chain's frequency response. The interface and offline guide are available in English and Russian.
 
-<p align="center">
-  <a href="docs/images/en/devices-dark.png">
-    <img src="https://raw.githubusercontent.com/DonkeyHotNew/dsp-asio-bridge/b08d37ee15a61bd660ae5c80f9f9fbdefb35e31b/docs/images/en/devices-dark.png" width="764" alt="Devices with an active 48 kHz, 24-bit VAC-to-ASIO stream and the VAC calibration button">
-  </a>
-</p>
-
-## Run 1.0.2
+## Run 1.0.3
 
 - **Windows 11 x64.** Build 22000 or later.
 - **Microsoft Visual C++ Redistributable v14 (x64).** Required. Choose `vc_redist.x64.exe` on the official [Microsoft download page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist), or use the [direct x64 download](https://aka.ms/vc14/vc_redist.x64.exe).
@@ -18,7 +12,7 @@ DSP ASIO Bridge routes audio from a virtual cable to an ASIO output on Windows. 
 - **Audio drivers.** Install [Virtual Audio Cable](https://vac.muzychenko.net/en/download.htm) or [VB-Audio Hi-Fi Cable](https://vb-audio.com/Cable/) for input, plus the x64 ASIO driver from your DAC or audio interface manufacturer for output.
 - **Optional VST3 plug-ins.** Supply your own x64 `.vst3` plug-ins. The packages ship without a plug-in collection.
 
-Both packages are available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.2).
+Both packages are available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.3).
 
 | Package | How to run it |
 | --- | --- |
@@ -35,12 +29,6 @@ On **FIFO buffer**, set the capacity and startup threshold for the selected ASIO
 
 For Virtual Audio Cable (VAC), stop the stream and select **VAC calibration** on **Devices** to measure drift and verify corrections automatically for the 44.1 and 48 kHz sample rate families. The bridge saves the corrections per ASIO driver and applies the matching setting when a VAC stream starts or changes format.
 
-<p align="center">
-  <a href="docs/images/en/fifo-dark.png">
-    <img src="docs/images/en/fifo-dark.png" width="764" alt="FIFO buffer during an active stream, with fill level, underrun and overrun counts, and measured drift">
-  </a>
-</p>
-
 ## Plug-ins and frequency response
 
 On **Plugin chain**, add and order your own x64 VST3 plug-ins.
@@ -49,18 +37,6 @@ The bridge supports native graphical user interfaces (GUIs) for VST3 plug-ins. I
 
 Open **Frequency response** to see their combined effect. The example shows three enabled plug-ins at 48 kHz.
 
-<p align="center">
-  <a href="docs/images/en/plugins-dark.png">
-    <img src="https://raw.githubusercontent.com/DonkeyHotNew/dsp-asio-bridge/b08d37ee15a61bd660ae5c80f9f9fbdefb35e31b/docs/images/en/plugins-dark.png" width="764" alt="Plugin chain in dark mode with three enabled VST3 plug-ins">
-  </a>
-</p>
-
-<p align="center">
-  <a href="docs/images/en/response-dark.png">
-    <img src="https://raw.githubusercontent.com/DonkeyHotNew/dsp-asio-bridge/b08d37ee15a61bd660ae5c80f9f9fbdefb35e31b/docs/images/en/response-dark.png" width="764" alt="Measured frequency response of the same three plug-ins at 48 kHz">
-  </a>
-</p>
-
 ## Build from source
 
 Install Visual Studio 2026 or its Build Tools with MSVC v145 (C++20), MSBuild and NuGet restore support, and Windows 11 SDK `10.0.28000.0`. You also need Git, Windows PowerShell 5.1, Windows `tar.exe`, CMake 4.2 or later, and Inno Setup 6 (`ISCC.exe`).
@@ -68,7 +44,7 @@ Install Visual Studio 2026 or its Build Tools with MSVC v145 (C++20), MSBuild an
 Open Windows PowerShell, clone the release tag and run the build.
 
 ```powershell
-git clone --branch v1.0.2 --depth 1 https://github.com/DonkeyHotNew/dsp-asio-bridge.git
+git clone --branch v1.0.3 --depth 1 https://github.com/DonkeyHotNew/dsp-asio-bridge.git
 Set-Location dsp-asio-bridge
 
 $sdk = .\tools\packaging\Stage-Portable.ps1 -PrepareInputs
@@ -89,13 +65,4 @@ Use a new staging directory and unused output filenames. Pass `-IsccPath` if the
 
 The bridge is licensed under [GPL-3.0-only](LICENSE), with [additional permission](LICENSE-WINDOWS-APP-SDK-EXCEPTION.txt) for Windows App SDK. See [dependencies](DEPENDENCIES.md), the [source inventory](dsp_asio_bridge/SOURCES.md), [third-party notices](dsp_asio_bridge/THIRD-PARTY-NOTICES.txt) and the [changelog](CHANGELOG.md).
 
-The binary packages include a `sources` folder. The complete `DspAsioBridge-1.0.2-corresponding-source.zip` is available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.2).
-
-## Support
-
-If you find DSP ASIO Bridge useful and want to support its development:
-
-- [Support on Ko-fi](https://ko-fi.com/donkeyhotnew/tip) (International / PayPal / Cards)
-- [Support on Boosty](https://boosty.to/donkeyhotnew/donate) (Cards / MIR)
-
-<!-- markdownlint-configure-file { "MD033": { "allowed_elements": ["p", "a", "img"] } } -->
+The binary packages include a `sources` folder. The complete `DspAsioBridge-1.0.3-corresponding-source.zip` is available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.3).

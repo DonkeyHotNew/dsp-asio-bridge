@@ -4,13 +4,7 @@
 
 DSP ASIO Bridge передаёт звук из виртуального кабеля на ASIO-выход в Windows. В мосте можно собрать цепочку собственных VST3-плагинов и посмотреть её АЧХ. Интерфейс и офлайн-руководство доступны на русском и английском.
 
-<p align="center">
-  <a href="docs/images/ru/devices-dark.png">
-    <img src="docs/images/ru/devices-dark.png" width="764" alt="Вкладка «Устройства» с активным потоком VAC → ASIO, 48 кГц / 24 бита, и кнопкой «Калибровка VAC»">
-  </a>
-</p>
-
-## Запуск 1.0.2
+## Запуск 1.0.3
 
 - **Windows 11 x64.** Сборка 22000 или новее.
 - **Microsoft Visual C++ Redistributable v14 (x64).** Обязательный компонент. Выберите `vc_redist.x64.exe` на официальной [странице Microsoft](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) или воспользуйтесь [прямой ссылкой на x64](https://aka.ms/vc14/vc_redist.x64.exe).
@@ -18,7 +12,7 @@ DSP ASIO Bridge передаёт звук из виртуального кабе
 - **Аудиодрайверы.** Для ввода отдельно установите [Virtual Audio Cable](https://vac.muzychenko.net/en/download.htm) или [VB-Audio Hi-Fi Cable](https://vb-audio.com/Cable/), для вывода — x64 ASIO-драйвер от производителя ЦАП или аудиоинтерфейса.
 - **Необязательные VST3-плагины.** Пользовательские x64 `.vst3` устанавливаются отдельно. Подборка готовых плагинов в комплект не входит.
 
-Оба пакета доступны на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.2).
+Оба пакета доступны на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.3).
 
 | Пакет | Как запустить |
 | --- | --- |
@@ -35,12 +29,6 @@ DSP ASIO Bridge передаёт звук из виртуального кабе
 
 Для Virtual Audio Cable (VAC) остановите тракт и нажмите **«Калибровка VAC»** на вкладке **«Устройства»**. Мост автоматически измерит дрейф и проверит поправки для семейств частот 44,1 и 48 кГц. Он сохранит их для выбранного ASIO-драйвера и применит подходящую поправку при запуске потока VAC или смене его формата.
 
-<p align="center">
-  <a href="docs/images/ru/fifo-dark.png">
-    <img src="docs/images/ru/fifo-dark.png" width="764" alt="Вкладка «Буфер FIFO» при активном потоке с заполнением, счётчиками опустошений и переполнений и замером дрейфа">
-  </a>
-</p>
-
 ## Цепочка плагинов и АЧХ
 
 На вкладке **«Цепочка плагинов»** добавьте свои VST3-плагины x64 и задайте порядок обработки.
@@ -49,18 +37,6 @@ DSP ASIO Bridge передаёт звук из виртуального кабе
 
 Кнопка **«График АЧХ»** показывает суммарное влияние включённых плагинов. На снимках три плагина работают на частоте 48 кГц.
 
-<p align="center">
-  <a href="docs/images/ru/plugins-dark.png">
-    <img src="docs/images/ru/plugins-dark.png" width="764" alt="Вкладка «Цепочка плагинов» в тёмной теме с тремя включёнными VST3-плагинами">
-  </a>
-</p>
-
-<p align="center">
-  <a href="docs/images/ru/response-dark.png">
-    <img src="docs/images/ru/response-dark.png" width="764" alt="Измеренная АЧХ той же цепочки из трёх плагинов при 48 кГц">
-  </a>
-</p>
-
 ## Сборка из исходников
 
 Установите Visual Studio 2026 или соответствующие Build Tools с MSVC v145 (C++20), MSBuild и поддержкой восстановления пакетов NuGet, а также Windows 11 SDK `10.0.28000.0`. Понадобятся Git, Windows PowerShell 5.1, системный `tar.exe`, CMake 4.2 или новее и Inno Setup 6 (`ISCC.exe`).
@@ -68,7 +44,7 @@ DSP ASIO Bridge передаёт звук из виртуального кабе
 Откройте Windows PowerShell, клонируйте тег выпуска и запустите сборку.
 
 ```powershell
-git clone --branch v1.0.2 --depth 1 https://github.com/DonkeyHotNew/dsp-asio-bridge.git
+git clone --branch v1.0.3 --depth 1 https://github.com/DonkeyHotNew/dsp-asio-bridge.git
 Set-Location dsp-asio-bridge
 
 $sdk = .\tools\packaging\Stage-Portable.ps1 -PrepareInputs
@@ -89,13 +65,4 @@ cmake --build --preset windows-x64-ui-release
 
 Код моста распространяется по [GPL-3.0-only](LICENSE), с [дополнительным разрешением](LICENSE-WINDOWS-APP-SDK-EXCEPTION.txt) для Windows App SDK. См. [зависимости](DEPENDENCIES.ru.md), [сторонние уведомления](dsp_asio_bridge/THIRD-PARTY-NOTICES.txt) и [историю изменений](CHANGELOG.md).
 
-В бинарных пакетах есть папка `sources`. Полный архив `DspAsioBridge-1.0.2-corresponding-source.zip` доступен на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.2).
-
-## Поддержка проекта
-
-Если проект DSP ASIO Bridge оказался вам полезен и вы хотите поддержать его развитие:
-
-- [Поддержать на Ko-fi](https://ko-fi.com/donkeyhotnew/tip) (Международные карты / PayPal)
-- [Поддержать на Boosty](https://boosty.to/donkeyhotnew/donate) (Банковские карты / МИР / СБП)
-
-<!-- markdownlint-configure-file { "MD033": { "allowed_elements": ["p", "a", "img"] } } -->
+В бинарных пакетах есть папка `sources`. Полный архив `DspAsioBridge-1.0.3-corresponding-source.zip` доступен на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.3).

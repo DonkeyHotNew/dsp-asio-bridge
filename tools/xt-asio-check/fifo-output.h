@@ -51,13 +51,20 @@ inline constexpr auto asioClockRetryInterval = std::chrono::milliseconds{250};
 
 struct SupportedRates {
     static constexpr std::array<DWORD, 8> grid{44100, 48000, 88200, 96000, 176400, 192000, 352800, 384000};
-    std::array<bool, grid.size()> rejected{};
+    SupportedRates() noexcept { replies.fill(ASE_NotPresent); }
+
+    std::array<ASIOError, grid.size()> replies{};
     DWORD maximum{};
     std::string csv = "-";
 
-    bool rejects(DWORD rate) const noexcept {
+    ASIOError reply(DWORD rate) const noexcept {
         const auto entry = std::find(grid.begin(), grid.end(), rate);
-        return maximum && entry != grid.end() && rejected[entry - grid.begin()];
+        return entry == grid.end() ? ASE_NotPresent : replies[entry - grid.begin()];
+    }
+
+    bool rejects(DWORD rate) const noexcept {
+        const auto result = reply(rate);
+        return maximum && (result == ASE_NoClock || result == ASE_InvalidMode || result == ASE_InvalidParameter);
     }
 
     static bool includes(DWORD rate) noexcept { return std::find(grid.begin(), grid.end(), rate) != grid.end(); }
@@ -72,12 +79,11 @@ inline SupportedRates querySupportedRates(IASIO &driver) {
     for (size_t index = 0; index < rates.grid.size(); ++index) {
         const auto rate = rates.grid[index];
         const auto result = driver.canSampleRate(rate);
+        rates.replies[index] = result;
         if (result == ASE_OK) {
             rates.csv = rates.maximum ? rates.csv + "," + std::to_string(rate) : std::to_string(rate);
             rates.maximum = rate;
-        } else if (rateRejected(result)) {
-            rates.rejected[index] = true;
-        } else if (result != ASE_NotPresent && result != ASE_NoClock) {
+        } else if (!rateRejected(result) && result != ASE_NotPresent && result != ASE_NoClock) {
             check(result, "canSampleRate");
         }
     }
@@ -105,17 +111,16 @@ class FifoOutput {
             return false;
         }
         if (rates.rejects(rate)) {
-            throw UnsupportedSampleRateError(rate, "canSampleRate rejected the requested rate");
+            throw UnsupportedSampleRateError(rate, "canSampleRate: ASIO error " + std::to_string(rates.reply(rate)));
         }
-        if (rates.maximum && !SupportedRates::includes(rate)) {
+        // An all-NoClock startup query need not be permanent: recheck on the next attempt.
+        if (rates.reply(rate) == ASE_NoClock || (rates.maximum && !SupportedRates::includes(rate))) {
             const auto result = native.canSampleRate(rate);
-            if (result == ASE_NoClock) {
-                throw AsioClockUnavailable("canSampleRate");
-            }
-            if (rateRejected(result)) {
+            if (rateRejected(result) ||
+                (result == ASE_NoClock && (rates.maximum || hasUsableRateQuery(native, rate)))) {
                 throw UnsupportedSampleRateError(rate, "canSampleRate: ASIO error " + std::to_string(result));
             }
-            if (result != ASE_NotPresent) {
+            if (result != ASE_NotPresent && result != ASE_NoClock) {
                 check(result, "canSampleRate");
             }
             if (current && !current()) {
@@ -237,6 +242,12 @@ class FifoOutput {
     std::uint64_t callbacks() const noexcept { return callbackCount_.load(std::memory_order_relaxed); }
 
   private:
+    static bool hasUsableRateQuery(IASIO &driver, DWORD requested) noexcept {
+        ASIOSampleRate current{};
+        return driver.getSampleRate(&current) == ASE_OK && current > 0 && current != requested &&
+               driver.canSampleRate(current) == ASE_OK;
+    }
+
     static void verifyRate(IASIO &driver, DWORD rate) {
         ASIOSampleRate current{};
         const auto result = driver.getSampleRate(&current);

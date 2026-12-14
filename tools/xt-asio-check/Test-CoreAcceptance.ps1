@@ -42,6 +42,9 @@ foreach ($backend in 'vac', 'hifi') {
     foreach ($scenario in 'cached', 'fallback', 'mismatch', 'invalid_parameter') {
         Invoke-CoreCase -Arguments @('--verify-asio-rate', $backend, $scenario) -ExpectedOutput 'verified_asio_rate'
     }
-    Invoke-CoreCase -Arguments @('--verify-asio-rate', $backend, 'clock_lock') -ExpectedOutput 'verified_asio_clock'
+    Invoke-CoreCase -Arguments @('--verify-asio-rate', $backend, 'cached_no_clock') -ExpectedOutput 'engine unsupported_rate 384000 [^\r\n]*[\r\n]+[\s\S]*verified_asio_rate'
+    foreach ($scenario in 'clock_lock', 'clock_query_lock', 'clock_read_lock') {
+        Invoke-CoreCase -Arguments @('--verify-asio-rate', $backend, $scenario) -ExpectedOutput 'engine asio_no_clock[\s\S]*verified_asio_clock'
+    }
     Invoke-CoreCase -Arguments @('--verify-asio-rate', $backend, 'fatal') -ExpectedExitCode 1 -ExpectedOutput 'error createBuffers'
 }

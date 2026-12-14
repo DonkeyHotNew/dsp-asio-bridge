@@ -266,11 +266,13 @@ class VacOutput final : public capture::Sink {
                     closeSuperseded(*next);
                     return;
                 }
-            } catch (const AsioClockUnavailable &) {
+            } catch (const AsioClockUnavailable &error) {
                 if (current()) {
                     clockRetryAt_ = std::chrono::steady_clock::now() + asioClockRetryInterval;
                     next->discardPreClockWarmup.store(true, std::memory_order_release);
                     if (!next->awaitingClock.exchange(true, std::memory_order_acq_rel)) {
+                        std::printf("vac asio_clock_unavailable rate=%lu operation=%s result=%ld\n",
+                                    next->rate, error.what(), static_cast<long>(ASE_NoClock));
                         std::puts("engine asio_no_clock");
                         std::fflush(stdout);
                     }
@@ -547,7 +549,8 @@ class VacOutput final : public capture::Sink {
         nextReport_ = {};
         publish(producer_);
         if (unsupported) {
-            reject(*producer_, "canSampleRate rejected the requested rate");
+            const auto detail = "canSampleRate: ASIO error " + std::to_string(rates_.reply(rate_));
+            reject(*producer_, detail.c_str());
         }
     }
 

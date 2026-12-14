@@ -438,8 +438,10 @@ class LiveCapture final : public bridge::capture::Sink {
         }
         try {
             bridge::asio::FifoOutput::prepareRate(wrapper_, native_, format_.rate, rates_);
-        } catch (const bridge::asio::AsioClockUnavailable &) {
+        } catch (const bridge::asio::AsioClockUnavailable &error) {
             if (clockRetryAt_ == Clock::time_point{}) {
+                std::printf("hifi asio_clock_unavailable rate=%lu operation=%s result=%ld\n",
+                            format_.rate, error.what(), static_cast<long>(ASE_NoClock));
                 emit("asio_no_clock");
             }
             clockRetryAt_ = Clock::now() + bridge::asio::asioClockRetryInterval;
@@ -527,11 +529,16 @@ class LiveCapture final : public bridge::capture::Sink {
 int verifyAsioRate(bool useVac, std::wstring_view scenario) {
     using namespace bridge::asio;
     TestTarget native(ASIOSTInt32LSB);
-    native.hasRateQuery = scenario == L"cached" || scenario == L"fatal";
+    const bool cachedNoClock = scenario == L"cached_no_clock";
+    const bool clockQueryLock = scenario == L"clock_query_lock";
+    const bool clockReadLock = scenario == L"clock_read_lock";
+    native.hasRateQuery = scenario == L"cached" || scenario == L"fatal" || cachedNoClock || clockQueryLock;
+    native.clockLocked = !clockQueryLock;
+    native.rateQueryRejection = cachedNoClock ? ASE_NoClock : ASE_InvalidMode;
     native.acceptWithoutChangingRate = scenario == L"mismatch";
     native.rateError = scenario == L"invalid_parameter" ? ASE_InvalidParameter : ASE_InvalidMode;
     const auto rates = querySupportedRates(native);
-    requireVac(native.hasRateQuery ? rates.csv == "44100,48000,96000" && rates.maximum == 96000 :
+    requireVac(native.hasRateQuery && native.clockLocked ? rates.csv == "44100,48000,96000" && rates.maximum == 96000 :
                                     rates.csv == "-" && rates.maximum == 0,
                "ASIO rate grid did not match the mock capabilities");
     PcmAudit audit(false, false);
@@ -541,6 +548,16 @@ int verifyAsioRate(bool useVac, std::wstring_view scenario) {
         requireVac(native.canSampleRate(32000) == ASE_NotPresent, "Expected no capabilities for the unlisted rate");
         FifoOutput::prepareRate(target, native, 32000, rates);
         std::puts("verified_unlisted_asio_rate rate=32000 canSampleRate=ASE_NotPresent");
+    }
+    if (cachedNoClock) {
+        requireVac(rates.rejects(384000) && rates.reply(384000) == ASE_NoClock,
+                   "Expected the NoClock capability response to reject only the requested rate");
+        try {
+            FifoOutput::prepareRate(target, native, 768000, rates);
+            throw std::runtime_error("Unlisted NoClock capability did not reject the requested rate");
+        } catch (const UnsupportedSampleRateError &) {
+            requireVac(native.sampleRateCalls == 0, "An unlisted rate rejection reached setSampleRate");
+        }
     }
     bridge::host::Control control{bridge::host::packFifo(45, 5)};
     const bridge::capture::Route route{bridge::capture::Backend::Vac, L"test"};
@@ -603,13 +620,15 @@ int verifyAsioRate(bool useVac, std::wstring_view scenario) {
                    "Expected muted native callbacks at 48 kHz");
         close();
     };
-    if (scenario == L"clock_lock") {
-        native.clockLocked = false;
+    if (scenario == L"clock_lock" || clockQueryLock || clockReadLock) {
+        native.clockLocked = clockReadLock;
+        native.rateReadable = !clockReadLock;
         begin(48000, 1);
         dispatch();
         send();
         requireVac(native.bufferCreations == 0, "The unlocked clock reached createBuffers");
         native.clockLocked = true;
+        native.rateReadable = true;
         dispatch();
         send();
         requireVac(native.bufferCreations == 0, "Clock negotiation retried without a delay");
@@ -624,10 +643,23 @@ int verifyAsioRate(bool useVac, std::wstring_view scenario) {
                    "The same input segment did not start after ASIO locked");
         close();
         requireVac(!useVac || vac.passed(), "VAC clock recovery left a failed output segment");
+        if (clockQueryLock) {
+            // The startup query had no usable replies; once the clock is back the driver can reject a rate.
+            native.rateQueryRejection = ASE_NoClock;
+            const auto previousRateCalls = native.sampleRateCalls;
+            try {
+                FifoOutput::prepareRate(target, native, 384000, rates);
+                throw std::runtime_error("Unusable startup query hid a later rejection");
+            } catch (const UnsupportedSampleRateError &) {
+                requireVac(native.sampleRateCalls == previousRateCalls,
+                           "A rate rejected after clock recovery reached setSampleRate");
+            }
+        }
         std::printf("verified_asio_clock backend=%s rate=48000 same_segment=1\n", useVac ? "vac" : "hifi");
         return 0;
     }
     play(1);
+    const auto rateCallsBeforeRejection = native.sampleRateCalls;
     begin(384000, 2);
     if (useVac) {
         send();
@@ -639,6 +671,12 @@ int verifyAsioRate(bool useVac, std::wstring_view scenario) {
     }
     dispatch();
     requireVac(native.bufferCreations == 1, "A rejected segment must not reach createBuffers");
+    if (cachedNoClock) {
+        std::this_thread::sleep_for(asioClockRetryInterval);
+        dispatch();
+        send();
+        requireVac(native.sampleRateCalls == rateCallsBeforeRejection, "A rejected rate reached setSampleRate");
+    }
     close();
     play(3);
     requireVac(native.bufferCreations == 2 && (!useVac || vac.passed()),
@@ -1338,7 +1376,8 @@ int wmain(int argc, wchar_t **argv) {
             const std::wstring_view backend = argv[2], scenario = argv[3];
             if ((backend == L"vac" || backend == L"hifi") &&
                 (scenario == L"cached" || scenario == L"fallback" || scenario == L"mismatch" ||
-                 scenario == L"invalid_parameter" || scenario == L"fatal" || scenario == L"clock_lock")) {
+                 scenario == L"invalid_parameter" || scenario == L"fatal" || scenario == L"clock_lock" ||
+                 scenario == L"cached_no_clock" || scenario == L"clock_query_lock" || scenario == L"clock_read_lock")) {
                 return verifyAsioRate(backend == L"vac", scenario);
             }
         }
