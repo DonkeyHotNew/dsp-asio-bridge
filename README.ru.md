@@ -95,7 +95,7 @@ cmake --build --preset windows-x64-ui-release
 
 Если проект DSP ASIO Bridge оказался вам полезен и вы хотите поддержать его развитие:
 
-- [Поддержать на Boosty](https://boosty.to/donkeyhotnew)
+- [Поддержать на Boosty](https://boosty.to/donkeyhotnew/donate)
 - [Поддержать на Ko-fi](https://ko-fi.com/DonkeyHotNew)
 
 <!-- markdownlint-configure-file { "MD033": { "allowed_elements": ["p", "a", "img"] } } -->

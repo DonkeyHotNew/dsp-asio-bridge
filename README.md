@@ -95,7 +95,7 @@ The binary packages include a `sources` folder. The complete `DspAsioBridge-1.0.
 
 If you find DSP ASIO Bridge useful and want to support its development:
 
-- [Support on Boosty](https://boosty.to/donkeyhotnew)
+- [Support on Boosty](https://boosty.to/donkeyhotnew/donate)
 - [Support on Ko-fi](https://ko-fi.com/DonkeyHotNew)
 
 <!-- markdownlint-configure-file { "MD033": { "allowed_elements": ["p", "a", "img"] } } -->
