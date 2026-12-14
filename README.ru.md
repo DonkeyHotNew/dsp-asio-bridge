@@ -4,7 +4,11 @@
 
 DSP ASIO Bridge передаёт звук из виртуального кабеля на ASIO-выход в Windows. В мосте можно собрать цепочку собственных VST3-плагинов и посмотреть её АЧХ. Интерфейс и офлайн-руководство доступны на русском и английском.
 
-![Вкладка «Устройства» с активным потоком VAC → ASIO, 48 кГц / 24 бита, и кнопкой «Калибровка VAC»](docs/images/ru/devices-dark.png)
+<p align="center">
+  <a href="docs/images/ru/devices-dark.png">
+    <img src="docs/images/ru/devices-dark.png" width="764" alt="Вкладка «Устройства» с активным потоком VAC → ASIO, 48 кГц / 24 бита, и кнопкой «Калибровка VAC»">
+  </a>
+</p>
 
 ## Запуск 1.0.0
 
@@ -31,15 +35,27 @@ DSP ASIO Bridge передаёт звук из виртуального кабе
 
 Для Virtual Audio Cable (VAC) остановите тракт и нажмите **«Калибровка VAC»** на вкладке **«Устройства»**. Мост автоматически измерит дрейф и проверит поправки для семейств частот 44,1 и 48 кГц. Он сохранит их для выбранного ASIO-драйвера и применит подходящую поправку при запуске потока VAC или смене его формата.
 
-![Вкладка «Буфер FIFO» при активном потоке с заполнением, счётчиками опустошений и переполнений и замером дрейфа](docs/images/ru/fifo-dark.png)
+<p align="center">
+  <a href="docs/images/ru/fifo-dark.png">
+    <img src="docs/images/ru/fifo-dark.png" width="764" alt="Вкладка «Буфер FIFO» при активном потоке с заполнением, счётчиками опустошений и переполнений и замером дрейфа">
+  </a>
+</p>
 
 ## Цепочка плагинов и АЧХ
 
 На вкладке **«Цепочка плагинов»** добавьте свои VST3-плагины x64 и задайте порядок обработки. Кнопка **«График АЧХ»** показывает суммарное влияние включённых плагинов. На снимках три плагина работают на частоте 48 кГц.
 
-![Вкладка «Цепочка плагинов» в тёмной теме с тремя включёнными VST3-плагинами](docs/images/ru/plugins-dark.png)
+<p align="center">
+  <a href="docs/images/ru/plugins-dark.png">
+    <img src="docs/images/ru/plugins-dark.png" width="764" alt="Вкладка «Цепочка плагинов» в тёмной теме с тремя включёнными VST3-плагинами">
+  </a>
+</p>
 
-![Измеренная АЧХ той же цепочки из трёх плагинов при 48 кГц](docs/images/ru/response-dark.png)
+<p align="center">
+  <a href="docs/images/ru/response-dark.png">
+    <img src="docs/images/ru/response-dark.png" width="764" alt="Измеренная АЧХ той же цепочки из трёх плагинов при 48 кГц">
+  </a>
+</p>
 
 ## Сборка из исходников
 
@@ -77,3 +93,5 @@ cmake --build --preset windows-x64-ui-release
 
 - [Поддержать на Boosty](https://boosty.to/donkeyhotnew)
 - [Поддержать на Ko-fi](https://ko-fi.com/DonkeyHotNew)
+
+<!-- markdownlint-configure-file { "MD033": { "allowed_elements": ["p", "a", "img"] } } -->
