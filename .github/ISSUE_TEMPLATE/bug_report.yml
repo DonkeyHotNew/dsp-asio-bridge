@@ -1,0 +1,97 @@
+name: Bug report
+description: Report an issue or unexpected behavior in DSP ASIO Bridge
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before submitting, confirm that Microsoft Visual C++ Redistributable v14 (x64) is installed and check the offline guide on the About tab.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Describe what happened and what you expected to happen.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: package-type
+    attributes:
+      label: Package type
+      options:
+        - Setup EXE
+        - Portable ZIP
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      value: "1.0.0"
+
+  - type: input
+    id: windows-build
+    attributes:
+      label: Windows 11 Build
+      description: Enter the Windows 11 version and OS build shown by winver.
+      placeholder: "Example: 25H2, build 26200.7462"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: audio-input-cable
+    attributes:
+      label: Audio input cable
+      options:
+        - VB-Audio Hi-Fi Cable
+        - Virtual Audio Cable (VAC)
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: output-asio
+    attributes:
+      label: Output ASIO device / driver
+      description: Enter your DAC or audio interface model and the exact ASIO driver name.
+    validations:
+      required: true
+
+  - type: input
+    id: sample-format
+    attributes:
+      label: Sample rate & Bit depth
+      placeholder: "48000 Hz, 24-bit"
+
+  - type: input
+    id: vst3-plugins
+    attributes:
+      label: VST3 plug-ins
+      description: List the plug-ins in use or enter None.
+
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the steps that trigger the issue.
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs or Screenshots
+      description: Paste relevant log text or attach screenshots.
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I have confirmed that Microsoft Visual C++ Redistributable v14 (x64) is installed.
+          required: true
+        - label: I have checked the offline guide on the About tab.
+          required: true
