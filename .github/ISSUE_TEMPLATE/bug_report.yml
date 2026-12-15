@@ -92,6 +92,8 @@ body:
       label: Bridge diagnostic export or screenshots
       description: >-
         Attach asio-diagnostics.txt from About → Documentation and licenses → Export diagnostics.
+        The export is filtered by a strict allowlist containing only numeric metrics and fixed status codes
+        (no file paths, device or plug-in names, serial numbers, or personal data).
         Do not attach third-party player logs or settings files. You may also attach relevant screenshots.
 
   - type: checkboxes
