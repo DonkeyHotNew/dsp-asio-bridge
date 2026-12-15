@@ -15,10 +15,11 @@ function Invoke-CoreCase {
     param(
         [string[]]$Arguments,
         [int]$ExpectedExitCode = 0,
-        [string]$ExpectedOutput
+        [string]$ExpectedOutput,
+        [string]$ForbiddenOutput
     )
 
-    # The two fatal-driver cases deliberately return a nonzero exit code.
+    # Проверки системного отказа и критических ошибок драйвера ожидают ненулевой код.
     $ErrorActionPreference = 'Continue'
     $PSNativeCommandUseErrorActionPreference = $false
     $output = & $hostPath @Arguments 2>&1
@@ -27,7 +28,9 @@ function Invoke-CoreCase {
     if ($label -eq '--verify-asio-rate') {
         $label = $Arguments -join ' '
     }
-    if ($exitCode -ne $ExpectedExitCode -or ($ExpectedOutput -and ($output -join "`n") -notmatch $ExpectedOutput)) {
+    $result = $output -join "`n"
+    if ($exitCode -ne $ExpectedExitCode -or ($ExpectedOutput -and $result -notmatch $ExpectedOutput) -or
+        ($ForbiddenOutput -and $result -match $ForbiddenOutput)) {
         $output | Out-Host
         throw "$label returned $exitCode (expected $ExpectedExitCode) or did not report the expected result"
     }
@@ -37,6 +40,10 @@ function Invoke-CoreCase {
 Invoke-CoreCase -Arguments @('--verify-pcm') -ExpectedOutput 'verified_pcm'
 Invoke-CoreCase -Arguments @('--verify-drift') -ExpectedOutput 'verified_drift'
 Invoke-CoreCase -Arguments @('--verify-vac-core') -ExpectedOutput 'verified_vac_core'
+Invoke-CoreCase -Arguments @('--verify-callback-telemetry') `
+    -ExpectedOutput 'asio callback_stats callbacks=46 gaps=42 overruns=2 [^\r\n]*dropped_events=8 [\s\S]*verified_callback_telemetry' `
+    -ForbiddenOutput '(?m)^asio callback_stats callbacks=0 '
+Invoke-CoreCase -Arguments @('--verify-host-error') -ExpectedExitCode 1 -ExpectedOutput 'host_error op=load_xt code=0x80070005'
 Invoke-CoreCase -Arguments @('--verify-output', $xtPath, $pluginPath) -ExpectedOutput 'verified_vst3'
 foreach ($backend in 'vac', 'hifi') {
     foreach ($scenario in 'cached', 'fallback', 'mismatch', 'invalid_parameter') {

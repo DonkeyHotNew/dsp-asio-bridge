@@ -5,6 +5,7 @@
 #include "fifo-output.h"
 #include "format_capture.h"
 #include "host-control.h"
+#include "host-diagnostics.h"
 #include "pcm_fixture.h"
 #include "output-target.h"
 #include "test-target.h"
@@ -45,6 +46,36 @@ using bridge::asio::check;
 using bridge::wasapi::ComPtr;
 using bridge::wasapi::Failure;
 namespace vst3 = bridge::vst3;
+
+bridge::host::ErrorOperation errorOperation(std::string_view operation) noexcept {
+    using enum bridge::host::ErrorOperation;
+    if (operation == "Load x64 EqualizerAPOAsio.dll") {
+        return LoadXt;
+    }
+    if (operation.starts_with("Create XT")) {
+        return CreateXt;
+    }
+    if (operation == "Read ASIO CLSID" || operation == "Open ASIO driver") {
+        return AsioDriver;
+    }
+    if (operation.starts_with("Initialize") && operation.ends_with("apartment")) {
+        return Com;
+    }
+    if (operation == "Map ASIO session controls") {
+        return SessionControls;
+    }
+    if (operation == "Create ASIO dispatch event") {
+        return System;
+    }
+    if (operation.starts_with("Wait")) {
+        return Wait;
+    }
+    return AudioCapture;
+}
+
+void reportHostError(bridge::host::ErrorOperation operation, unsigned long code) noexcept {
+    std::printf("host_error op=%s code=0x%08lX\n", bridge::host::errorOperationName(operation), code);
+}
 
 struct Module {
     HMODULE handle{};
@@ -94,7 +125,7 @@ ComPtr<IASIO> createXt(Module &module, const std::filesystem::path &path, IASIO 
     using CreateWrapper = HRESULT(__stdcall *)(IASIO *, const wchar_t *, const wchar_t *, const wchar_t *, IASIO **);
     const auto create = std::bit_cast<CreateWrapper>(GetProcAddress(module.handle, "EapoAsioCreateWrapper"));
     if (!create) {
-        throw std::runtime_error("The XT wrapper factory was not found");
+        throw Failure{"Create XT wrapper: factory lookup", HRESULT_FROM_WIN32(GetLastError())};
     }
     ComPtr<IASIO> wrapper;
     bridge::wasapi::check(create(&target, driverId, launch.optionText(), launch.processor, wrapper.GetAddressOf()),
@@ -211,7 +242,7 @@ class AsioOwner {
 
     template <typename Capture, typename OpenPanel>
     void run(HANDLE stop, HANDLE panel, Capture capture, OpenPanel openPanel,
-             std::function<void()> update = {}) {
+             std::function<void()> update = {}, std::function<void()> telemetry = {}) {
         std::exception_ptr updateFailure;
         const auto handleWork = [&] {
             if (update) {
@@ -231,9 +262,18 @@ class AsioOwner {
         auto completion = task.get_future();
         std::thread producer(std::move(task));
         const std::array<HANDLE, 3> handles{producer.native_handle(), work_.get(), panel};
+        auto nextTelemetry = std::chrono::steady_clock::now() + bridge::host::telemetryInterval;
         for (;;) {
+            const auto now = std::chrono::steady_clock::now();
+            if (telemetry && now >= nextTelemetry) {
+                telemetry();
+                nextTelemetry = now + bridge::host::telemetryInterval;
+            }
+            const auto timeout = telemetry
+                ? static_cast<DWORD>(std::chrono::ceil<std::chrono::milliseconds>(nextTelemetry - now).count())
+                : INFINITE;
             const DWORD result = MsgWaitForMultipleObjectsEx(static_cast<DWORD>(handles.size()), handles.data(),
-                                                             INFINITE, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+                                                             timeout, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
             if (result == WAIT_OBJECT_0) {
                 break;
             }
@@ -253,7 +293,8 @@ class AsioOwner {
                         DispatchMessageW(&message);
                     }
                 }
-            } else {
+            } else if (result != WAIT_TIMEOUT) {
+                const auto waitError = GetLastError();
                 // Let the capture thread release its stream on the STA before joining.
                 SetEvent(stop);
                 const std::array<HANDLE, 2> shutdown{handles[0], handles[1]};
@@ -262,7 +303,7 @@ class AsioOwner {
                     handleWork();
                 }
                 producer.join();
-                throw std::runtime_error("Wait for ASIO host commands failed");
+                throw Failure{"Wait for ASIO host commands", HRESULT_FROM_WIN32(waitError)};
             }
         }
         producer.join();
@@ -293,7 +334,7 @@ class LiveCapture final : public bridge::capture::Sink {
   public:
     LiveCapture(IASIO &wrapper, IASIO &native, bridge::asio::PcmAudit &audit, bridge::host::Control &control,
                 bridge::asio::BypassOutput *bypass = nullptr, AsioOwner *owner = nullptr,
-                const bridge::asio::OutputTarget *target = nullptr, bool measureSilence = false,
+                bridge::asio::OutputTarget *target = nullptr, bool measureSilence = false,
                 const bridge::asio::SupportedRates &rates = {})
         : wrapper_(wrapper), native_(native), audit_(audit), control_(control), bypass_(bypass), owner_(owner),
           target_(target), measureSilence_(measureSilence), rates_(rates) {}
@@ -403,6 +444,9 @@ class LiveCapture final : public bridge::capture::Sink {
             return;
         }
         const bool closed = !output_ || output_->close();
+        if (target_) {
+            target_->reportCallbacks(true);
+        }
         const auto callbacks = output_ ? output_->callbacks() : 0;
         const auto stats = fifo_ ? fifo_->stats() : bridge::pcm::FifoStats{};
         std::printf("segment %lu %lu %llu %llu %llu %llu %llu %u %d\n", format_.rate, format_.bits,
@@ -486,12 +530,16 @@ class LiveCapture final : public bridge::capture::Sink {
         if (const auto ppm = drift_.ppm(format_.rate); processing && ppm) {
             std::snprintf(driftText, sizeof(driftText), "%.1f", *ppm);
         }
-        std::printf("engine %s %lu %lu %zu %u %zu %zu %llu %llu %llu %llu %llu %s\n",
+        char stamp[48]{};
+        if (processing) {
+            std::snprintf(stamp, sizeof(stamp), " ns=%lld", bridge::asio::monotonicNanoseconds());
+        }
+        std::printf("engine %s %lu %lu %zu %u %zu %zu %llu %llu %llu %llu %llu %s%s\n",
                     processing ? "running" : "buffering", format_.rate, format_.bits, period_, packetFrames_,
                     capacity_, prefill_, static_cast<unsigned long long>(stats.written - stats.read),
                     static_cast<unsigned long long>(stats.minFill), static_cast<unsigned long long>(stats.maxFill),
                     static_cast<unsigned long long>(stats.underruns),
-                    static_cast<unsigned long long>(stats.overruns), driftText);
+                    static_cast<unsigned long long>(stats.overruns), driftText, stamp);
         if (bypass_ && processing) {
             std::printf("bypass_progress %lu %llu %llu\n", format_.rate,
                         static_cast<unsigned long long>(audit_.processedBlocks()),
@@ -506,7 +554,7 @@ class LiveCapture final : public bridge::capture::Sink {
     bridge::host::Control &control_;
     bridge::asio::BypassOutput *const bypass_;
     AsioOwner *const owner_;
-    const bridge::asio::OutputTarget *const target_;
+    bridge::asio::OutputTarget *const target_;
     const bool measureSilence_;
     const bridge::asio::SupportedRates rates_;
     bridge::asio::SilenceMeasurement measurement_;
@@ -1174,10 +1222,13 @@ int runOutput(const wchar_t *driverId, long firstChannel, const wchar_t *capture
         std::fflush(stdout);
     }
     const auto path = std::filesystem::absolute(xtPath);
+    if (!controlFile || !stop || !panel) {
+        throw std::runtime_error("The WinUI session controls are missing");
+    }
     const std::unique_ptr<void, Unmap> mapping(MapViewOfFile(controlFile, FILE_MAP_READ | FILE_MAP_WRITE, 0, 0,
                                                             sizeof(bridge::host::Control)));
-    if (!mapping || !stop || !panel) {
-        throw std::runtime_error("The WinUI session controls are missing");
+    if (!mapping) {
+        throw Failure{"Map ASIO session controls", HRESULT_FROM_WIN32(GetLastError())};
     }
     auto &control = *static_cast<bridge::host::Control *>(mapping.get());
     if (auditPlugin) {
@@ -1226,7 +1277,7 @@ int runOutput(const wchar_t *driverId, long firstChannel, const wchar_t *capture
             bridge::wasapi::check(apartment.result, "Initialize capture apartment");
             const CaptureScheduling scheduling;
             result = capture::observeVac({capture::Backend::Vac, captureId}, stop, sink, profile ? &*profile : nullptr);
-        }, [&] { showDriverPanel(*native.Get()); }, [&] { sink.dispatch(); });
+        }, [&] { showDriverPanel(*native.Get()); }, [&] { sink.dispatch(); }, [&] { target->reportCallbacks(); });
         sink.closeOutput();
         const auto traces = capture::etwStarts() - traceStart;
         const bool passed = result.segments && result.transparent && traces == 0 && sink.passed() &&
@@ -1242,7 +1293,7 @@ int runOutput(const wchar_t *driverId, long firstChannel, const wchar_t *capture
         bridge::wasapi::check(apartment.result, "Initialize capture apartment");
         const CaptureScheduling scheduling;
         bridge::capture::observeContinuous({bridge::capture::Backend::HiFiEtw, captureId}, source, stop, sink);
-    }, [&] { showDriverPanel(*native.Get()); });
+    }, [&] { showDriverPanel(*native.Get()); }, {}, [&] { target->reportCallbacks(); });
     return 0;
 }
 
@@ -1285,6 +1336,105 @@ unsigned parseUnsigned(const wchar_t *value, unsigned minimum, unsigned maximum)
         throw std::runtime_error("Invalid VAC verification argument");
     }
     return parsed;
+}
+
+int verifyCallbackTelemetry() {
+    using namespace bridge::asio;
+    const auto require = [](bool condition, const char *message) {
+        if (!condition) {
+            throw std::runtime_error(message);
+        }
+    };
+    static std::array<long long, 2> time{};
+    static size_t next{};
+    TestTarget native(ASIOSTInt32LSB);
+    PcmAudit audit(false, false);
+    OutputTarget output(native, audit);
+    OutputGate gate;
+    output.setGate(&gate);
+    output.setCallbackClock([]() noexcept { return time[next++]; });
+    require(output.setSampleRate(48000) == ASE_OK, "Callback fixture rate");
+    ASIOBufferInfo buffers[]{{ASIOFalse, 0, {}}, {ASIOFalse, 1, {}}};
+    ASIOCallbacks callbacks{};
+    callbacks.bufferSwitch = [](long, ASIOBool) {};
+    callbacks.asioMessage = [](long, long, void *, double *) -> long { return 17; };
+    native.bufferError = ASE_HWMalfunction;
+    require(output.createBuffers(buffers, 2, 512, &callbacks) == ASE_HWMalfunction, "Native buffer error was lost");
+    output.reportCallbacks(true);
+    native.bufferError = ASE_OK;
+    native.omitBufferPointer = true;
+    require(output.createBuffers(buffers, 2, 512, &callbacks) == ASE_HWMalfunction &&
+                !buffers[0].buffers[0] && !buffers[0].buffers[1] && !buffers[1].buffers[0] && !buffers[1].buffers[1],
+            "A missing native buffer left a partial set of wrapper buffers");
+    output.reportCallbacks(true);
+    native.omitBufferPointer = false;
+    require(output.createBuffers(buffers, 2, 512, &callbacks) == ASE_OK, "Callback fixture buffers");
+    std::array<Frame, 512> frames{};
+    CallbackTiming timing;
+    const auto tick = [&](long long entered, long long exec) {
+        time = {entered, entered + exec};
+        next = 0;
+        native.tick(0, frames, timing);
+        require(next == time.size(), "Expected entry and outputReady timestamps");
+    };
+    constexpr auto nominal = 512LL * 1'000'000'000 / 48000;
+    constexpr auto threshold = nominal * 3 / 2;
+    tick(1'000'000'000, 200'000);
+    tick(time[0] + threshold, 300'000);
+    tick(time[0] + threshold + 1, 400'000);
+    gate.ready = true;
+    tick(time[0] + nominal, nominal);
+    tick(time[0] + threshold + 1, nominal + 77);
+    require(native.notify(kAsioSelectorSupported, kAsioResetRequest) == 17, "Query was not forwarded");
+    for (const auto selector : CallbackLog::selectors) {
+        require(native.notify(selector, -9) == 17, "Notification was not forwarded");
+    }
+    std::vector<CallbackLog::Event> events;
+    events.reserve(40);
+    std::vector<CallbackLog::DriverMessage> messages;
+    messages.reserve(5);
+    const auto drain = [&] {
+        output.callbackLog().drain([&](const auto &entry) { events.push_back(entry); },
+                                   [&](const auto &message) { messages.push_back(message); });
+    };
+    drain();
+    require(events.size() == 3 && events[0].callback == 3 && events[0].gap && !events[0].overrun &&
+                events[0].interval == threshold + 1 && events[0].previousExec == 300'000 &&
+                events[0].exec == 400'000 && !events[0].consuming &&
+                events[1].callback == 4 && !events[1].gap && events[1].overrun && events[1].exec == nominal &&
+                events[1].consuming && events[2].callback == 5 && events[2].gap && events[2].overrun &&
+                events[2].previousExec == nominal,
+            "Incorrect gap, overrun or combined event at the timing thresholds");
+    require(messages.size() == CallbackLog::selectors.size() &&
+                std::ranges::all_of(messages, [](const auto &event) { return event.value == -9 && event.ns > 0; }),
+            "Wrong driver notifications (or a selector query was recorded)");
+    events.clear();
+    messages.clear();
+    for (unsigned index = 0; index < 40; ++index) {
+        tick(time[0] + threshold + 10, 300'000 + index);
+    }
+    const auto creations = native.bufferCreations;
+    require(output.createBuffers(buffers, 2, 512, &callbacks) == ASE_InvalidMode &&
+                native.bufferCreations == creations && output.callbackLog().dropped() == 8,
+            "Duplicate buffer creation reset the active callback counters");
+    drain();
+    require(events.size() == 34 && events.front().callback == 6 && events[31].callback == 37 &&
+                events[32].callback == 38 && events.back().callback == 45 &&
+                events.back().previousExec == 300'038 && output.callbackLog().dropped() == 8,
+            "Overflow did not retain the first and latest missed callbacks");
+    events.clear();
+    drain();
+    require(events.empty(), "An overflow entry was drained twice");
+    tick(time[0] + nominal, 200'000);
+    require(output.disposeBuffers() == ASE_OK, "Callback fixture disposal before reopening");
+    output.reportCallbacks(true);
+    require(output.createBuffers(buffers, 2, 512, &callbacks) == ASE_OK, "Callback fixture reopen");
+    tick(time[0] + 1'000'000'000, 300'000);
+    drain();
+    require(events.empty() && output.callbackLog().dropped() == 0, "The next segment inherited timing or drops");
+    require(output.disposeBuffers() == ASE_OK, "Callback fixture disposal");
+    std::puts("verified_callback_telemetry");
+    return 0;
 }
 
 int verifyVacLive(wchar_t **argv, bool audit) {
@@ -1372,6 +1522,12 @@ int wmain(int argc, wchar_t **argv) {
             bridge::asio::verifyClockCalibration();
             return bridge::asio::verifyVacCore();
         }
+        if (command == L"--verify-callback-telemetry" && argc == 2) {
+            return verifyCallbackTelemetry();
+        }
+        if (command == L"--verify-host-error" && argc == 2) {
+            throw Failure{"Load x64 EqualizerAPOAsio.dll", E_ACCESSDENIED};
+        }
         if (command == L"--verify-asio-rate" && argc == 4) {
             const std::wstring_view backend = argv[2], scenario = argv[3];
             if ((backend == L"vac" || backend == L"hifi") &&
@@ -1444,7 +1600,13 @@ int wmain(int argc, wchar_t **argv) {
     } catch (const vst3::LegacyVst2EnabledError &error) {
         std::printf("error code=%s %s\n", error.code, error.what());
     } catch (const Failure &error) {
+        reportHostError(errorOperation(error.operation), static_cast<unsigned long>(error.result));
         std::printf("error %s (0x%08lX)\n", error.operation, static_cast<unsigned long>(error.result));
+    } catch (const std::system_error &error) {
+        if (error.code().category() == std::system_category()) {
+            reportHostError(bridge::host::ErrorOperation::System, static_cast<unsigned long>(error.code().value()));
+        }
+        std::printf("error %s\n", error.what());
     } catch (const std::exception &error) {
         std::printf("error %s\n", error.what());
     }

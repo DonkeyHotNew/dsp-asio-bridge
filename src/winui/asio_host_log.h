@@ -3,30 +3,33 @@
 
 #include <chrono>
 #include <cstddef>
-#include <deque>
 #include <filesystem>
-#include <iosfwd>
-#include <string>
+#include <functional>
+#include <memory>
 #include <string_view>
 
 namespace bridge::ui {
 class AsioHostLog {
   public:
+    using Clock = std::chrono::steady_clock;
+    struct WriterOptions {
+        std::size_t queueLimit = 8192;
+        std::function<void()> beforeWrite;
+        std::function<void(std::uintmax_t)> afterWrite;
+        std::function<void()> afterPublish;
+    };
+
     explicit AsioHostLog(const std::filesystem::path &directory);
-    void add(std::string_view line);
-    void publish(bool force = false);
-    bool exportDiagnostics(std::wstring_view version);
+    AsioHostLog(const std::filesystem::path &directory, WriterOptions options);
+    ~AsioHostLog();
+
+    void add(std::string_view line, Clock::time_point now = Clock::now());
+    void publish(bool force = false, Clock::time_point now = Clock::now());
+    void finish(Clock::time_point now = Clock::now());
+    bool exportDiagnostics(std::wstring_view version, Clock::time_point now = Clock::now());
 
   private:
-    void write(std::ostream &output, std::size_t firstEvent, std::size_t firstSample) const;
-    bool writeSnapshot() const;
-
-    std::filesystem::path file_;
-    std::deque<std::string> events_;
-    std::deque<std::string> samples_;
-    std::size_t writtenEvents_{};
-    std::size_t writtenSamples_{};
-    bool snapshotNeeded_{};
-    std::chrono::steady_clock::time_point nextSnapshot_{};
+    class Writer;
+    std::unique_ptr<Writer> writer_;
 };
 } // namespace bridge::ui

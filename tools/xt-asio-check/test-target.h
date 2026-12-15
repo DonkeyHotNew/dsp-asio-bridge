@@ -154,7 +154,8 @@ class TestTarget final : public IASIO {
         for (size_t channel = 0; channel < buffers.size(); ++channel) {
             for (size_t half = 0; half < 2; ++half) {
                 buffers[channel][half].assign(static_cast<size_t>(frames) * bytes, 0);
-                info[channel].buffers[half] = buffers[channel][half].data();
+                info[channel].buffers[half] = omitBufferPointer && channel == 1 && half == 1
+                    ? nullptr : buffers[channel][half].data();
             }
         }
         return ASE_OK;
@@ -166,6 +167,10 @@ class TestTarget final : public IASIO {
     ASIOError controlPanel() override { return ASE_NotPresent; }
     ASIOError future(long, void *) override { return ASE_NotPresent; }
     ASIOError outputReady() override { return ASE_OK; }
+
+    long notify(long selector, long value) const {
+        return callbacks.asioMessage(selector, value, nullptr, nullptr);
+    }
 
     void tick(size_t half, std::span<Frame> captured, CallbackTiming &timing) {
         timing.entered = Clock::now();
@@ -190,6 +195,7 @@ class TestTarget final : public IASIO {
     unsigned sampleRateCalls{};
     bool acceptWithoutChangingRate = false;
     bool acceptUnlistedRate = false;
+    bool omitBufferPointer = false;
     ASIOError rateError = ASE_InvalidMode;
     ASIOError bufferError = ASE_OK;
     unsigned bufferCreations{};

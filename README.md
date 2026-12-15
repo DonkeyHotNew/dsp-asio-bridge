@@ -10,7 +10,7 @@ DSP ASIO Bridge routes audio from a virtual cable to an ASIO output on Windows. 
   </a>
 </p>
 
-## Run 1.0.5
+## Run 1.0.6
 
 - **Windows 11 x64.** Build 22000 or later.
 - **Microsoft Visual C++ Redistributable v14 (x64).** Required. Choose `vc_redist.x64.exe` on the official [Microsoft download page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist), or use the [direct x64 download](https://aka.ms/vc14/vc_redist.x64.exe).
@@ -18,7 +18,7 @@ DSP ASIO Bridge routes audio from a virtual cable to an ASIO output on Windows. 
 - **Audio drivers.** Install [Virtual Audio Cable](https://vac.muzychenko.net/en/download.htm) or [VB-Audio Hi-Fi Cable](https://vb-audio.com/Cable/) for input, plus the x64 ASIO driver from your DAC or audio interface manufacturer for output.
 - **Optional VST3 plug-ins.** Supply your own x64 `.vst3` plug-ins. The packages ship without a plug-in collection.
 
-Both packages are available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.5).
+Both packages are available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.6).
 
 | Package | How to run it |
 | --- | --- |
@@ -28,6 +28,8 @@ Both packages are available on [GitHub Releases](https://github.com/DonkeyHotNew
 The installer and the bridge's own binaries have Authenticode status `NotSigned`. Windows may show a [SmartScreen warning](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) when an unsigned browser download is first opened. Compare the download's SHA-256 with the value on Releases, then use the included `SHA256SUMS` to verify the extracted or installed files.
 
 On first launch, review the Windows App SDK terms. On **Devices**, choose the input, ASIO driver and stereo output pair, then select **Start**. The offline guide is available from **About**.
+
+**Offline operation and privacy.** DSP ASIO Bridge runs completely offline: the application contains no network code, background telemetry, or automatic update checks, and its binaries do not import Windows networking libraries (`WinSock`, `WinHTTP`, `WinINet`). External links (such as the GitHub link in **About**) open in the system browser only on an explicit user click. The `asio-diagnostics.txt` export is generated locally on demand through a strict allowlist containing only numeric metrics and fixed status enums, with no file paths, device or plug-in names, or personal data. *(Third-party VST3 plug-ins and ASIO drivers loaded by the user are outside the bridge's control.)*
 
 ## FIFO buffer and clock drift
 
@@ -68,7 +70,7 @@ Install Visual Studio 2026 or its Build Tools with MSVC v145 (C++20), MSBuild an
 Open Windows PowerShell, clone the release tag and run the build.
 
 ```powershell
-git clone --branch v1.0.5 --depth 1 https://github.com/DonkeyHotNew/dsp-asio-bridge.git
+git clone --branch v1.0.6 --depth 1 https://github.com/DonkeyHotNew/dsp-asio-bridge.git
 Set-Location dsp-asio-bridge
 
 $sdk = .\tools\packaging\Stage-Portable.ps1 -PrepareInputs
@@ -89,7 +91,7 @@ Use a new staging directory and unused output filenames. Pass `-IsccPath` if the
 
 The bridge is licensed under [GPL-3.0-only](LICENSE), with [additional permission](LICENSE-WINDOWS-APP-SDK-EXCEPTION.txt) for Windows App SDK. See [dependencies](DEPENDENCIES.md), the [source inventory](dsp_asio_bridge/SOURCES.md), [third-party notices](dsp_asio_bridge/THIRD-PARTY-NOTICES.txt) and the [changelog](CHANGELOG.md).
 
-The binary packages include a `sources` folder. The complete `DspAsioBridge-1.0.5-corresponding-source.zip` is available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.5).
+The binary packages include a `sources` folder. The complete `DspAsioBridge-1.0.6-corresponding-source.zip` is available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.6).
 
 ## Support
 
@@ -98,4 +100,4 @@ If you find DSP ASIO Bridge useful and want to support its development:
 - [Support on Ko-fi](https://ko-fi.com/donkeyhotnew/tip) (International / PayPal / Cards)
 - [Support on Boosty](https://boosty.to/donkeyhotnew/donate) (Cards / MIR)
 
-<!-- markdownlint-configure-file { "MD033": { "allowed_elements": ["p", "a", "img"] } } -->
+<!-- markdownlint-configure-file { "MD033": { "allowed_elements": ["p", "a", "img"] }, "MD041": false } -->

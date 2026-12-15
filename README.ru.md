@@ -10,7 +10,7 @@ DSP ASIO Bridge передаёт звук из виртуального кабе
   </a>
 </p>
 
-## Запуск 1.0.5
+## Запуск 1.0.6
 
 - **Windows 11 x64.** Сборка 22000 или новее.
 - **Microsoft Visual C++ Redistributable v14 (x64).** Обязательный компонент. Выберите `vc_redist.x64.exe` на официальной [странице Microsoft](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) или воспользуйтесь [прямой ссылкой на x64](https://aka.ms/vc14/vc_redist.x64.exe).
@@ -18,7 +18,7 @@ DSP ASIO Bridge передаёт звук из виртуального кабе
 - **Аудиодрайверы.** Для ввода отдельно установите [Virtual Audio Cable](https://vac.muzychenko.net/en/download.htm) или [VB-Audio Hi-Fi Cable](https://vb-audio.com/Cable/), для вывода — x64 ASIO-драйвер от производителя ЦАП или аудиоинтерфейса.
 - **Необязательные VST3-плагины.** Пользовательские x64 `.vst3` устанавливаются отдельно. Подборка готовых плагинов в комплект не входит.
 
-Оба пакета доступны на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.5).
+Оба пакета доступны на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.6).
 
 | Пакет | Как запустить |
 | --- | --- |
@@ -28,6 +28,8 @@ DSP ASIO Bridge передаёт звук из виртуального кабе
 Установщик и собственные бинарники моста имеют статус Authenticode `NotSigned`. При первом запуске неподписанного файла, скачанного через браузер, Windows может показать [предупреждение SmartScreen](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation). Сверьте SHA-256 скачанного файла со значением на странице выпусков. Затем проверьте распакованные или установленные файлы по `SHA256SUMS` из комплекта.
 
 При первом запуске прочитайте условия Windows App SDK. На вкладке «Устройства» выберите вход, ASIO-драйвер и стереопару, затем запустите тракт. Офлайн-руководство доступно на вкладке «О программе».
+
+**Автономность и приватность.** DSP ASIO Bridge работает полностью офлайн: в коде приложения нет сетевых вызовов, фоновой телеметрии и автоматической проверки обновлений, а его бинарники не импортируют сетевые библиотеки Windows (`WinSock`, `WinHTTP`, `WinINet`). Внешние ссылки (например, переход на GitHub в окне «О программе») открываются в системном браузере только по явному щелчку пользователя. Диагностический файл `asio-diagnostics.txt` создаётся локально по кнопке и фильтруется по строгому белому списку — в него попадают только числовые метрики и фиксированные статусы без путей, имён устройств, плагинов и личных данных. *(Сетевую активность сторонних VST3-плагинов и ASIO-драйверов, подключаемых пользователем, мост не контролирует.)*
 
 ## Буфер FIFO и дрейф тактовых частот
 
@@ -68,7 +70,7 @@ DSP ASIO Bridge передаёт звук из виртуального кабе
 Откройте Windows PowerShell, клонируйте тег выпуска и запустите сборку.
 
 ```powershell
-git clone --branch v1.0.5 --depth 1 https://github.com/DonkeyHotNew/dsp-asio-bridge.git
+git clone --branch v1.0.6 --depth 1 https://github.com/DonkeyHotNew/dsp-asio-bridge.git
 Set-Location dsp-asio-bridge
 
 $sdk = .\tools\packaging\Stage-Portable.ps1 -PrepareInputs
@@ -89,7 +91,7 @@ cmake --build --preset windows-x64-ui-release
 
 Код моста распространяется по [GPL-3.0-only](LICENSE), с [дополнительным разрешением](LICENSE-WINDOWS-APP-SDK-EXCEPTION.txt) для Windows App SDK. См. [зависимости](DEPENDENCIES.ru.md), [сторонние уведомления](dsp_asio_bridge/THIRD-PARTY-NOTICES.txt) и [историю изменений](CHANGELOG.md).
 
-В бинарных пакетах есть папка `sources`. Полный архив `DspAsioBridge-1.0.5-corresponding-source.zip` доступен на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.5).
+В бинарных пакетах есть папка `sources`. Полный архив `DspAsioBridge-1.0.6-corresponding-source.zip` доступен на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.6).
 
 ## Поддержка проекта
 
@@ -98,4 +100,4 @@ cmake --build --preset windows-x64-ui-release
 - [Поддержать на Ko-fi](https://ko-fi.com/donkeyhotnew/tip) (Международные карты / PayPal)
 - [Поддержать на Boosty](https://boosty.to/donkeyhotnew/donate) (Банковские карты / МИР / СБП)
 
-<!-- markdownlint-configure-file { "MD033": { "allowed_elements": ["p", "a", "img"] } } -->
+<!-- markdownlint-configure-file { "MD033": { "allowed_elements": ["p", "a", "img"] }, "MD041": false } -->

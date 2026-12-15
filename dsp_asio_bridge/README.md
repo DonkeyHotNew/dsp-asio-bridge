@@ -1,28 +1,24 @@
 # DSP ASIO Bridge for Windows 11 x64
 
-The app uses Russian on Russian Windows and English on other systems. [User guide](docs/guide.en.html) · [Verify the package](docs/signature.en.html)
+This ZIP supports English and Russian. DSP ASIO Bridge selects the language automatically from the Windows display language: Russian for Russian, English otherwise. [User guide](docs/guide.en.html) · [Verify the package](docs/signature.en.html)
 
-## Requirements
+## Before you start
 
-- Windows 11 x64, build 22000 or later.
-- Microsoft Visual C++ Redistributable v14 (x64). Install `vc_redist.x64.exe` from the official [Microsoft download page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) or use the [direct x64 download](https://aka.ms/vc14/vc_redist.x64.exe).
-- Install [Virtual Audio Cable](https://vac.muzychenko.net/en/download.htm) or [VB-Audio Hi-Fi Cable](https://vb-audio.com/Cable/) for input and the x64 ASIO driver from your DAC or audio interface manufacturer for output.
-- Supply your own optional x64 `.vst3` plug-ins.
+- Use Windows 11 x64. On a clean installation, install the current [Microsoft Visual C++ v14 Redistributable for x64](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist#latest-supported-version) before launching. Update it if Windows reports a missing `MSVCP140_ATOMIC_WAIT.dll`, `MSVCP140.dll` or `VCRUNTIME140.dll`.
+- For audio playback, install the Windows x64 ASIO driver from your audio device manufacturer's support site and one supported virtual cable. Choose [VB-Audio Hi-Fi Cable & ASIO Bridge](https://vb-audio.com/Cable/) or [Virtual Audio Cable (VAC)](https://vac.muzychenko.net/en/download.htm). The guide uses VAC 4.71 Trial.
 
-Windows App SDK 2.7.0 is included as a self-contained runtime. No separate installation is needed.
+## Start
 
-## Install and run
+1. Extract the entire ZIP to a folder and run **DspAsioBridge.exe** from its root. Keep the `app`, `docs`, `licenses` and `sources` folders in place. The installer's final page selects **Launch DSP ASIO Bridge** by default. Clear the checkbox to finish without launching the app.
+2. On first launch, read the original [Microsoft Windows App SDK terms](licenses/Microsoft.WindowsAppSDK-license.txt). Accepting opens the main window and saves your decision in `windows-app-sdk.ini`. Declining or closing the dialog ends that launch.
+3. On **Devices**, select the audio input, x64 ASIO driver and stereo output pair, then click **Start**. The DAC output indicator becomes active when output starts. For setup and troubleshooting, see the [user guide](docs/guide.en.html).
 
-Run setup for a per-user installation without administrator rights. Its default folder is `%LocalAppData%\Programs\DspAsioBridge`. To run the portable edition, extract the entire ZIP to a folder of your choice.
+The DAC output badge appears on **Devices** and **FIFO buffer**. Its speaker indicates inactive output with a dimmed red-slash icon, silent test output with a bright red-slash icon, or active output with green waves.
 
-1. Run `DspAsioBridge.exe` from the package root with `app`, `docs`, `licenses` and `sources` beside it.
-2. At first launch, read the [Microsoft Windows App SDK terms](licenses/Microsoft.WindowsAppSDK-license.txt). Accepting opens the main window and saves your decision. Declining or closing the dialog ends that launch.
-3. On **Devices**, select your input, x64 ASIO driver and stereo output pair, then select **Start**. Add optional plug-ins on the **Plugin chain** tab.
+## Settings and diagnostics
 
-Open the settings folder from **About**. The app stores settings and logs in `%LOCALAPPDATA%\dsp_asio_bridge`.
+Open the settings folder from **About**. Settings and logs are stored in `%LOCALAPPDATA%\dsp_asio_bridge` and written as ASCII without a BOM. Device and driver names are displayed as provided by Windows. Settings from the old format are not migrated.
 
-## Checksums and source
+## Sources and licenses
 
-The installer and the bridge's own binaries have Authenticode status `NotSigned`. Windows may show a [SmartScreen warning](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) on first opening an unsigned download. Compare the download's SHA-256 with the value on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases), then verify individual files with the included `SHA256SUMS`.
-
-The [source inventory](SOURCES.md) and [third-party notices](THIRD-PARTY-NOTICES.txt) describe the contents. The complete Corresponding Source archive is also available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases).
+DSP ASIO Bridge is distributed free of charge. See [components and corresponding source](SOURCES.md), [third-party notices](THIRD-PARTY-NOTICES.txt), [source archive](sources/DSP-ASIO-Bridge-source.zip) and [SHA-256 checksums](SHA256SUMS). The original license texts are in [licenses](licenses/).

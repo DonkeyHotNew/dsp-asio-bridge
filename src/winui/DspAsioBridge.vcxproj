@@ -25,7 +25,7 @@
     <WindowsAppSdkAutoInitialize>false</WindowsAppSdkAutoInitialize>
     <WindowsAppSdkUndockedRegFreeWinRTInitialize>false</WindowsAppSdkUndockedRegFreeWinRTInitialize>
     <BridgeWindowsAppSDKVersion>2.7.0</BridgeWindowsAppSDKVersion>
-    <BridgeVersion Condition="'$(BridgeVersion)' == ''">1.0.5</BridgeVersion>
+    <BridgeVersion Condition="'$(BridgeVersion)' == ''">1.0.6</BridgeVersion>
     <CppWinRTOptimized>true</CppWinRTOptimized>
     <CppWinRTRootNamespaceAutoMerge>true</CppWinRTRootNamespaceAutoMerge>
     <RestoreProjectStyle>PackageReference</RestoreProjectStyle>

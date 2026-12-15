@@ -364,6 +364,7 @@ class VacOutput final : public capture::Sink {
         traceOutput(*active_, "close_begin");
         FifoOutput::CloseTiming closeTiming;
         failed_ |= output_ && !output_->close(&closeTiming);
+        target_.reportCallbacks(true);
         const auto closed = stamp();
         target_.setGate(nullptr);
         const auto callbacks = output_ ? output_->callbacks() : 0;
@@ -526,14 +527,18 @@ class VacOutput final : public capture::Sink {
         if (const auto ppm = segment.drift.ppm(rate_); stats.read && ppm) {
             std::snprintf(driftText, sizeof(driftText), "%.1f", *ppm);
         }
-        std::printf("engine %s %lu %u %zu %u %zu %zu %llu %llu %llu %llu %llu %s\n",
+        char time[48]{};
+        if (stats.read) {
+            std::snprintf(time, sizeof(time), " ns=%lld", stamp());
+        }
+        std::printf("engine %s %lu %u %zu %u %zu %zu %llu %llu %llu %llu %llu %s%s\n",
                     stats.read ? "running" : "buffering", rate_, bits_, period, frames, segment.capacity,
                     (std::max)(segment.prefill, period),
                     static_cast<unsigned long long>(
                         segment.published ? segment.fifo.fill() : segment.fifo.warmupFill()),
                     static_cast<unsigned long long>(stats.minFill),
                     static_cast<unsigned long long>(stats.maxFill), static_cast<unsigned long long>(stats.underruns),
-                    static_cast<unsigned long long>(stats.overruns), driftText);
+                    static_cast<unsigned long long>(stats.overruns), driftText, time);
         std::fflush(stdout);
     }
 

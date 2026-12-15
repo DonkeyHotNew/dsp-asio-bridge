@@ -1,4 +1,5 @@
 #include "device_controller.h"
+#include "host-diagnostics.h"
 #include "../common/ascii_text.h"
 #include "controller_strings.h"
 #include "cable_audio.h"
@@ -32,9 +33,17 @@ struct Unmap {
 using Handle = std::unique_ptr<void, CloseHandleOnExit>;
 using Key = std::unique_ptr<std::remove_pointer_t<HKEY>, CloseKey>;
 
-void requireWin(bool success, const char *operation) {
+struct LaunchError : std::runtime_error {
+    LaunchError(const char *detail, host::ErrorOperation operation, DWORD code)
+        : std::runtime_error(detail), operation(operation), code(code) {}
+    host::ErrorOperation operation;
+    DWORD code;
+};
+
+void requireWin(bool success, const char *operation,
+                host::ErrorOperation diagnostic = host::ErrorOperation::LaunchHandles) {
     if (!success) {
-        throw std::runtime_error(operation);
+        throw LaunchError(operation, diagnostic, GetLastError());
     }
 }
 
@@ -347,10 +356,12 @@ class DeviceController::Child {
           bool editor = false, HANDLE measurementJob = nullptr) {
         SECURITY_ATTRIBUTES inherit{sizeof(inherit), nullptr, TRUE};
         HANDLE reader{}, writer{};
-        requireWin(CreatePipe(&reader, &writer, &inherit, 0) != FALSE, "Cannot create the ASIO host pipe");
+        requireWin(CreatePipe(&reader, &writer, &inherit, 256 * 1024) != FALSE, "Cannot create the ASIO host pipe",
+                   host::ErrorOperation::LaunchPipe);
         reader_.reset(reader);
         const Handle output(writer);
-        requireWin(SetHandleInformation(reader, HANDLE_FLAG_INHERIT, 0) != FALSE, "Cannot protect the ASIO pipe");
+        requireWin(SetHandleInformation(reader, HANDLE_FLAG_INHERIT, 0) != FALSE, "Cannot protect the ASIO pipe",
+                   host::ErrorOperation::LaunchPipe);
         const auto nullInput = CreateFileW(L"NUL", measurementJob ? GENERIC_READ | GENERIC_WRITE : GENERIC_READ,
                                            FILE_SHARE_READ | FILE_SHARE_WRITE, &inherit,
                                            OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -365,9 +376,10 @@ class DeviceController::Child {
         }
         if (config) {
             panel_.reset(CreateEventW(&inherit, FALSE, FALSE, nullptr));
+            requireWin(panel_ != nullptr, "Cannot create the ASIO panel event");
             controlFile_.reset(CreateFileMappingW(INVALID_HANDLE_VALUE, &inherit, PAGE_READWRITE, 0,
                                                   sizeof(host::Control), nullptr));
-            requireWin(panel_ && controlFile_, "Cannot create ASIO session controls");
+            requireWin(controlFile_ != nullptr, "Cannot create ASIO session controls");
             control_.reset(static_cast<host::Control *>(MapViewOfFile(controlFile_.get(), FILE_MAP_ALL_ACCESS, 0, 0,
                                                                       sizeof(host::Control))));
             requireWin(control_ != nullptr, "Cannot map ASIO session controls");
@@ -408,7 +420,8 @@ class DeviceController::Child {
         PROCESS_INFORMATION created{};
         requireWin(CreateProcessW(helper.c_str(), command.data(), nullptr, nullptr, TRUE,
                                   CREATE_NO_WINDOW | EXTENDED_STARTUPINFO_PRESENT, nullptr, nullptr,
-                                  &startup.StartupInfo, &created) != FALSE, "Cannot start the ASIO host");
+                                  &startup.StartupInfo, &created) != FALSE, "Cannot start the ASIO host",
+                   host::ErrorOperation::LaunchProcess);
         CloseHandle(created.hThread);
         process_.reset(created.hProcess);
     }
@@ -538,12 +551,28 @@ DeviceController::~DeviceController() {
     closeOfflineEditor();
     try {
         if (child_) {
-            child_->waitForExit();
-            for (const auto &line : child_->read()) {
-                hostLog_.add(line);
+            const auto drain = [&] {
+                for (const auto &line : child_->read()) {
+                    hostLog_.add(line);
+                }
+                hostLog_.publish();
+            };
+            child_->stop();
+            const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(1800);
+            while (!child_->finished() && std::chrono::steady_clock::now() < deadline) {
+                drain();
+                child_->wait(20);
+            }
+            if (!child_->finished()) {
+                child_->terminate();
+                child_->wait(200);
+            }
+            drain();
+            if (const auto code = child_->exitCode(); code != 0 && code != STILL_ACTIVE) {
+                hostLog_.add("error host exit " + std::to_string(code));
             }
         }
-        hostLog_.publish(true);
+        hostLog_.finish();
     } catch (const std::exception &) {
         // Failure to save the remaining diagnostics must not prevent shutdown.
     }
@@ -691,14 +720,21 @@ void DeviceController::launch(std::vector<std::wstring> arguments, DeviceTask ne
     result_.clear();
     panelIssue_.clear();
     panelPending_ = false;
+    const auto failed = [&](const std::exception &error) {
+        hostLog_.add(std::string{"error launching ASIO host: "} + error.what());
+        hostLog_.finish();
+        result_ = bridge::i18n::text(L"AsioHostStartError");
+        telemetry_.state = EngineState::Error;
+    };
     try {
         child_ = std::make_unique<Child>(helper_, std::move(arguments), config);
         task_ = nextTask;
+    } catch (const LaunchError &error) {
+        hostLog_.add(std::string{"host_error op="} + host::errorOperationName(error.operation) +
+                     " code=" + std::to_string(error.code));
+        failed(error);
     } catch (const std::exception &error) {
-        hostLog_.add(std::string{"error launching ASIO host: "} + error.what());
-        hostLog_.publish(true);
-        result_ = bridge::i18n::text(L"AsioHostStartError");
-        telemetry_.state = EngineState::Error;
+        failed(error);
     }
 }
 
@@ -995,9 +1031,11 @@ bool DeviceController::poll() {
     }
     if (finished) {
         const auto code = child_->exitCode();
-        if (code != 0 && result_.empty()) {
+        if (code != 0) {
             hostLog_.add("error host exit " + std::to_string(code));
-            result_ = hostErrorText(task_);
+            if (result_.empty()) {
+                result_ = hostErrorText(task_);
+            }
         }
         if (task_ == DeviceTask::Streaming || task_ == DeviceTask::Calibrating || task_ == DeviceTask::Stopping) {
             statusDetails_.clear();
@@ -1014,7 +1052,11 @@ bool DeviceController::poll() {
         panelPending_ = false;
         task_ = DeviceTask::Idle;
     }
-    hostLog_.publish(finished);
+    if (finished) {
+        hostLog_.finish();
+    } else {
+        hostLog_.publish();
+    }
     return editorChanged || finished || !lines.empty();
 }
 } // namespace bridge::ui

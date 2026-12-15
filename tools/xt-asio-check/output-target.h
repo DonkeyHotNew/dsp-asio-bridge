@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #pragma once
 
+#include "asio-callback-log.h"
 #include "fifo-output.h"
 
-#include <chrono>
-
+#include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cstring>
 
 namespace bridge::asio {
@@ -124,6 +125,13 @@ class OutputTarget final : public IASIO {
     size_t nativeBytesPerPeriod() const noexcept { return frames_ * (sampleBytes_[0] + sampleBytes_[1]); }
     long physicalChannel(size_t channel) const noexcept { return hardware_[channel].channelNum; }
     ASIOSampleType nativeType(size_t channel) const noexcept { return sampleTypes_[channel]; }
+    CallbackLog &callbackLog() noexcept { return callbackLog_; }
+    void reportCallbacks(bool closing = false) noexcept {
+        if (callbackLogOpen_) {
+            callbackLog_.report(closing);
+            callbackLogOpen_ = !closing;
+        }
+    }
 
     void reportStreamFormat(unsigned long rate, unsigned container, unsigned valid) const noexcept {
         std::printf("asio stream_format %lu %u %u %s %s %ld %ld\n", rate, container, valid,
@@ -134,8 +142,21 @@ class OutputTarget final : public IASIO {
 
     ASIOError createBuffers(ASIOBufferInfo *requested, long count, long frames,
                             ASIOCallbacks *callbacks) override {
-        if (count != 2 || frames <= 0 || !callbacks || !callbacks->bufferSwitch) {
-            return ASE_InvalidParameter;
+        OutputTarget *idle = nullptr;
+        if (!active_.compare_exchange_strong(idle, this)) {
+            // Повторный запрос не меняет состояние работающего экземпляра.
+            if (idle != this) {
+                callbackLogOpen_ = false;
+            }
+            return ASE_InvalidMode;
+        }
+        callbackLogOpen_ = false;
+        const auto fail = [](ASIOError error) {
+            active_.store(nullptr);
+            return error;
+        };
+        if (!requested || count != 2 || frames <= 0 || !callbacks || !callbacks->bufferSwitch) {
+            return fail(ASE_InvalidParameter);
         }
         frames_ = static_cast<size_t>(frames);
         for (size_t channel = 0; channel < hardware_.size(); ++channel) {
@@ -145,11 +166,11 @@ class OutputTarget final : public IASIO {
             info.channel = nativeChannel;
             if (output.isInput || output.channelNum != static_cast<long>(channel) ||
                 native_.getChannelInfo(&info) != ASE_OK) {
-                return ASE_InvalidParameter;
+                return fail(ASE_InvalidParameter);
             }
             sampleBytes_[channel] = nativeSampleBytes(info.type);
             if (sampleBytes_[channel] == 0) {
-                return ASE_InvalidParameter;
+                return fail(ASE_InvalidParameter);
             }
             sampleTypes_[channel] = info.type;
             hardware_[channel] = {ASIOFalse, nativeChannel, {}};
@@ -165,32 +186,33 @@ class OutputTarget final : public IASIO {
                 bypass_->prepare(frames_);
             }
         } catch (const std::bad_alloc &) {
-            return ASE_NoMemory;
+            return fail(ASE_NoMemory);
         }
         callbacks_ = *callbacks;
-        OutputTarget *idle = nullptr;
-        if (!active_.compare_exchange_strong(idle, this)) {
-            return ASE_InvalidMode;
-        }
+        ASIOSampleRate rate{};
+        const bool knownRate = native_.getSampleRate(&rate) == ASE_OK && rate >= 1 && rate <= MAXDWORD;
+        callbackLog_.reset(knownRate ? static_cast<unsigned long>(rate) : 0, frames);
         const auto result = native_.createBuffers(hardware_.data(), count, frames, &nativeCallbacks_);
         if (result != ASE_OK) {
-            active_.store(nullptr);
-            return result;
+            return fail(result);
+        }
+        if (std::ranges::any_of(hardware_, [](const auto &channel) {
+                return !channel.buffers[0] || !channel.buffers[1];
+            })) {
+            disposeBuffers();
+            return ASE_HWMalfunction;
         }
         for (size_t channel = 0; channel < hardware_.size(); ++channel) {
             const auto bytes = frames_ * sampleBytes_[channel];
             for (size_t half = 0; half < 2; ++half) {
                 auto *buffer = hardware_[channel].buffers[half];
-                if (!buffer) {
-                    disposeBuffers();
-                    return ASE_HWMalfunction;
-                }
                 std::memset(buffer, 0, bytes);
                 audit_.checkNative(buffer, bytes);
                 requested[channel].buffers[half] = shadow_[channel][half].data();
             }
         }
         playbackFrames_.store(0, std::memory_order_relaxed);
+        callbackLogOpen_ = true;
         prepared_.store(true, std::memory_order_release);
         return ASE_OK;
     }
@@ -232,6 +254,7 @@ class OutputTarget final : public IASIO {
     }
 
     ASIOTime *process(ASIOTime *time, size_t half, ASIOBool direct) noexcept {
+        const auto entered = clock_();
         const bool consuming = !gate_ || gate_->ready.load(std::memory_order_acquire);
         if (gate_) {
             gate_->consuming.store(consuming, std::memory_order_release);
@@ -257,6 +280,7 @@ class OutputTarget final : public IASIO {
             }
         }
         native_.outputReady();
+        callbackLog_.observe(entered, clock_(), consuming);
         playbackFrames_.fetch_add(frames_, std::memory_order_relaxed);
         if (gate_) {
             const bool first = gate_->firstCallbackNs.load(std::memory_order_relaxed) == 0;
@@ -282,11 +306,19 @@ class OutputTarget final : public IASIO {
     }
 
     static long message(long selector, long value, void *data, double *option) noexcept {
-        if (auto *driver = active_.load(); driver && driver->callbacks_.asioMessage) {
-            return driver->callbacks_.asioMessage(selector, value, data, option);
+        if (auto *driver = active_.load()) {
+            driver->callbackLog_.message(selector, value);
+            if (driver->callbacks_.asioMessage) {
+                return driver->callbacks_.asioMessage(selector, value, data, option);
+            }
         }
         return 0;
     }
+
+  public:
+    void setCallbackClock(long long (*clock)() noexcept) noexcept { clock_ = clock; }
+
+  private:
 
     IASIO &native_;
     PcmAudit &audit_;
@@ -304,6 +336,9 @@ class OutputTarget final : public IASIO {
     std::array<std::array<std::vector<Sample>, 2>, 2> shadow_{};
     std::atomic<bool> prepared_{false};
     std::atomic<std::uint64_t> playbackFrames_{0};
+    CallbackLog callbackLog_;
+    long long (*clock_)() noexcept = monotonicNanoseconds;
+    bool callbackLogOpen_{};
     inline static std::atomic<OutputTarget *> active_{nullptr};
 };
 } // namespace bridge::asio

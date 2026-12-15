@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.6
+
+- **ASIO:** Added output telemetry recording callback delays, processing overruns, driver notifications, and structured system error codes.
+- **Fault context:** On dropouts or errors, the log automatically captures 5 seconds of 100 ms telemetry before and after the event along with the observed cause and overall CPU load.
+- **History:** Diagnostic retention increased to up to 10 hours of continuous playback (~4 MB per file), with fault blocks stored separately so routine telemetry cannot overwrite them.
+- **Reliability:** Moved log writing to a background thread with a larger buffer and infrequent rewrites during long sessions to avoid interfering with playback; exported diagnostics remain free of paths, device names, and personal data.
+- **Documentation:** Updated the built-in user guide (RU/EN), diagnostic log reference, and offline operation and privacy notes.
+
 ## 1.0.5
 
 - For the WASAPI input, accept any compatible exclusive-mode player and ignore shared-mode streams.
