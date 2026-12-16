@@ -2,6 +2,13 @@
 
 # DSP ASIO Bridge
 
+[![Latest release](https://img.shields.io/github/v/release/DonkeyHotNew/dsp-asio-bridge?style=flat-square&label=Release&color=2563eb)](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/latest)
+[![Windows 11 x64](https://img.shields.io/badge/Windows-11%20x64-0078D6?style=flat-square)](#run-106)
+[![ASIO SDK 2.3.4](https://img.shields.io/badge/ASIO%20SDK-2.3.4-c65a11?style=flat-square)](DEPENDENCIES.md)
+[![VST3 x64 plug-ins](https://img.shields.io/badge/Plug--ins-VST3%20x64-7c3aed?style=flat-square)](#plug-ins-and-frequency-response)
+[![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-238636?style=flat-square)](#licenses-and-source)
+[![Total release asset downloads](https://img.shields.io/github/downloads/DonkeyHotNew/dsp-asio-bridge/total?style=flat-square&label=Downloads&color=0d9488)](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases)
+
 DSP ASIO Bridge routes audio from a virtual cable to an ASIO output on Windows. It hosts a chain of your own VST3 plug-ins and can display the chain's frequency response. The interface and offline guide are available in English and Russian.
 
 <p align="center">

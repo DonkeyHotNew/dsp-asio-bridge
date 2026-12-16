@@ -2,6 +2,13 @@
 
 # DSP ASIO Bridge
 
+[![Последний выпуск](https://img.shields.io/github/v/release/DonkeyHotNew/dsp-asio-bridge?style=flat-square&label=%D0%92%D1%8B%D0%BF%D1%83%D1%81%D0%BA&color=2563eb)](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/latest)
+[![Windows 11 x64](https://img.shields.io/badge/Windows-11%20x64-0078D6?style=flat-square)](#запуск-106)
+[![ASIO SDK 2.3.4](https://img.shields.io/badge/ASIO%20SDK-2.3.4-c65a11?style=flat-square)](DEPENDENCIES.ru.md)
+[![Плагины VST3 x64](https://img.shields.io/badge/%D0%9F%D0%BB%D0%B0%D0%B3%D0%B8%D0%BD%D1%8B-VST3%20x64-7c3aed?style=flat-square)](#цепочка-плагинов-и-ачх)
+[![Лицензия GPL-3.0-only](https://img.shields.io/badge/%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-GPL--3.0--only-238636?style=flat-square)](#лицензии-и-исходники)
+[![Загрузки всех файлов выпусков](https://img.shields.io/github/downloads/DonkeyHotNew/dsp-asio-bridge/total?style=flat-square&label=%D0%97%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B8&color=0d9488)](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases)
+
 DSP ASIO Bridge передаёт звук из виртуального кабеля на ASIO-выход в Windows. В мосте можно собрать цепочку собственных VST3-плагинов и посмотреть её АЧХ. Интерфейс и офлайн-руководство доступны на русском и английском.
 
 <p align="center">
