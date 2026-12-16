@@ -42,6 +42,8 @@ On first launch, review the Windows App SDK terms. On **Devices**, choose the in
 
 On **FIFO buffer**, set the capacity and startup threshold for the selected ASIO driver. While audio is running, the tab shows the fill level, underruns, overruns, and the estimated clock drift in ppm for Virtual Audio Cable or VB-Audio Hi-Fi Cable.
 
+For **VB-Audio Hi-Fi Cable**, set **Max Latency** in the cable’s control panel according to the [manufacturer’s recommendations](https://vb-audio.com/Cable/VBCABLE_ReferenceManual.pdf#page=14). This setting is separate from the bridge’s FIFO capacity and the ASIO buffer size.
+
 For Virtual Audio Cable (VAC), stop the stream and select **VAC calibration** on **Devices** to measure drift and verify corrections automatically for the 44.1 and 48 kHz sample rate families. The bridge saves the corrections per ASIO driver and applies the matching setting when a VAC stream starts or changes format.
 
 <p align="center">
