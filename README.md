@@ -3,7 +3,7 @@
 # DSP ASIO Bridge
 
 [![Latest release](https://img.shields.io/github/v/release/DonkeyHotNew/dsp-asio-bridge?style=flat-square&label=Release&color=2563eb)](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/latest)
-[![Windows 11 x64](https://img.shields.io/badge/Windows-11%20x64-0078D6?style=flat-square)](#run-106)
+[![Windows 11 x64](https://img.shields.io/badge/Windows-11%20x64-0078D6?style=flat-square)](#run-108)
 [![ASIO SDK 2.3.4](https://img.shields.io/badge/ASIO%20SDK-2.3.4-c65a11?style=flat-square)](DEPENDENCIES.md)
 [![VST3 x64 plug-ins](https://img.shields.io/badge/Plug--ins-VST3%20x64-7c3aed?style=flat-square)](#plug-ins-and-frequency-response)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-238636?style=flat-square)](#licenses-and-source)
@@ -17,7 +17,7 @@ DSP ASIO Bridge routes audio from a virtual cable to an ASIO output on Windows. 
   </a>
 </p>
 
-## Run 1.0.6
+## Run 1.0.8
 
 - **Windows 11 x64.** Build 22000 or later.
 - **Microsoft Visual C++ Redistributable v14 (x64).** Required. Choose `vc_redist.x64.exe` on the official [Microsoft download page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist), or use the [direct x64 download](https://aka.ms/vc14/vc_redist.x64.exe).
@@ -25,7 +25,11 @@ DSP ASIO Bridge routes audio from a virtual cable to an ASIO output on Windows. 
 - **Audio drivers.** Install [Virtual Audio Cable](https://vac.muzychenko.net/en/download.htm) or [VB-Audio Hi-Fi Cable](https://vb-audio.com/Cable/) for input, plus the x64 ASIO driver from your DAC or audio interface manufacturer for output.
 - **Optional VST3 plug-ins.** Supply your own x64 `.vst3` plug-ins. The packages ship without a plug-in collection.
 
-Both packages are available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.6).
+> **VB-Audio Hi-Fi Cable only.** Before starting DSP ASIO Bridge, quit the bundled **VB-Audio ASIO Bridge** app or leave it in **Pass Through (ASIO OFF)** mode. [ASIO Direct (ASIO ON)](https://vb-audio.com/Cable/VBCABLE_ReferenceManual.pdf#page=16) bypasses DSP ASIO Bridge and may prevent it from opening the ASIO driver.
+>
+> If **System Tray (Run at Startup)** is checked in VB-Audio ASIO Bridge, we recommend clearing it to keep the app from starting with Windows.
+
+Both packages are available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.8).
 
 | Package | How to run it |
 | --- | --- |
@@ -79,7 +83,7 @@ Install Visual Studio 2026 or its Build Tools with MSVC v145 (C++20), MSBuild an
 Open Windows PowerShell, clone the release tag and run the build.
 
 ```powershell
-git clone --branch v1.0.6 --depth 1 https://github.com/DonkeyHotNew/dsp-asio-bridge.git
+git clone --branch v1.0.8 --depth 1 https://github.com/DonkeyHotNew/dsp-asio-bridge.git
 Set-Location dsp-asio-bridge
 
 $sdk = .\tools\packaging\Stage-Portable.ps1 -PrepareInputs
@@ -100,7 +104,7 @@ Use a new staging directory and unused output filenames. Pass `-IsccPath` if the
 
 The bridge is licensed under [GPL-3.0-only](LICENSE), with [additional permission](LICENSE-WINDOWS-APP-SDK-EXCEPTION.txt) for Windows App SDK. See [dependencies](DEPENDENCIES.md), the [source inventory](dsp_asio_bridge/SOURCES.md), [third-party notices](dsp_asio_bridge/THIRD-PARTY-NOTICES.txt) and the [changelog](CHANGELOG.md).
 
-The binary packages include a `sources` folder. The complete `DspAsioBridge-1.0.6-corresponding-source.zip` is available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.6).
+The binary packages include a `sources` folder. The complete `DspAsioBridge-1.0.8-corresponding-source.zip` is available on [GitHub Releases](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.8).
 
 ## Support
 

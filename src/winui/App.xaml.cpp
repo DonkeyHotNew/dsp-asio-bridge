@@ -45,11 +45,17 @@ void App::OnLaunched(Microsoft::UI::Xaml::LaunchActivatedEventArgs const &) {
     auto *arguments = CommandLineToArgvW(GetCommandLineW(), &count);
     bool testMode = false;
     bool fixtureSource = false;
+    bool noTray = false;
+    bool liveLog = false;
     std::filesystem::path xtPath;
     if (arguments) {
         for (int index = 1; index < count; ++index) {
             const std::wstring_view option(arguments[index]);
-            if (option == L"--fifo-test") {
+            if (option == L"--no-tray") {
+                noTray = true;
+            } else if (option == L"--fixture-live-log") {
+                liveLog = true;
+            } else if (option == L"--fifo-test") {
                 testMode = true;
             } else if (option == L"--fixture-source") {
                 fixtureSource = true;
@@ -64,7 +70,8 @@ void App::OnLaunched(Microsoft::UI::Xaml::LaunchActivatedEventArgs const &) {
         executable.resize(GetModuleFileNameW(nullptr, executable.data(), static_cast<DWORD>(executable.size())));
         xtPath = std::filesystem::path(executable).parent_path() / L"EqualizerAPOAsio.dll";
     }
-    window_ = winrt::make<MainWindow>(testMode, std::move(xtPath), fixtureSource, std::move(activation));
+    window_ = winrt::make<MainWindow>(testMode, std::move(xtPath), fixtureSource, std::move(activation), noTray,
+                                       fixtureSource && liveLog);
     window_.Activate();
 }
 } // namespace winrt::DspAsioBridge::implementation

@@ -12,6 +12,11 @@
   <data name="About.Text" xml:space="preserve"><value>About</value></data>
   <data name="AboutAsioLicenseItem.Text" xml:space="preserve"><value>ASIO host license</value></data>
   <data name="AboutDependenciesItem.Text" xml:space="preserve"><value>Component licenses</value></data>
+  <data name="AboutDiagnosticsMenu.Text" xml:space="preserve"><value>Diagnostics</value></data>
+  <data name="AboutContinuousLog.Text" xml:space="preserve"><value>Continuous logging</value></data>
+  <data name="ContinuousLogEnabled" xml:space="preserve"><value>Recording every 100 ms until the application closes</value></data>
+  <data name="ContinuousLogDisabled" xml:space="preserve"><value>Continuous logging is off</value></data>
+  <data name="ContinuousLogFailed" xml:space="preserve"><value>Could not write the detailed log</value></data>
   <data name="AboutExportDiagnosticsItem.Text" xml:space="preserve"><value>Export diagnostics</value></data>
   <data name="AboutDiagnosticsSaved" xml:space="preserve"><value>Saved asio-diagnostics.txt in the settings folder</value></data>
   <data name="AboutDiagnosticsFailed" xml:space="preserve"><value>Could not export diagnostics</value></data>

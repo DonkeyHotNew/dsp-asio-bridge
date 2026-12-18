@@ -3,7 +3,7 @@
 # DSP ASIO Bridge
 
 [![Последний выпуск](https://img.shields.io/github/v/release/DonkeyHotNew/dsp-asio-bridge?style=flat-square&label=%D0%92%D1%8B%D0%BF%D1%83%D1%81%D0%BA&color=2563eb)](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/latest)
-[![Windows 11 x64](https://img.shields.io/badge/Windows-11%20x64-0078D6?style=flat-square)](#запуск-106)
+[![Windows 11 x64](https://img.shields.io/badge/Windows-11%20x64-0078D6?style=flat-square)](#запуск-108)
 [![ASIO SDK 2.3.4](https://img.shields.io/badge/ASIO%20SDK-2.3.4-c65a11?style=flat-square)](DEPENDENCIES.ru.md)
 [![Плагины VST3 x64](https://img.shields.io/badge/%D0%9F%D0%BB%D0%B0%D0%B3%D0%B8%D0%BD%D1%8B-VST3%20x64-7c3aed?style=flat-square)](#цепочка-плагинов-и-ачх)
 [![Лицензия GPL-3.0-only](https://img.shields.io/badge/%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-GPL--3.0--only-238636?style=flat-square)](#лицензии-и-исходники)
@@ -17,7 +17,7 @@ DSP ASIO Bridge передаёт звук из виртуального кабе
   </a>
 </p>
 
-## Запуск 1.0.6
+## Запуск 1.0.8
 
 - **Windows 11 x64.** Сборка 22000 или новее.
 - **Microsoft Visual C++ Redistributable v14 (x64).** Обязательный компонент. Выберите `vc_redist.x64.exe` на официальной [странице Microsoft](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) или воспользуйтесь [прямой ссылкой на x64](https://aka.ms/vc14/vc_redist.x64.exe).
@@ -25,7 +25,11 @@ DSP ASIO Bridge передаёт звук из виртуального кабе
 - **Аудиодрайверы.** Для ввода отдельно установите [Virtual Audio Cable](https://vac.muzychenko.net/en/download.htm) или [VB-Audio Hi-Fi Cable](https://vb-audio.com/Cable/), для вывода — x64 ASIO-драйвер от производителя ЦАП или аудиоинтерфейса.
 - **Необязательные VST3-плагины.** Пользовательские x64 `.vst3` устанавливаются отдельно. Подборка готовых плагинов в комплект не входит.
 
-Оба пакета доступны на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.6).
+> **Только для VB-Audio Hi-Fi Cable.** Перед запуском DSP ASIO Bridge полностью закройте штатное приложение **VB-Audio ASIO Bridge** или оставьте его в режиме **Pass Through (ASIO OFF)**. В режиме [ASIO Direct (ASIO ON)](https://vb-audio.com/Cable/VBCABLE_ReferenceManual.pdf#page=16) звук идёт в обход DSP ASIO Bridge, а ASIO-драйвер может оказаться занят.
+>
+> Если в меню VB-Audio ASIO Bridge отмечен пункт **System Tray (Run at Startup)**, рекомендуем снять отметку, чтобы приложение не запускалось вместе с Windows.
+
+Оба пакета доступны на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.8).
 
 | Пакет | Как запустить |
 | --- | --- |
@@ -79,7 +83,7 @@ DSP ASIO Bridge передаёт звук из виртуального кабе
 Откройте Windows PowerShell, клонируйте тег выпуска и запустите сборку.
 
 ```powershell
-git clone --branch v1.0.6 --depth 1 https://github.com/DonkeyHotNew/dsp-asio-bridge.git
+git clone --branch v1.0.8 --depth 1 https://github.com/DonkeyHotNew/dsp-asio-bridge.git
 Set-Location dsp-asio-bridge
 
 $sdk = .\tools\packaging\Stage-Portable.ps1 -PrepareInputs
@@ -100,7 +104,7 @@ cmake --build --preset windows-x64-ui-release
 
 Код моста распространяется по [GPL-3.0-only](LICENSE), с [дополнительным разрешением](LICENSE-WINDOWS-APP-SDK-EXCEPTION.txt) для Windows App SDK. См. [зависимости](DEPENDENCIES.ru.md), [сторонние уведомления](dsp_asio_bridge/THIRD-PARTY-NOTICES.txt) и [историю изменений](CHANGELOG.md).
 
-В бинарных пакетах есть папка `sources`. Полный архив `DspAsioBridge-1.0.6-corresponding-source.zip` доступен на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.6).
+В бинарных пакетах есть папка `sources`. Полный архив `DspAsioBridge-1.0.8-corresponding-source.zip` доступен на [странице выпусков GitHub](https://github.com/DonkeyHotNew/dsp-asio-bridge/releases/tag/v1.0.8).
 
 ## Поддержка проекта
 

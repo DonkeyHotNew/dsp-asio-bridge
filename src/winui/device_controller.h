@@ -50,7 +50,7 @@ enum class DeviceTask { Idle, Inspect, Panel, Streaming, Calibrating, Stopping }
 
 class DeviceController {
   public:
-    DeviceController();
+    explicit DeviceController(bool liveFixture = false);
     ~DeviceController();
     bool installed() const;
     DeviceTask task() const noexcept { return task_; }
@@ -63,6 +63,8 @@ class DeviceController {
     std::wstring_view statusMessage() const noexcept;
     std::wstring_view statusDetails() const noexcept;
     std::wstring_view negotiatedFormat() const noexcept;
+    bool setContinuousLog(bool enabled) { return hostLog_.setContinuous(enabled); }
+    bool continuousLog() const noexcept { return hostLog_.continuous(); }
     bool exportDiagnostics(std::wstring_view version) { return hostLog_.exportDiagnostics(version); }
     bool showsVacFormatWarning() const noexcept;
     void detectEditor(const std::filesystem::path &path);

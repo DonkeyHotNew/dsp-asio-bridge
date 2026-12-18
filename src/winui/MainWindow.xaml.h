@@ -13,7 +13,7 @@
 namespace winrt::DspAsioBridge::implementation {
 struct MainWindow : MainWindowT<MainWindow> {
     explicit MainWindow(bool testMode = false, std::filesystem::path xtPath = {}, bool fixtureSource = false,
-                        winrt::handle activation = {});
+                        winrt::handle activation = {}, bool noTray = false, bool liveLog = false);
     ~MainWindow();
 
   private:

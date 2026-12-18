@@ -1052,8 +1052,12 @@
                                         <MenuFlyoutItem x:Uid="AboutAsioLicenseItem" x:Name="AboutAsioLicenseItem"
                                                         AutomationProperties.AutomationId="AboutAsioLicense" />
                                         <MenuFlyoutSeparator />
-                                        <MenuFlyoutItem x:Uid="AboutExportDiagnosticsItem" x:Name="AboutExportDiagnosticsItem"
-                                                        AutomationProperties.AutomationId="AboutExportDiagnostics" />
+                                        <MenuFlyoutSubItem x:Uid="AboutDiagnosticsMenu" AutomationProperties.AutomationId="AboutDiagnosticsMenu">
+                                            <MenuFlyoutItem x:Uid="AboutExportDiagnosticsItem" x:Name="AboutExportDiagnosticsItem"
+                                                            AutomationProperties.AutomationId="AboutExportDiagnostics" />
+                                            <ToggleMenuFlyoutItem x:Uid="AboutContinuousLog" x:Name="AboutContinuousLog"
+                                                                  AutomationProperties.AutomationId="AboutContinuousLog" />
+                                        </MenuFlyoutSubItem>
                                     </MenuFlyout>
                                 </DropDownButton.Flyout>
                             </DropDownButton>

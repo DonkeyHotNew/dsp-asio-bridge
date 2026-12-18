@@ -68,8 +68,8 @@ std::wstring grouped(std::uint64_t value) {
 } // namespace
 
 MainWindow::MainWindow(bool testMode, std::filesystem::path xtPath, bool fixtureSource,
-                       winrt::handle activation)
-    : testMode_(testMode), controller_(testMode), xtPath_(std::move(xtPath)), fixtureSource_(fixtureSource),
+                       winrt::handle activation, bool noTray, bool liveLog)
+    : testMode_(testMode), controller_(testMode), devices_(liveLog), xtPath_(std::move(xtPath)), fixtureSource_(fixtureSource),
       activation_(std::move(activation)) {
     InitializeComponent();
     ExtendsContentIntoTitleBar(true);
@@ -155,7 +155,7 @@ MainWindow::MainWindow(bool testMode, std::filesystem::path xtPath, bool fixture
         if (auto window = responseWindow_) window.Close();
         devices_.stop();
     });
-    tray_.attach(hwnd);
+    tray_.attach(hwnd, !noTray);
     render();
     timer_ = DispatcherQueue().CreateTimer();
     timer_.Interval(50ms);
@@ -221,6 +221,10 @@ void MainWindow::render() {
         tray_.show();
     }
 
+    if (AboutContinuousLog().IsChecked() && !devices_.continuousLog()) {
+        AboutContinuousLog().IsChecked(false);
+        AboutStatusText().Text(bridge::i18n::text(L"ContinuousLogFailed"));
+    }
     const auto task = devices_.task();
     const bool deviceChange = devices_.poll();
     if (deviceChange) {

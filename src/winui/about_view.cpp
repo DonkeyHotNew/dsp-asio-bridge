@@ -28,6 +28,13 @@ void MainWindow::initializeAbout() {
     AboutRepositoryButton().Click([this](auto const &, auto const &) {
         openAboutLink(repository, L"MessageCouldNotOpenTheLinkInA");
     });
+    AboutContinuousLog().Click([this](auto const &, auto const &) {
+        const bool enabled = AboutContinuousLog().IsChecked();
+        const auto ok = devices_.setContinuousLog(enabled);
+        AboutContinuousLog().IsChecked(devices_.continuousLog());
+        const auto key = !ok ? L"ContinuousLogFailed" : enabled ? L"ContinuousLogEnabled" : L"ContinuousLogDisabled";
+        AboutStatusText().Text(bridge::i18n::text(key));
+    });
     AboutExportDiagnosticsItem().Click([this](auto const &, auto const &) {
         const bool exported = devices_.exportDiagnostics(BRIDGE_APP_VERSION);
         AboutStatusText().Text(bridge::i18n::text(exported ? L"AboutDiagnosticsSaved" : L"AboutDiagnosticsFailed"));

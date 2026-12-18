@@ -105,14 +105,16 @@ inline void verifyVacEarlyPackets(DWORD previousRate, DWORD nextRate, unsigned p
                 unsigned(containerBits), unsigned(validBits));
 }
 
-inline void verifyVacWarmupFailure(unsigned capacityMs, UINT32 frames, const char *reason) {
+inline void verifyWarmupFailure(bool vac, unsigned capacityMs, UINT32 frames, const char *reason) {
     using namespace std::chrono_literals;
     TestTarget native(ASIOSTInt32LSB);
     PcmAudit audit(false, false);
     OutputTarget target(native, audit, 0, nullptr, OutputMode::Audible);
     bridge::host::Control control{bridge::host::packFifo(capacityMs, 5)};
-    VacOutput output(target, native, target, audit, nullptr, control, [] {}, 0ms);
-    const capture::Route route{capture::Backend::Vac, L"test"};
+    VacOutput wave(target, native, target, audit, nullptr, control, [] {}, 0ms);
+    HiFiOutput hifi(target, native, target, audit, control);
+    auto &output = vac ? static_cast<StreamOutput &>(wave) : static_cast<StreamOutput &>(hifi);
+    const capture::Route route{vac ? capture::Backend::Vac : capture::Backend::HiFiEtw, L"test"};
     const auto format = wasapi::pcm(48000, 24, 24);
     const auto signal = pcm::fixture::Format{48000, 24};
     std::vector<BYTE> input(static_cast<size_t>(frames) * 6);
@@ -143,7 +145,85 @@ inline void verifyVacWarmupFailure(unsigned capacityMs, UINT32 frames, const cha
                 capacityMs, frames + 1);
 }
 
+// The owner is deliberately blocked inside ASIO::start until capture releases
+// three packets. Unlike a sleep-based test this proves progress and ordering.
+inline void verifyDeferredStart(bool vac, bool replace, bool cancel = false) {
+    using namespace std::chrono_literals;
+    TestTarget native(ASIOSTInt32LSB);
+    PcmAudit audit(false, false);
+    OutputTarget target(native, audit, 0, nullptr, OutputMode::Audible);
+    host::Control control{host::packFifo(100, 5)};
+    VacOutput wave(target, native, target, audit, nullptr, control, [] {}, 0ms);
+    HiFiOutput hifi(target, native, target, audit, control);
+    auto &out = vac ? static_cast<StreamOutput &>(wave) : static_cast<StreamOutput &>(hifi);
+    const capture::Route route{vac ? capture::Backend::Vac : capture::Backend::HiFiEtw, L"fixture"};
+    const auto begin = [&](unsigned id, DWORD rate) { out.begin(route, id, wasapi::pcm(rate, 16, 16)); };
+    std::array<Frame, 512> block{};
+    native.startCapture = block;
+    TestTarget::StopBarrier barrier;
+    native.startBarrier = &barrier;
+    auto send = [&](short value) {
+        std::array<short, 1024> samples{};
+        samples.fill(value);
+        out.packet(reinterpret_cast<const BYTE *>(samples.data()), 512, 0, {});
+        out.captureReleased(1us);
+        out.packetReleased();
+    };
+    begin(1, 48000);
+    const auto armed = out.captureReadyEvent();
+    requireVac(vac ? !armed : armed && WaitForSingleObject(armed, 0) == WAIT_TIMEOUT,
+               "Unexpected capture readiness before buffer preparation");
+    auto reader = std::async(std::launch::async, [&] {
+        requireVac(barrier.entered.try_acquire_for(5s), "No ASIO startup request");
+        requireVac(!armed || WaitForSingleObject(armed, 0) == WAIT_OBJECT_0, "Capture blocked on ASIO start");
+        send(1);
+        send(2);
+        send(3);
+        if (replace || cancel) {
+            out.end();
+            if (replace) {
+                begin(2, 44100);
+            }
+        }
+        barrier.resume.release();
+    });
+    out.dispatch();
+    reader.get();
+    out.dispatch();
+    requireVac(native.bufferCreations == (replace ? 2U : 1U), "Unexpected generation count");
+    requireVac(std::ranges::all_of(block, [](const Frame &v) { return v == Frame{}; }), "Early PCM escaped");
+    if (cancel) {
+        requireVac(!out.passed(), "Cancelled segment consumed audio");
+        begin(3, 48000);
+        out.dispatch();
+        out.end(); // stop after start, before prefill
+        out.dispatch();
+        requireVac(!out.passed() && native.bufferCreations == 2, "Stop during prefill");
+        begin(4, 48000);
+        out.dispatch();
+        requireVac(native.bufferCreations == 3, "Same endpoint restart");
+    }
+    send(4);
+    CallbackTiming timing;
+    for (unsigned i = (replace || cancel) ? 4 : 1; i <= 4; ++i) {
+        native.tick(i % 2, block, timing);
+        requireVac(std::ranges::all_of(block, [i](const Frame &v) {
+            return v[0] == (i << 16) && v[1] == (i << 16);
+        }), "Missing or stale PCM after delayed ASIO start");
+    }
+    out.end();
+    out.dispatch();
+    requireVac(out.passed(), "Delayed startup failed");
+    std::printf("verified_deferred_start backend=%s replaced=%d cancelled=%d packets_released=3\n",
+                vac ? "vac" : "hifi", replace, cancel);
+}
+
 inline int verifyVacCore() {
+    for (bool vac : {true, false}) {
+        verifyDeferredStart(vac, false);
+        verifyDeferredStart(vac, true);
+        verifyDeferredStart(vac, false, true);
+    }
     using namespace std::chrono_literals;
     const auto now = Clock::time_point{};
     vac::PollCadence cadence;
@@ -290,9 +370,11 @@ inline int verifyVacCore() {
     }
     verifyVacEarlyPackets(48000, 48000, 30, false, 32, 24);
     verifyVacEarlyPackets(48000, 48000, 30, false, 32, 32);
-    verifyVacWarmupFailure(40, 2000, "packet_capacity");
-    verifyVacWarmupFailure(40, 1500, "period_reserve");
-    verifyVacWarmupFailure(20, 600, "prefill_capacity");
+    for (bool vac : {true, false}) {
+        verifyWarmupFailure(vac, 40, 2000, "packet_capacity");
+        verifyWarmupFailure(vac, 40, 1409, "period_reserve"); // 1920 - 512 + 1
+        verifyWarmupFailure(vac, 20, 600, "prefill_capacity");
+    }
     std::puts("verified_vac_core hysteresis=749/750 inline_callback=silent warmup=strict "
               "ordered_frames=1024 overruns=0 current_mismatch=FAIL fifo_change=passed");
     return 0;

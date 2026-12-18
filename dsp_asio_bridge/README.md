@@ -6,6 +6,7 @@ This ZIP supports English and Russian. DSP ASIO Bridge selects the language auto
 
 - Use Windows 11 x64. On a clean installation, install the current [Microsoft Visual C++ v14 Redistributable for x64](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist#latest-supported-version) before launching. Update it if Windows reports a missing `MSVCP140_ATOMIC_WAIT.dll`, `MSVCP140.dll` or `VCRUNTIME140.dll`.
 - For audio playback, install the Windows x64 ASIO driver from your audio device manufacturer's support site and one supported virtual cable. Choose [VB-Audio Hi-Fi Cable & ASIO Bridge](https://vb-audio.com/Cable/) or [Virtual Audio Cable (VAC)](https://vac.muzychenko.net/en/download.htm). The guide uses VAC 4.71 Trial.
+- **VB-Audio Hi-Fi Cable only.** Quit VB-Audio ASIO Bridge or use **Pass Through (ASIO OFF)**. **ASIO Direct (ASIO ON)** bypasses DSP ASIO Bridge and may block access to the ASIO driver. We recommend clearing **System Tray (Run at Startup)** if checked. See the [Hi-Fi Cable setup steps](docs/guide.en.html#devices).
 
 ## Start
 

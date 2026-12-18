@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 4.2)
-project(dsp_asio_bridge VERSION 1.0.6 LANGUAGES CXX)
+project(dsp_asio_bridge VERSION 1.0.8 LANGUAGES CXX)
 
 if(NOT WIN32 OR NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "Build DSP ASIO Bridge with MSVC for Windows x64.")

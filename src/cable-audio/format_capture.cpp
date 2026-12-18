@@ -447,11 +447,13 @@ int runObserver(const wchar_t *source, unsigned wanted, Sink *sink, const wchar_
     struct RunningCapture {
         std::unique_ptr<Capture> stream;
         Sink *sink = nullptr;
+        HANDLE pendingStart{};
         ~RunningCapture() { close(); }
         void close() noexcept {
             if (!stream) {
                 return;
             }
+            pendingStart = nullptr;
             if (sink) {
                 sink->end();
             }
@@ -521,7 +523,10 @@ int runObserver(const wchar_t *source, unsigned wanted, Sink *sink, const wchar_
                         ++result->segments;
                     }
                 }
-                current.stream->start();
+                current.pendingStart = sink ? sink->captureReadyEvent() : nullptr;
+                if (!current.pendingStart) {
+                    current.stream->start();
+                }
             }
         }
         if (trace.readerStatus() != ERROR_IO_PENDING) {
@@ -535,7 +540,7 @@ int runObserver(const wchar_t *source, unsigned wanted, Sink *sink, const wchar_
         handles[count++] = mailbox.signal.get();
         const DWORD captureWait = WAIT_OBJECT_0 + count;
         if (current.stream) {
-            handles[count++] = current.stream->stream.event();
+            handles[count++] = current.pendingStart ? current.pendingStart : current.stream->stream.event();
         }
         const DWORD wait = WaitForMultipleObjects(count, handles.data(), FALSE, 500);
         if (stop && wait == WAIT_OBJECT_0) {
@@ -543,6 +548,11 @@ int runObserver(const wchar_t *source, unsigned wanted, Sink *sink, const wchar_
         }
         if (current.stream && wait == captureWait) {
             try {
+                if (current.pendingStart) {
+                    current.pendingStart = nullptr;
+                    current.stream->start();
+                    continue;
+                }
                 if (current.stream->read(sink) && !stop && ++firstPackets == wanted) {
                     finalPacket = Clock::now();
                 }

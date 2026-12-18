@@ -9,6 +9,7 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
+#include <optional>
 
 namespace bridge::asio {
 inline long long monotonicNanoseconds() noexcept {
@@ -39,6 +40,8 @@ class CallbackLog {
         gapThreshold_ = (std::max)(nominal_ * 3 / 2, nominal_ + 2'000'000);
         previousNs_ = previousExec_ = 0;
         callbacks_ = gaps_ = overruns_ = maxInterval_ = maxExec_ = dropped_ = 0;
+        transitions_.reset();
+        previousBypass_.reset();
         events_.reset();
         firstOverflow_.reset();
         latestOverflow_.reset();
@@ -49,6 +52,13 @@ class CallbackLog {
         for (auto &slot : driverEvents_) {
             slot.state = 0;
         }
+    }
+
+    void applied(long long ns, bool bypass) noexcept {
+        if (previousBypass_ && *previousBypass_ != bypass && !transitions_.push({ns, bypass})) {
+            dropped_.fetch_add(1, std::memory_order_relaxed);
+        }
+        previousBypass_ = bypass;
     }
 
     void observe(long long entered, long long finished, bool consuming) noexcept {
@@ -139,6 +149,11 @@ class CallbackLog {
     }
 
     void report(bool closing) noexcept {
+        Transition change{};
+        for (unsigned i = 0; i < 32 && transitions_.pop(change); ++i) {
+            std::printf("bypass_changed ns=%lld enabled=%d\n", change.ns, change.bypass);
+            std::fflush(stdout);
+        }
         bool emitted = false;
         drain([&](const Event &event) {
             emitted = true;
@@ -167,11 +182,11 @@ class CallbackLog {
     static_assert(std::atomic<unsigned>::is_always_lock_free && std::atomic<long long>::is_always_lock_free &&
                   std::atomic<unsigned long long>::is_always_lock_free);
 
-    template<unsigned Capacity>
+    template<unsigned Capacity, typename Item = Event>
     class Ring {
       public:
         void reset() noexcept { head_ = tail_ = 0; }
-        bool push(const Event &event) noexcept {
+        bool push(const Item &event) noexcept {
             const auto head = head_.load(std::memory_order_relaxed);
             if (head - tail_.load(std::memory_order_acquire) == Capacity) {
                 return false;
@@ -180,7 +195,7 @@ class CallbackLog {
             head_.store(head + 1, std::memory_order_release);
             return true;
         }
-        bool pop(Event &event) noexcept {
+        bool pop(Item &event) noexcept {
             const auto tail = tail_.load(std::memory_order_relaxed);
             if (tail == head_.load(std::memory_order_acquire)) {
                 return false;
@@ -190,7 +205,7 @@ class CallbackLog {
             return true;
         }
       private:
-        std::array<Event, Capacity> entries_{};
+        std::array<Item, Capacity> entries_{};
         std::atomic<unsigned> head_{}, tail_{};
     };
 
@@ -221,6 +236,9 @@ class CallbackLog {
         std::atomic<unsigned> state{};
         DriverMessage event;
     };
+    struct Transition { long long ns; bool bypass; };
+    Ring<32, Transition> transitions_;
+    std::optional<bool> previousBypass_;
     Ring<32> events_;
     Ring<1> firstOverflow_;
     Latest latestOverflow_;

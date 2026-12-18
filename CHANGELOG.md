@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.8
+
+### Русский
+
+- **Аудиотракт:** Оба входа используют единый механизм запуска и остановки ASIO. Запуск драйвера больше не задерживает освобождение пакетов WASAPI.
+- **Журнал:** Сведения о маршруте и версии драйвера сохраняются при заполнении журнала. Вместо повторяющихся сообщений Bypass записываются только переключения. Плановая запись на диск выполняется раз в пять минут.
+- **Диагностика:** Добавлен режим «Непрерывная запись» с шагом 100 мс. Данные можно экспортировать после перезапуска приложения, даже если оно завершилось аварийно. При разрывах WASAPI сохраняются замеры за 5 секунд до и после события.
+- **Интерфейс:** «Свернуть» оставляет окно на панели задач, «Закрыть» скрывает его в трее без остановки звука. Меню значка учитывает тему и масштаб Windows.
+- **Установщик:** Перед обновлением и удалением установщик ждёт освобождения файлов обработчика VST3. Обновление сохраняет видимость значка без дублирования. При удалении приложения очищаются записи значка этой установки.
+
+### English
+
+- **Audio:** Both inputs now share the same ASIO startup and shutdown logic. Starting the driver no longer delays the release of WASAPI packets.
+- **Log:** Routing and driver version details remain available when the log fills up. Only Bypass changes are logged instead of repeated progress messages. Scheduled writes occur every five minutes.
+- **Diagnostics:** Added Continuous logging with 100 ms sampling. Saved data can be exported after restarting the app, even after a crash. WASAPI discontinuities now include five seconds of context before and after each event.
+- **Interface:** Minimize keeps the window on the taskbar. Close hides it in the system tray without interrupting playback. The tray menu follows the Windows theme and display scale.
+- **Installer:** The installer waits for the VST3 processor to release its files before updating or uninstalling. Updates preserve tray icon visibility without creating duplicates. Uninstalling removes the tray entries for that installation.
+
 ## 1.0.6
 
 - **ASIO:** Added output telemetry recording callback delays, processing overruns, driver notifications, and structured system error codes.

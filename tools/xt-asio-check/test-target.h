@@ -55,7 +55,20 @@ class TestTarget final : public IASIO {
     void getDriverName(char *name) override { std::memcpy(name, "Deterministic ASIO target", 26); }
     long getDriverVersion() override { return 1; }
     void getErrorMessage(char *message) override { *message = '\0'; }
+    unsigned startDelayMs{};
     ASIOError start() override {
+        if (auto *barrier = std::exchange(startBarrier, nullptr)) {
+            barrier->entered.release();
+            if (!barrier->resume.try_acquire_for(std::chrono::seconds(5))) {
+                return ASE_HWMalfunction;
+            }
+        }
+        if (startResult != ASE_OK) {
+            return startResult;
+        }
+        if (startDelayMs) {
+            Sleep(startDelayMs);
+        }
         if (!startCapture.empty()) {
             CallbackTiming timing;
             tick(0, startCapture, timing);
@@ -200,7 +213,8 @@ class TestTarget final : public IASIO {
     ASIOError bufferError = ASE_OK;
     unsigned bufferCreations{};
     unsigned sampleRateSets{};
-    StopBarrier *stopBarrier{};
+    StopBarrier *stopBarrier{}, *startBarrier{};
+    ASIOError startResult = ASE_OK;
 
   private:
     static bool supportsRate(ASIOSampleRate rate) noexcept {

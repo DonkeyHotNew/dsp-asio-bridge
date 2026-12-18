@@ -71,7 +71,11 @@ class Sink {
         begin({format.Format.nSamplesPerSec, format.Format.nChannels, format.Format.wBitsPerSample});
     }
     virtual void packet(const BYTE *data, UINT32 frames, DWORD flags, std::optional<UINT64> position) = 0;
+    // Optional, borrowed until end(): arm WASAPI only once the sink can accept PCM.
+    // The observer keeps servicing stop and format changes while this is unsignalled.
+    virtual HANDLE captureReadyEvent() const noexcept { return nullptr; }
     virtual void packetReleased() {}
+    virtual void captureReleased(std::chrono::steady_clock::duration) noexcept {}
     virtual void vacCounters(const vac::CableCounterDelta &) noexcept {}
     virtual void end() noexcept = 0;
     virtual std::chrono::milliseconds finalCaptureTime() const noexcept = 0;

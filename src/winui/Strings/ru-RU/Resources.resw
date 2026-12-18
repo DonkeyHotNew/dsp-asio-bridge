@@ -12,6 +12,11 @@
   <data name="About.Text" xml:space="preserve"><value>О программе</value></data>
   <data name="AboutAsioLicenseItem.Text" xml:space="preserve"><value>Лицензия ASIO-хоста</value></data>
   <data name="AboutDependenciesItem.Text" xml:space="preserve"><value>Лицензии компонентов</value></data>
+  <data name="AboutDiagnosticsMenu.Text" xml:space="preserve"><value>Диагностика</value></data>
+  <data name="AboutContinuousLog.Text" xml:space="preserve"><value>Непрерывная запись</value></data>
+  <data name="ContinuousLogEnabled" xml:space="preserve"><value>Подробная запись каждые 100 мс до закрытия приложения</value></data>
+  <data name="ContinuousLogDisabled" xml:space="preserve"><value>Непрерывная запись выключена</value></data>
+  <data name="ContinuousLogFailed" xml:space="preserve"><value>Не удалось записать подробный журнал</value></data>
   <data name="AboutExportDiagnosticsItem.Text" xml:space="preserve"><value>Экспортировать диагностику</value></data>
   <data name="AboutDiagnosticsSaved" xml:space="preserve"><value>Файл asio-diagnostics.txt сохранён в папке настроек</value></data>
   <data name="AboutDiagnosticsFailed" xml:space="preserve"><value>Не удалось экспортировать диагностику</value></data>

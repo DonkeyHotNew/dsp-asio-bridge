@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <charconv>
 #include <condition_variable>
 #include <deque>
@@ -26,7 +27,7 @@ constexpr std::size_t eventLimit = 4'000;
 constexpr std::size_t incidentLimit = 24;
 constexpr std::size_t incidentLineLimit = 3'600;
 constexpr std::size_t timestampLength = 24;
-constexpr auto snapshotInterval = 5min;
+constexpr auto saveInterval = 5min;
 constexpr auto context = 5s;
 constexpr auto maximumPostWindow = 60s;
 constexpr auto engineFields = "_ _ _ _ _ _ _ _ _ _ _ ~";
@@ -50,11 +51,24 @@ constexpr auto diagnosticPrefixes = std::to_array<DiagnosticPrefix>({
     {"vac asio_native_format ", "capture output rate period left_channel left_type left_name left_bytes "
                                 "right_channel right_type right_name right_bytes"},
     {"hifi asio_native_format ", nativeFields},
+    {"hifi asio_native_format ", "capture output rate period left_channel left_type left_name left_bytes "
+                                 "right_channel right_type right_name right_bytes"},
+    {"hifi pcm_format ", "capture rate container_bits valid_bits"},
+    {"hifi fifo_startup_failed ", "capture output reason received_frames packet_frames queued_frames"},
+    {"hifi output_stage ", "capture output phase ns rate prefill_frames result"},
+    {"hifi asio_started ", "capture output rate period"},
+    {"hifi asio_closed ", "capture output first_callback_ns callbacks fifo_consumed_frames native_bytes "
+                          "native_nonzero_bytes ns"},
     {"vac fifo_startup_failed ", "capture output reason received_frames packet_frames queued_frames"},
     {"error host exit ", "_"},
     {"host_error ", "op code"},
     {"host_log ", "dropped"},
     {"fifo underrun ", "ns count"}, {"fifo overrun ", "ns count"},
+    {"asio launch ", "daemon latency_frames"},
+    {"bypass_changed ", "ns enabled"}, {"bypass ", "_ _ _"},
+    {"hifi discontinuity ", "ns packet rate frames flags delta_frames elapsed_us started prev_elapsed_us "
+                            "prev_position position fill"},
+    {"hifi timing ", "rate packets start_us owner_roundtrip_us max_hold_us"},
     {"segment ", "_ _ _ _ _ _ _ _ _"},
     {"asio callback_gap ", "ns callback rate period nominal_us interval_us prev_exec_us exec_us consuming reason"},
     {"asio driver_message ", "ns selector value"},
@@ -140,12 +154,29 @@ bool diagnosticValue(std::string_view prefix, std::string_view field, std::strin
     if (field == "backend") {
         return value == "vac" || value == "hifi";
     }
+    if (field == "driver_version") {
+        if (value == "unknown") {
+            return true;
+        }
+        for (int part = 0; part < 4; ++part) {
+            const auto dot = value.find('.');
+            const auto component = value.substr(0, dot);
+            if (!number<std::uint16_t>(component) || (component.size() > 1 && component.front() == '0')) {
+                return false;
+            }
+            if (dot == std::string_view::npos) {
+                return part == 3;
+            }
+            value.remove_prefix(dot + 1);
+        }
+        return false;
+    }
     if (field == "left_name" || field == "right_name") {
         return nativeType(value);
     }
     if (field == "trigger") {
         constexpr auto triggers = std::to_array<std::string_view>({
-            "fifo_underrun", "fifo_overrun", "wavert_discontinuity", "asio_callback_gap",
+            "hifi_discontinuity", "fifo_underrun", "fifo_overrun", "wavert_discontinuity", "asio_callback_gap",
             "asio_driver_message", "host_error", "host_exit",
         });
         return std::ranges::find(triggers, value) != triggers.end();
@@ -175,7 +206,7 @@ bool diagnosticValue(std::string_view prefix, std::string_view field, std::strin
         if (prefix == "incident end ") {
             return value == "complete" || value == "stopped" || value == "limit";
         }
-        if (prefix == "vac fifo_startup_failed ") {
+        if (prefix == "vac fifo_startup_failed " || prefix == "hifi fifo_startup_failed ") {
             return value == "packet_capacity" || value == "prefill_capacity" || value == "period_reserve";
         }
         return value == "cursor_reset" || value == "aged_out" || value == "delta_overflow" || value == "vac_overflow";
@@ -188,6 +219,23 @@ bool diagnosticValue(std::string_view prefix, std::string_view field, std::strin
     }
     if (field == "code") {
         return number<std::uint32_t>(value).has_value() || number<std::int32_t>(value).has_value();
+    }
+    if (field == "started" || field == "enabled" || field == "daemon") {
+        return value == "0" || value == "1";
+    }
+    if (prefix == "hifi discontinuity " || prefix == "hifi timing " || prefix == "bypass_changed " ||
+        prefix == "asio launch " || prefix == "bypass ") {
+        if (field == "delta_frames") {
+            return value == "-" || number<long long>(value).has_value();
+        }
+        if ((field == "position" || field == "prev_position") && value == "-") {
+            return true;
+        }
+        if (field == "elapsed_us" || field == "prev_elapsed_us" || field == "start_us" ||
+            field == "owner_roundtrip_us") {
+            return value == "-1" || number<std::uint64_t>(value).has_value();
+        }
+        return number<std::uint64_t>(value).has_value();
     }
     if (field == "consuming" || field == "notified") {
         return value == "0" || value == "1";
@@ -291,6 +339,9 @@ std::optional<Trigger> triggerFor(std::string_view message) {
     }
     if (message.starts_with("fifo overrun ")) {
         return Trigger{"fifo_overrun", "undetermined"};
+    }
+    if (message.starts_with("hifi discontinuity ")) {
+        return Trigger{"hifi_discontinuity", "input_discontinuity"};
     }
     if (message.starts_with("vac wavert_discontinuity ")) {
         return Trigger{"wavert_discontinuity", "input_discontinuity"};
@@ -399,7 +450,8 @@ class AsioHostLog::Writer {
         ready_.notify_one();
     }
 
-    enum class Action { Flush, Finish, Export, Shutdown };
+    enum class Action { Flush, Finish, Export, Shutdown, Enable, Disable };
+    bool continuous() const noexcept { return continuous_.load(); }
 
     bool request(Action action, Clock::time_point now, std::wstring_view version = {}) {
         Request request{action, now, version};
@@ -452,14 +504,23 @@ class AsioHostLog::Writer {
             }
             bool saved{};
             try {
-                flushPending_ |= request != nullptr;
+                // Anchor both appends and rewrites to the first queued line, not to a format change.
+                if (!nextSave_ && !batch.empty()) nextSave_ = batch.front().arrival + saveInterval;
                 cpu_.update();
                 if (drops != dropped_) {
                     dropped_ = drops;
                     appendEvent(date() + std::format("host_log dropped={}", dropped_));
                 }
+                if (continuous() && !batch.empty()) {
+                    try {
+                        if (!appendContinuous(batch)) continuous_ = false;
+                    } catch (...) {
+                        continuous_ = false; // Never drop the main log on a sidecar failure.
+                    }
+                }
                 consume(batch);
-                if (request && request->action != Action::Flush) {
+                const bool toggle = request && (request->action == Action::Enable || request->action == Action::Disable);
+                if (request && !toggle && request->action != Action::Flush) {
                     closeIncident("stopped");
                     if (request->action == Action::Finish) {
                         recentSamples_.clear();
@@ -470,7 +531,14 @@ class AsioHostLog::Writer {
                 } else if (incident_ && now > incident_->until + 2 * host::telemetryInterval) {
                     closeElapsedIncident();
                 }
-                saved = save(now);
+                // The last launch-header line makes the route available immediately.
+                const bool startup = std::exchange(launchReady_, false);
+                saved = save(now, (request && !toggle) || options_.liveFixture || startup);
+                if (toggle) {
+                    continuous_ = request->action == Action::Enable && prepareContinuous();
+                    saved = continuous() == (request->action == Action::Enable);
+                }
+                if (request && request->action == Action::Finish && saved) nextSave_.reset();
                 if (saved && request && request->action == Action::Export) {
                     saved = exportFile(request->version);
                 }
@@ -504,6 +572,26 @@ class AsioHostLog::Writer {
             const auto stamp = date(row.local);
             if (!allowedDiagnostic(row.line)) {
                 entries.push_back({row.arrival, stamp, ascii::encode(std::string_view{row.line}), false});
+                continue;
+            }
+            // Preserve launch groups in pipe order, independently of the rolling event queue.
+            const std::string_view header = row.line;
+            if (header.starts_with("asio launch ") || header.starts_with("asio route ") ||
+                header.starts_with("asio supported_rates ")) {
+                if (headers_.empty() || header.starts_with("asio launch ") ||
+                    (header.starts_with("asio route ") && !headers_.back().endsWithLaunch) ||
+                    (header.starts_with("asio supported_rates ") && headers_.back().hasRates)) {
+                    headers_.emplace_back();
+                    if (headers_.size() > 32) {
+                        headers_.pop_front();
+                    }
+                }
+                auto &group = headers_.back();
+                group.endsWithLaunch = header.starts_with("asio launch ");
+                group.hasRates |= header.starts_with("asio supported_rates ");
+                group.lines.push_back(stamp + row.line);
+                launchReady_ |= group.hasRates && group.lines.size() == 3;
+                snapshotNeeded_ = true;
                 continue;
             }
             const auto time = hostTime(row.line, row.arrival);
@@ -673,7 +761,6 @@ class AsioHostLog::Writer {
             id, post, incident.merged, dropped_ + incident.omitted, cpu_.percent(), reason));
         incidentLines_ += block.size();
         incidents_.push_back(std::move(block));
-        flushPending_ = true;
         snapshotNeeded_ |= writtenSamples_ != 0;
         while (incidents_.size() > incidentLimit || incidentLines_ > incidentLineLimit) {
             incidentLines_ -= incidents_.front().size();
@@ -691,20 +778,21 @@ class AsioHostLog::Writer {
         }
     }
 
-    bool save(Clock::time_point now) {
+    bool save(Clock::time_point now, bool force) {
         if (!snapshotNeeded_ && writtenEvents_ == events_.size() && writtenIncidents_ == incidents_.size() &&
             writtenSamples_ == samples_.size()) {
-            flushPending_ = false;
             return true;
         }
-        if (snapshotNeeded_ && !flushPending_ && nextSnapshot_ && now < *nextSnapshot_) {
-            return true;
+        if (!force && nextSave_ && now < *nextSave_) return true;
+        if (!nextSave_ || now >= *nextSave_) {
+            // Keep the original cadence even if a publish tick arrives late.
+            const auto due = nextSave_.value_or(now);
+            nextSave_ = due + ((now - due) / saveInterval + 1) * saveInterval;
         }
         const bool snapshot = snapshotNeeded_;
         auto target = file_;
         std::uintmax_t priorSize{};
         if (snapshot) {
-            nextSnapshot_ = now + snapshotInterval;
             target += L"." + std::to_wstring(GetCurrentProcessId()) + L".tmp";
         } else if (options_.afterWrite) {
             std::error_code error;
@@ -730,7 +818,6 @@ class AsioHostLog::Writer {
         const bool saved = output && (!snapshot ||
             MoveFileExW(target.c_str(), file_.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH));
         if (saved) {
-            flushPending_ = false;
             writtenEvents_ = events_.size();
             writtenIncidents_ = incidents_.size();
             writtenSamples_ = samples_.size();
@@ -743,6 +830,13 @@ class AsioHostLog::Writer {
     }
 
     void write(std::ostream &output, std::size_t firstEvent, std::size_t firstIncident, std::size_t firstSample) const {
+        if (snapshotNeeded_) {
+            for (const auto &group : headers_) {
+                for (const auto &line : group.lines) {
+                    output << line << '\n';
+                }
+            }
+        }
         for (auto index = firstEvent; index < events_.size(); ++index) {
             output << events_[index] << '\n';
         }
@@ -759,24 +853,96 @@ class AsioHostLog::Writer {
         }
     }
 
+    // A separate append-only trace keeps the last packets even if the UI exits
+    // without finishing the segment. Only the writer thread touches the files.
+    bool prepareContinuous() {
+        const auto path = file_.parent_path() / L"asio-continuous.log";
+        std::ofstream output(path, std::ios::binary | std::ios::app);
+        if (!output) return false;
+        output.close();
+        std::error_code error;
+        continuousBytes_ = std::filesystem::file_size(path, error);
+        if (error || continuousBytes_ > options_.continuousPartLimit) return false;
+        // A crash may leave a syntactically valid prefix (e.g. a truncated error code).
+        // Discard only the unfinished tail, never turn it into a complete record.
+        if (continuousBytes_) {
+            std::ifstream input(path, std::ios::binary);
+            const auto length = static_cast<std::size_t>((std::min)(continuousBytes_, std::uintmax_t{513}));
+            std::string tail(length, '\0');
+            input.seekg(-static_cast<std::streamoff>(length), std::ios::end);
+            if (!input.read(tail.data(), static_cast<std::streamsize>(length))) return false;
+            input.close();
+            if (tail.back() != '\n') {
+                const auto pos = tail.rfind('\n');
+                if (pos == std::string::npos && length < continuousBytes_) return false;
+                continuousBytes_ -= length - (pos == std::string::npos ? 0 : pos + 1);
+                std::filesystem::resize_file(path, continuousBytes_, error);
+                if (error) return false;
+            }
+        }
+        return true;
+    }
+
+    bool appendContinuous(const std::deque<QueuedLine> &batch) {
+        const auto path = file_.parent_path() / L"asio-continuous.log";
+        std::ofstream output;
+        for (const auto &row : batch) {
+            if (!allowedDiagnostic(row.line) || row.line.find_first_of("\r\n") != std::string::npos) continue;
+            const auto line = date(row.local) + row.line + '\n';
+            if (line.size() > options_.continuousPartLimit) return false;
+            if (continuousBytes_ + line.size() > options_.continuousPartLimit) {
+                if (output.is_open()) output.close();
+                const auto previous = file_.parent_path() / L"asio-continuous.previous.log";
+                if (!output || !MoveFileExW(path.c_str(), previous.c_str(), MOVEFILE_REPLACE_EXISTING)) return false;
+                continuousBytes_ = 0;
+            }
+            if (!output.is_open()) output.open(path, std::ios::binary | std::ios::app);
+            if (!(output << line)) return false;
+            continuousBytes_ += line.size();
+        }
+        if (output.is_open()) output.close();
+        return static_cast<bool>(output);
+    }
+
     bool exportFile(std::wstring_view version) const {
         const auto directory = file_.parent_path();
         const auto destination = directory / L"asio-diagnostics.txt";
         const auto temporary = directory / L"asio-diagnostics.tmp";
         std::ofstream output(temporary, std::ios::trunc);
         output << "DSP ASIO Bridge " << ascii::encode(version) << '\n';
-        const auto copy = [&](const auto &file) {
+        const auto copy = [&](const auto &file, bool previous, bool trace = false) {
             std::ifstream input(file);
             for (std::string line; std::getline(input, line);) {
-                if (validDate(line) && allowedDiagnostic(std::string_view{line}.substr(timestampLength))) {
+                if ((trace && input.eof()) || !validDate(line)) {
+                    continue;
+                }
+                // Preserve the previous route across upgrades, but never present an old
+                // driver-specific ASIO integer as a DLL file version.
+                const auto message = std::string_view{line}.substr(timestampLength);
+                if (previous && message.starts_with("asio route ")) {
+                    const auto legacy = named(message, "driver_version");
+                    if (number<std::int32_t>(legacy)) {
+                        line.replace(legacy.data() - line.data(), legacy.size(), "unknown");
+                    }
+                }
+                if (allowedDiagnostic(std::string_view{line}.substr(timestampLength))) {
                     output << line << '\n';
                 }
             }
         };
+        for (const auto *name : {L"asio-continuous.previous.log", L"asio-continuous.log"}) {
+            const auto part = directory / name;
+            std::error_code error;
+            const auto length = std::filesystem::file_size(part, error);
+            if (error || !length || length > options_.continuousPartLimit) continue;
+            output << (name == std::wstring_view{L"asio-continuous.log"} ?
+                       "[continuous latest]\n" : "[continuous earlier]\n");
+            copy(part, false, true);
+        }
         output << "[previous session]\n";
-        copy(directory / L"asio-host.previous.log");
+        copy(directory / L"asio-host.previous.log", true);
         output << "[current session]\n";
-        copy(file_);
+        copy(file_, false);
         output.close();
         if (output && MoveFileExW(temporary.c_str(), destination.c_str(),
                                   MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
@@ -799,16 +965,23 @@ class AsioHostLog::Writer {
     CpuUsage cpu_;
     FifoCounters counters_;
     std::optional<VacSegment> activeVacSegment_;
+    struct LaunchHeader {
+        std::vector<std::string> lines;
+        bool endsWithLaunch{}, hasRates{};
+    };
+    std::deque<LaunchHeader> headers_;
     std::deque<std::string> events_, samples_;
     std::deque<std::vector<std::string>> incidents_;
     std::deque<Entry> recentSamples_, recentEvents_;
     std::optional<Incident> incident_;
     std::optional<std::chrono::time_point<Clock, std::chrono::seconds>> lastSample_;
-    std::optional<Clock::time_point> nextSnapshot_;
+    std::optional<Clock::time_point> nextSave_;
     std::size_t writtenEvents_{}, writtenIncidents_{}, writtenSamples_{};
     std::size_t incidentLines_{}, incidentId_{};
     std::uint64_t dropped_{};
-    bool snapshotNeeded_{}, flushPending_{};
+    std::atomic_bool continuous_{};
+    std::uintmax_t continuousBytes_{};
+    bool snapshotNeeded_{}, launchReady_{};
     std::thread worker_;
 };
 
@@ -859,6 +1032,14 @@ void AsioHostLog::finish(Clock::time_point now) {
     if (writer_) {
         writer_->request(Writer::Action::Finish, now);
     }
+}
+
+bool AsioHostLog::setContinuous(bool enabled) {
+    return writer_ && writer_->request(enabled ? Writer::Action::Enable : Writer::Action::Disable, Clock::now());
+}
+
+bool AsioHostLog::continuous() const noexcept {
+    return writer_ && writer_->continuous();
 }
 
 bool AsioHostLog::exportDiagnostics(std::wstring_view version, Clock::time_point now) {

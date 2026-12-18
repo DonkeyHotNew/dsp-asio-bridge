@@ -279,6 +279,9 @@ class OutputTarget final : public IASIO {
                 std::memset(buffer, 0, bytes);
             }
         }
+        if (bypass_ && consuming) {
+            callbackLog_.applied(entered, audit_.finalBypass());
+        }
         native_.outputReady();
         callbackLog_.observe(entered, clock_(), consuming);
         playbackFrames_.fetch_add(frames_, std::memory_order_relaxed);

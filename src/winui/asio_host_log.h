@@ -3,6 +3,7 @@
 
 #include <chrono>
 #include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <functional>
 #include <memory>
@@ -17,6 +18,8 @@ class AsioHostLog {
         std::function<void()> beforeWrite;
         std::function<void(std::uintmax_t)> afterWrite;
         std::function<void()> afterPublish;
+        bool liveFixture = false;
+        std::uintmax_t continuousPartLimit = 2 * 1024 * 1024;
     };
 
     explicit AsioHostLog(const std::filesystem::path &directory);
@@ -26,6 +29,8 @@ class AsioHostLog {
     void add(std::string_view line, Clock::time_point now = Clock::now());
     void publish(bool force = false, Clock::time_point now = Clock::now());
     void finish(Clock::time_point now = Clock::now());
+    bool setContinuous(bool enabled);
+    bool continuous() const noexcept;
     bool exportDiagnostics(std::wstring_view version, Clock::time_point now = Clock::now());
 
   private:

@@ -20,22 +20,28 @@
 #endif
 
 #include <avrt.h>
+#include <winver.h>
+
+#pragma comment(lib, "version.lib")
 
 #include <algorithm>
 #include <ranges>
 #include <array>
 #include <bit>
+#include <charconv>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
+#include <format>
 #include <functional>
 #include <future>
 #include <map>
 #include <optional>
-#include <semaphore>
 #include <sstream>
+#include <string>
 #include <string_view>
 #include <thread>
 #include <utility>
@@ -107,6 +113,39 @@ ComPtr<IASIO> createDriver(const wchar_t *id) {
                                           reinterpret_cast<void **>(driver.GetAddressOf())),
                          "Open ASIO driver");
     return driver;
+}
+
+std::string driverFileVersion(const IASIO &driver) {
+    // A COM interface starts with its vtable pointer. Resolve the live implementation,
+    // not a registry path that may point at a different DLL after an update.
+    const void *vtable{};
+    std::memcpy(&vtable, &driver, sizeof(vtable));
+    HMODULE module{};
+    constexpr DWORD flags = GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT;
+    if (!GetModuleHandleExW(flags, static_cast<LPCWSTR>(vtable), &module)) {
+        return "unknown";
+    }
+    std::wstring path(32'768, L'\0');
+    const auto length = GetModuleFileNameW(module, path.data(), static_cast<DWORD>(path.size()));
+    if (!length || length >= path.size()) {
+        return "unknown";
+    }
+    const auto size = GetFileVersionInfoSizeW(path.c_str(), nullptr);
+    std::vector<std::byte> data(size);
+    if (!size || !GetFileVersionInfoW(path.c_str(), 0, size, data.data())) {
+        return "unknown";
+    }
+    void *root{};
+    UINT bytes{};
+    if (!VerQueryValueW(data.data(), L"\\", &root, &bytes) || bytes < sizeof(VS_FIXEDFILEINFO)) {
+        return "unknown";
+    }
+    const auto &info = *static_cast<const VS_FIXEDFILEINFO *>(root);
+    if (info.dwSignature != VS_FFI_SIGNATURE) {
+        return "unknown";
+    }
+    return std::format("{}.{}.{}.{}", HIWORD(info.dwFileVersionMS), LOWORD(info.dwFileVersionMS),
+                       HIWORD(info.dwFileVersionLS), LOWORD(info.dwFileVersionLS));
 }
 
 void initDriver(IASIO &driver, HWND window) {
@@ -229,33 +268,20 @@ class AsioOwner {
         }
     }
 
-    void invoke(std::function<void()> action) {
-        pending_ = std::move(action);
-        SetEvent(work_.get());
-        done_.acquire();
-        if (failure_) {
-            std::rethrow_exception(std::exchange(failure_, nullptr));
-        }
-    }
-
     void wake() noexcept { SetEvent(work_.get()); }
 
     template <typename Capture, typename OpenPanel>
     void run(HANDLE stop, HANDLE panel, Capture capture, OpenPanel openPanel,
-             std::function<void()> update = {}, std::function<void()> telemetry = {}) {
+             std::function<void()> update, std::function<void()> telemetry = {}) {
         std::exception_ptr updateFailure;
         const auto handleWork = [&] {
-            if (update) {
-                if (!updateFailure) {
-                    try {
-                        update();
-                    } catch (...) {
-                        updateFailure = std::current_exception();
-                        SetEvent(stop);
-                    }
+            if (!updateFailure) {
+                try {
+                    update();
+                } catch (...) {
+                    updateFailure = std::current_exception();
+                    SetEvent(stop);
                 }
-            } else {
-                dispatch();
             }
         };
         std::packaged_task<void()> task(std::move(capture));
@@ -314,265 +340,11 @@ class AsioOwner {
     }
 
   private:
-    void dispatch() noexcept {
-        try {
-            pending_();
-        } catch (...) {
-            failure_ = std::current_exception();
-        }
-        pending_ = nullptr;
-        done_.release();
-    }
-
     std::unique_ptr<void, bridge::wasapi::EventCloser> work_;
-    std::function<void()> pending_;
-    std::exception_ptr failure_;
-    std::binary_semaphore done_{0};
 };
 
-class LiveCapture final : public bridge::capture::Sink {
-  public:
-    LiveCapture(IASIO &wrapper, IASIO &native, bridge::asio::PcmAudit &audit, bridge::host::Control &control,
-                bridge::asio::BypassOutput *bypass = nullptr, AsioOwner *owner = nullptr,
-                bridge::asio::OutputTarget *target = nullptr, bool measureSilence = false,
-                const bridge::asio::SupportedRates &rates = {})
-        : wrapper_(wrapper), native_(native), audit_(audit), control_(control), bypass_(bypass), owner_(owner),
-          target_(target), measureSilence_(measureSilence), rates_(rates) {}
-
-    void ready() override { emit("waiting"); }
-    std::chrono::milliseconds finalCaptureTime() const noexcept override { return {}; }
-
-    void begin(const bridge::capture::Format &format) override {
-        // The capture observer opens formats whose valid bits equal the container width.
-        const auto sampleBytes = bridge::pcm::sampleBytesFor(format.bits, format.bits);
-        if (format.channels != 2 || !sampleBytes) {
-            throw std::runtime_error("Unsupported capture PCM format");
-        }
-        sampleBytes_ = *sampleBytes;
-        format_ = format;
-        onOwner([this] { prepare(); });
-    }
-
-    void packet(const BYTE *data, UINT32 frames, DWORD flags, std::optional<UINT64> position = {}) override {
-        if (unsupportedRate_) {
-            return;
-        }
-        if (clockRetryAt_ != Clock::time_point{}) {
-            if (Clock::now() < clockRetryAt_) {
-                return;
-            }
-            onOwner([this] { prepare(); });
-            if (clockRetryAt_ != Clock::time_point{} || unsupportedRate_) {
-                return;
-            }
-        }
-        if (readSettings() != settings_) {
-            end();
-            onOwner([this] { prepare(); });
-            if (unsupportedRate_ || clockRetryAt_ != Clock::time_point{}) {
-                return;
-            }
-        }
-        packetFrames_ = frames;
-        if (measureSilence_) {
-            measurement_.packet(data, frames, flags, 2 * static_cast<unsigned>(sampleBytes_));
-        }
-        discontinuities_ += (flags & AUDCLNT_BUFFERFLAGS_DATA_DISCONTINUITY) != 0;
-        fifo_->write(data, frames, sampleBytes_);
-        if (!started_ && fifo_->fill() >= prefill_) {
-            onOwner([this] {
-                output_->start();
-                ASIOSampleRate actual{};
-                check(native_.getSampleRate(&actual), "Read native ASIO rate");
-                if (actual != format_.rate) {
-                    throw std::runtime_error("The native ASIO sample rate differs from the capture format");
-                }
-                if (target_) {
-                    target_->reportStreamFormat(format_.rate, format_.bits, format_.bits);
-                }
-            });
-            started_ = true;
-            nextReport_ = {};
-        }
-        const auto now = Clock::now();
-        if (target_ && started_) {
-            const auto stats = fifo_->stats();
-            const auto playback = target_->playbackFrames();
-            const bool devicePosition = position && *position != 0;
-            const bool discontinuity = (flags & AUDCLNT_BUFFERFLAGS_DATA_DISCONTINUITY) != 0 ||
-                                       driftUnderruns_ != stats.underruns || driftOverruns_ != stats.overruns;
-            if (discontinuity || devicePosition != driftDevicePosition_) {
-                drift_.reset();
-            }
-            driftUnderruns_ = stats.underruns;
-            driftOverruns_ = stats.overruns;
-            driftDevicePosition_ = devicePosition;
-            if (playback && !discontinuity) {
-                const auto capture = devicePosition ? *position + frames : stats.written;
-                drift_.sample(now, stats.written - stats.read, capture, playback);
-            }
-        }
-        if (now >= nextReport_) {
-            report();
-            nextReport_ = now + bridge::host::telemetryInterval;
-        }
-    }
-
-    void end() noexcept override {
-        // The sink calls end only after the producer has stopped writing this FIFO.
-        onOwner([this] { closeSegment(); });
-    }
-
-    bool verifiedCallbacks(unsigned count) const noexcept {
-        const auto stats = fifo_->stats();
-        return output_->callbacks() == count && stats.underruns == 0 && stats.overruns == 0 && discontinuities_ == 0;
-    }
-
-  private:
-    using Clock = std::chrono::steady_clock;
-
-    template <typename Action> void onOwner(Action action) {
-        if (owner_) {
-            owner_->invoke(std::move(action));
-        } else {
-            action();
-        }
-    }
-
-    void closeSegment() noexcept {
-        if (!fifo_ && !unsupportedRate_) {
-            return;
-        }
-        const bool closed = !output_ || output_->close();
-        if (target_) {
-            target_->reportCallbacks(true);
-        }
-        const auto callbacks = output_ ? output_->callbacks() : 0;
-        const auto stats = fifo_ ? fifo_->stats() : bridge::pcm::FifoStats{};
-        std::printf("segment %lu %lu %llu %llu %llu %llu %llu %u %d\n", format_.rate, format_.bits,
-                    static_cast<unsigned long long>(callbacks),
-                    static_cast<unsigned long long>(callbacks ? audit_.nativeCheckedBytes() : 0),
-                    static_cast<unsigned long long>(callbacks ? audit_.nativeNonzeroBytes() : 0),
-                    static_cast<unsigned long long>(stats.underruns), static_cast<unsigned long long>(stats.overruns),
-                    fifo_ ? discontinuities_ : 0, closed);
-        if (fifo_ && measureSilence_) {
-            measurement_.report();
-        }
-        if (fifo_ && bypass_) {
-            std::printf("bypass %lu %llu %llu\n", format_.rate,
-                        static_cast<unsigned long long>(audit_.processedBlocks()),
-                        static_cast<unsigned long long>(audit_.bypassedBlocks()));
-        }
-        output_.reset();
-        fifo_.reset();
-        started_ = false;
-        unsupportedRate_ = false;
-        clockRetryAt_ = {};
-        emit("waiting");
-    }
-
-    LONG readSettings() const noexcept { return InterlockedCompareExchange(&control_.fifoSettings, 0, 0); }
-
-    void prepare() {
-        settings_ = readSettings();
-        const auto capacityMs = static_cast<unsigned>(settings_) >> 16;
-        const auto prefillMs = static_cast<unsigned>(settings_) & 0xffff;
-        if (capacityMs < 20 || capacityMs > 1000 || prefillMs < 5 || prefillMs > capacityMs - 15) {
-            throw std::runtime_error("Invalid FIFO configuration");
-        }
-        try {
-            bridge::asio::FifoOutput::prepareRate(wrapper_, native_, format_.rate, rates_);
-        } catch (const bridge::asio::AsioClockUnavailable &error) {
-            if (clockRetryAt_ == Clock::time_point{}) {
-                std::printf("hifi asio_clock_unavailable rate=%lu operation=%s result=%ld\n",
-                            format_.rate, error.what(), static_cast<long>(ASE_NoClock));
-                emit("asio_no_clock");
-            }
-            clockRetryAt_ = Clock::now() + bridge::asio::asioClockRetryInterval;
-            return;
-        } catch (const bridge::asio::UnsupportedSampleRateError &error) {
-            clockRetryAt_ = {};
-            unsupportedRate_ = true;
-            std::printf("hifi asio_unsupported_rate rate=%lu %s\n", error.rate, error.what());
-            bridge::asio::reportUnsupportedRate(error.rate, format_.bits, rates_);
-            return;
-        }
-        clockRetryAt_ = {};
-        capacity_ = (size_t(format_.rate) * capacityMs + 999) / 1000;
-        prefill_ = (size_t(format_.rate) * prefillMs + 999) / 1000;
-        fifo_.emplace(capacity_);
-        output_.emplace(wrapper_, *fifo_, true, &audit_, bypass_);
-        period_ = output_->prepare();
-        // A short requested prefill must still supply a complete first callback.
-        prefill_ = (std::max)(prefill_, period_);
-        if (capacity_ < prefill_ || capacity_ - prefill_ < period_) {
-            throw std::runtime_error("FIFO cannot hold the prefill and one ASIO period");
-        }
-        packetFrames_ = 0;
-        discontinuities_ = 0;
-        measurement_ = {};
-        drift_.reset();
-        driftUnderruns_ = driftOverruns_ = 0;
-        driftDevicePosition_ = false;
-        nextReport_ = {};
-        report();
-    }
-
-    static void emit(const char *state) {
-        std::printf("engine %s\n", state);
-        std::fflush(stdout);
-    }
-
-    void report() const {
-        const auto stats = fifo_->stats();
-        const bool processing = started_ && output_->callbacks() != 0;
-        char driftText[32] = "-";
-        if (const auto ppm = drift_.ppm(format_.rate); processing && ppm) {
-            std::snprintf(driftText, sizeof(driftText), "%.1f", *ppm);
-        }
-        char stamp[48]{};
-        if (processing) {
-            std::snprintf(stamp, sizeof(stamp), " ns=%lld", bridge::asio::monotonicNanoseconds());
-        }
-        std::printf("engine %s %lu %lu %zu %u %zu %zu %llu %llu %llu %llu %llu %s%s\n",
-                    processing ? "running" : "buffering", format_.rate, format_.bits, period_, packetFrames_,
-                    capacity_, prefill_, static_cast<unsigned long long>(stats.written - stats.read),
-                    static_cast<unsigned long long>(stats.minFill), static_cast<unsigned long long>(stats.maxFill),
-                    static_cast<unsigned long long>(stats.underruns),
-                    static_cast<unsigned long long>(stats.overruns), driftText, stamp);
-        if (bypass_ && processing) {
-            std::printf("bypass_progress %lu %llu %llu\n", format_.rate,
-                        static_cast<unsigned long long>(audit_.processedBlocks()),
-                        static_cast<unsigned long long>(audit_.bypassedBlocks()));
-        }
-        std::fflush(stdout);
-    }
-
-    IASIO &wrapper_;
-    IASIO &native_;
-    bridge::asio::PcmAudit &audit_;
-    bridge::host::Control &control_;
-    bridge::asio::BypassOutput *const bypass_;
-    AsioOwner *const owner_;
-    bridge::asio::OutputTarget *const target_;
-    const bool measureSilence_;
-    const bridge::asio::SupportedRates rates_;
-    bridge::asio::SilenceMeasurement measurement_;
-    bridge::capture::Format format_{};
-    bridge::pcm::SampleBytes sampleBytes_ = bridge::pcm::SampleBytes::Int16;
-    LONG settings_{};
-    size_t capacity_{}, prefill_{}, period_{};
-    UINT32 packetFrames_{};
-    unsigned discontinuities_{};
-    bridge::asio::FifoDrift drift_;
-    std::uint64_t driftUnderruns_{}, driftOverruns_{};
-    bool driftDevicePosition_ = false;
-    Clock::time_point nextReport_{};
-    bool started_{}, unsupportedRate_{};
-    Clock::time_point clockRetryAt_{};
-    std::optional<bridge::pcm::StereoFifo> fifo_;
-    std::optional<bridge::asio::FifoOutput> output_;
-};
+using bridge::asio::CaptureTiming;
+using bridge::asio::HiFiOutput;
 
 int verifyAsioRate(bool useVac, std::wstring_view scenario) {
     using namespace bridge::asio;
@@ -615,8 +387,8 @@ int verifyAsioRate(bool useVac, std::wstring_view scenario) {
     AsioOwner owner;
     VacOutput vac(target, native, target, audit, nullptr, control, [&] { owner.wake(); }, {}, VacAudit::Off,
                   false, nullptr, rates);
-    LiveCapture hifi(target, native, audit, control, nullptr, scenario == L"fatal" ? &owner : nullptr, &target,
-                     false, rates);
+    HiFiOutput hifi(target, native, target, audit, control, nullptr, [&] { owner.wake(); }, false, rates);
+    auto &sink = useVac ? static_cast<StreamOutput &>(vac) : static_cast<StreamOutput &>(hifi);
     const auto begin = [&](DWORD rate, std::uint64_t id) {
         if (useVac) {
             vac.begin(route, id, bridge::wasapi::pcm(rate, 24, 24));
@@ -624,21 +396,20 @@ int verifyAsioRate(bool useVac, std::wstring_view scenario) {
             hifi.begin({rate, 2, 24});
         }
     };
-    if (scenario == L"fatal") {
-        native.bufferError = ASE_HWMalfunction;
-        std::function<void()> update;
-        if (useVac) {
-            update = [&] { vac.dispatch(); };
+    if (scenario == L"fatal" || scenario == L"start_failure") {
+        if (scenario == L"fatal") {
+            native.bufferError = ASE_HWMalfunction;
+        } else {
+            native.startResult = ASE_HWMalfunction;
         }
         owner.run(stop.get(), panel.get(), [&] {
             begin(48000, 1);
             requireVac(WaitForSingleObject(stop.get(), 3000) == WAIT_OBJECT_0, "ASIO owner did not stop capture");
-            vac.end();
-        }, [] {}, std::move(update));
-        throw std::runtime_error("Expected createBuffers to terminate the ASIO host");
+            sink.end();
+        }, [] {}, [&] { sink.dispatch(); });
+        throw std::runtime_error("Expected a driver failure to terminate the ASIO host");
     }
 
-    auto &sink = useVac ? static_cast<bridge::capture::Sink &>(vac) : static_cast<bridge::capture::Sink &>(hifi);
     constexpr UINT32 period = 512;
     std::array<Frame, period> block{};
     std::array<BYTE, period * 6> samples{};
@@ -647,11 +418,7 @@ int verifyAsioRate(bool useVac, std::wstring_view scenario) {
         sink.packet(samples.data(), period, 0, {});
         sink.packetReleased();
     };
-    const auto dispatch = [&] {
-        if (useVac) {
-            vac.dispatch();
-        }
-    };
+    const auto dispatch = [&] { sink.dispatch(); };
     const auto close = [&] {
         sink.end();
         dispatch();
@@ -660,10 +427,8 @@ int verifyAsioRate(bool useVac, std::wstring_view scenario) {
         begin(48000, id);
         dispatch();
         send();
-        if (useVac) {
-            CallbackTiming timing;
-            native.tick(1, block, timing);
-        }
+        CallbackTiming timing;
+        native.tick(1, block, timing);
         requireVac(audit.nativeCheckedBytes() > 2 * period * sizeof(Frame) && !audit.nativeNonzeroBytes(),
                    "Expected muted native callbacks at 48 kHz");
         close();
@@ -683,14 +448,12 @@ int verifyAsioRate(bool useVac, std::wstring_view scenario) {
         std::this_thread::sleep_for(asioClockRetryInterval);
         dispatch();
         send();
-        if (useVac) {
-            CallbackTiming timing;
-            native.tick(1, block, timing);
-        }
+        CallbackTiming timing;
+        native.tick(1, block, timing);
         requireVac(native.bufferCreations == 1 && audit.nativeCheckedBytes() != 0,
                    "The same input segment did not start after ASIO locked");
         close();
-        requireVac(!useVac || vac.passed(), "VAC clock recovery left a failed output segment");
+        requireVac(sink.passed(), "VAC clock recovery left a failed output segment");
         if (clockQueryLock) {
             // The startup query had no usable replies; once the clock is back the driver can reject a rate.
             native.rateQueryRejection = ASE_NoClock;
@@ -727,19 +490,21 @@ int verifyAsioRate(bool useVac, std::wstring_view scenario) {
     }
     close();
     play(3);
-    requireVac(native.bufferCreations == 2 && (!useVac || vac.passed()),
+    requireVac(native.bufferCreations == 2 && (sink.passed()),
                "A supported segment must recover after a rate rejection");
     std::printf("verified_asio_rate backend=%s rate=384000 recovery=48000\n", useVac ? "vac" : "hifi");
     return 0;
 }
 
-int verifyCapture(LiveCapture &capture, bridge::asio::TestTarget &target, bridge::asio::PcmAudit &audit,
+int verifyCapture(HiFiOutput &capture, bridge::asio::TestTarget &target, bridge::asio::PcmAudit &audit,
                   bridge::host::Control *bypassControl = nullptr, bool audible = false) {
     namespace pcm = bridge::pcm;
     constexpr unsigned periodsPerSegment = 3;
     unsigned segment = 0;
     for (const auto &format : pcm::fixture::formats) {
+        target.startDelayMs = segment == 0 ? 30U : 0U;
         capture.begin({format.rate, 2, format.bits});
+        capture.dispatch();
         long minimum{}, maximum{}, period{}, granularity{};
         check(target.getBufferSize(&minimum, &maximum, &period, &granularity), "Read test buffer size");
         const auto frames = static_cast<UINT32>(period) * periodsPerSegment;
@@ -765,8 +530,21 @@ int verifyCapture(LiveCapture &capture, bridge::asio::TestTarget &target, bridge
                 }
             }
         }
-        capture.packet(packet.data(), frames, 0);
+        // Negative control: the marker check must reject a one-frame shift.
+        const auto prefix = std::span{expected}.first(marker.size());
+        if (std::ranges::equal(prefix, std::span{expected}.subspan(1, marker.size()))) {
+            throw std::runtime_error("The first-frame marker cannot distinguish a missing sample");
+        }
         const auto periodFrames = static_cast<size_t>(period);
+        std::vector<bridge::asio::Frame> startup(periodFrames);
+        bridge::asio::CallbackTiming startupTiming;
+        target.tick(0, startup, startupTiming);
+        const auto acquired = std::chrono::steady_clock::now();
+        // Split a marker across two capture packets to exercise packet boundaries.
+        capture.packet(packet.data(), 1, 0);
+        capture.captureReleased(std::chrono::steady_clock::now() - acquired);
+        capture.packet(packet.data() + 2 * sampleBytes, frames - 1, 0);
+        capture.captureReleased(std::chrono::steady_clock::now() - acquired);
         auto wet = expected;
         if (bypassControl) {
             for (auto &stereo : wet) {
@@ -793,16 +571,16 @@ int verifyCapture(LiveCapture &capture, bridge::asio::TestTarget &target, bridge
                 throw std::runtime_error("The ASIO device buffer differs from the selected output");
             }
             if (bypassControl) {
-                if (audit.finalBlocks() != block + 1 || audit.finalBypass() != bypass ||
+                if (audit.finalBlocks() != block + 2 || audit.finalBypass() != bypass ||
                     !std::ranges::equal(audit.finalBlock(), selected)) {
                     throw std::runtime_error("PCM after global Bypass differs from the selected reference");
                 }
             }
         }
-        const auto checkedPeriods = audible ? 2U : 2U + periodsPerSegment;
+        const auto checkedPeriods = audible ? 3U : 3U + periodsPerSegment;
         if (!capture.verifiedCallbacks(periodsPerSegment) || !audit.aligned() ||
             audit.nativeCheckedBytes() != checkedPeriods * periodFrames * 2 * target.bytes ||
-            !std::ranges::equal(audit.recording(), wet) || audit.nativeNonzeroBytes() != 0) {
+            !std::ranges::equal(audit.recording().subspan(periodFrames), wet) || audit.nativeNonzeroBytes() != 0) {
             throw std::runtime_error("Captured PCM or isolated device buffers differed from the reference");
         }
         if (bypassControl) {
@@ -817,6 +595,7 @@ int verifyCapture(LiveCapture &capture, bridge::asio::TestTarget &target, bridge
                         audible ? "native_output=matched" : "native_nonzero_bytes=0", target.bytes);
         }
         capture.end();
+        capture.dispatch();
         ++segment;
     }
     return 0;
@@ -853,9 +632,10 @@ int verifyPcm(bridge::asio::OutputMode mode = bridge::asio::OutputMode::Muted,
     bridge::asio::TestTarget target(nativeType);
     bridge::asio::PcmAudit audit(false, true);
     ComPtr<IASIO> output;
-    output.Attach(new bridge::asio::OutputTarget(target, audit, 0, nullptr, mode));
+    auto *outputTarget = new bridge::asio::OutputTarget(target, audit, 0, nullptr, mode);
+    output.Attach(outputTarget);
     bridge::host::Control control{bridge::host::packFifo(100, 30)};
-    LiveCapture capture(*output.Get(), target, audit, control);
+    HiFiOutput capture(*output.Get(), target, *outputTarget, audit, control);
     return verifyCapture(capture, target, audit, nullptr, mode == bridge::asio::OutputMode::Audible);
 }
 
@@ -941,11 +721,12 @@ int verifyVst3(const wchar_t *xtPath, const wchar_t *pluginPath, bridge::asio::O
     bridge::asio::TestTarget target(nativeType);
     bridge::asio::PcmAudit audit(true, true);
     ComPtr<IASIO> silent;
-    silent.Attach(new bridge::asio::OutputTarget(target, audit, 0, &bypass, mode));
+    auto *outputTarget = new bridge::asio::OutputTarget(target, audit, 0, &bypass, mode);
+    silent.Attach(outputTarget);
     Module module;
     constexpr auto mockClsid = L"{466A3ACF-0324-46F9-9A38-FB08FFDD208E}";
     auto wrapper = createXt(module, path, *silent.Get(), mockClsid, launch);
-    LiveCapture capture(*wrapper.Get(), target, audit, control, &bypass);
+    HiFiOutput capture(*wrapper.Get(), target, *outputTarget, audit, control, &bypass);
     return verifyCapture(capture, target, audit, &control, mode == bridge::asio::OutputMode::Audible);
 }
 
@@ -1005,14 +786,16 @@ int verifyProxy(const wchar_t *xtPath, const wchar_t *proxyPath, const wchar_t *
         bridge::host::Control control{bridge::host::packFifo(100, 30), globalBypass ? 1L : 0L};
         bridge::asio::BypassOutput bypass(control.globalBypass, chain.dspLatencyFrames);
         ComPtr<IASIO> output;
-        output.Attach(new bridge::asio::OutputTarget(target, audit, 0, &bypass, bridge::asio::OutputMode::Muted));
+        auto *outputTarget = new bridge::asio::OutputTarget(target, audit, 0, &bypass, bridge::asio::OutputMode::Muted);
+        output.Attach(outputTarget);
         Module module;
         constexpr auto mockClsid = L"{466A3ACF-0324-46F9-9A38-FB08FFDD208E}";
         auto wrapper = createXt(module, xt, *output.Get(), mockClsid, launch);
-        LiveCapture capture(*wrapper.Get(), target, audit, control, &bypass);
+        HiFiOutput capture(*wrapper.Get(), target, *outputTarget, audit, control, &bypass);
         std::vector<bridge::pcm::StereoFrame> rendered;
         for (const auto &format : bridge::pcm::fixture::formats) {
             capture.begin({format.rate, 2, format.bits});
+            capture.dispatch();
             long minimum{}, maximum{}, period{}, granularity{};
             check(target.getBufferSize(&minimum, &maximum, &period, &granularity), "Read test buffer size");
             const auto frames = static_cast<UINT32>(period);
@@ -1031,6 +814,9 @@ int verifyProxy(const wchar_t *xtPath, const wchar_t *proxyPath, const wchar_t *
                 capture.packet(packet.data(), frames, 0);
             };
             // Keep enough periods queued for the normal bridge prefill, then feed one per callback.
+            std::vector<bridge::asio::Frame> startup(frames);
+            bridge::asio::CallbackTiming startupTiming;
+            target.tick(0, startup, startupTiming);
             constexpr unsigned prefill = 4;
             for (unsigned block = 0; block < prefill; ++block) {
                 write(block);
@@ -1071,7 +857,7 @@ int verifyProxy(const wchar_t *xtPath, const wchar_t *proxyPath, const wchar_t *
                 target.tick(block % 2, native, timing);
                 if (expectDry) {
                     const auto selected = audit.finalBlock();
-                    if (audit.finalBlocks() != block + 1 || audit.finalBypass() != globalBypass ||
+                    if (audit.finalBlocks() != block + 2 || audit.finalBypass() != globalBypass ||
                         selected.size() != frames) {
                         throw std::runtime_error("Unexpected global Bypass selection");
                     }
@@ -1089,7 +875,7 @@ int verifyProxy(const wchar_t *xtPath, const wchar_t *proxyPath, const wchar_t *
                 }
             }
             if (!capture.verifiedCallbacks(blocks) || !audit.aligned() || !audit.peak() || audit.nativeNonzeroBytes() ||
-                audit.recording().size() != static_cast<size_t>(blocks) * frames) {
+                audit.recording().size() != static_cast<size_t>(blocks + 1) * frames) {
                 throw std::runtime_error("Unexpected FIFO, callback or output result in proxy check");
             }
             if (driveEditor && rendered.empty()) {
@@ -1106,9 +892,10 @@ int verifyProxy(const wchar_t *xtPath, const wchar_t *proxyPath, const wchar_t *
                             vst3::readCommand((*channel)->process), blocks);
                 InterlockedExchange(&(*channel)->selected, 0);
             }
-            const auto result = audit.recording();
+            const auto result = audit.recording().subspan(frames);
             rendered.insert(rendered.end(), result.begin(), result.end());
             capture.end();
+            capture.dispatch();
         }
         return rendered;
     };
@@ -1258,11 +1045,21 @@ int runOutput(const wchar_t *driverId, long firstChannel, const wchar_t *capture
     Module module;
     auto wrapper = createXt(module, path, *output.Get(), driverId, launch);
     const auto rates = bridge::asio::querySupportedRates(*native.Get());
-    std::printf("asio route backend=%s driver_version=%ld first_channel=%ld second_channel=%ld\n",
-                useVac ? "vac" : "hifi", native->getDriverVersion(), firstChannel + 1, firstChannel + 2);
+    std::printf("asio launch daemon=%d latency_frames=%u\n", selection != nullptr, chain.dspLatencyFrames);
+    std::printf("asio route backend=%s driver_version=%s first_channel=%ld second_channel=%ld\n",
+                useVac ? "vac" : "hifi", driverFileVersion(*native.Get()).c_str(), firstChannel + 1, firstChannel + 2);
     std::printf("asio supported_rates %s\n", rates.csv.c_str());
     std::fflush(stdout);
     AsioOwner owner;
+    const auto run = [&](bridge::asio::StreamOutput &sink, auto observe) {
+        owner.run(stop, panel, [&] {
+            const bridge::wasapi::Apartment apartment;
+            bridge::wasapi::check(apartment.result, "Initialize capture apartment");
+            const CaptureScheduling scheduling;
+            observe();
+        }, [&] { showDriverPanel(*native.Get()); }, [&] { sink.dispatch(); }, [&] { target->reportCallbacks(); });
+        sink.closeOutput();
+    };
     if (useVac) {
         namespace capture = bridge::capture;
         bridge::asio::VacOutput sink(
@@ -1272,13 +1069,9 @@ int runOutput(const wchar_t *driverId, long firstChannel, const wchar_t *capture
             bridge::vac::loadClockProfile(ini.parent_path() / L"vac-clock.ini", driverId);
         const auto traceStart = capture::etwStarts();
         capture::Result result;
-        owner.run(stop, panel, [&] {
-            const bridge::wasapi::Apartment apartment;
-            bridge::wasapi::check(apartment.result, "Initialize capture apartment");
-            const CaptureScheduling scheduling;
+        run(sink, [&] {
             result = capture::observeVac({capture::Backend::Vac, captureId}, stop, sink, profile ? &*profile : nullptr);
-        }, [&] { showDriverPanel(*native.Get()); }, [&] { sink.dispatch(); }, [&] { target->reportCallbacks(); });
-        sink.closeOutput();
+        });
         const auto traces = capture::etwStarts() - traceStart;
         const bool passed = result.segments && result.transparent && traces == 0 && sink.passed() &&
                             (auditMode == bridge::asio::VacAudit::Off || sink.auditPassed()) &&
@@ -1287,13 +1080,11 @@ int runOutput(const wchar_t *driverId, long firstChannel, const wchar_t *capture
                     passed ? "PASS" : "FAIL", result.segments, traces);
         return (verifyVac && !passed) || traces != 0 ? 2 : 0;
     }
-    LiveCapture sink(*wrapper.Get(), *native.Get(), audit, control, selection, &owner, target, measureSilence, rates);
-    owner.run(stop, panel, [&] {
-        const bridge::wasapi::Apartment apartment;
-        bridge::wasapi::check(apartment.result, "Initialize capture apartment");
-        const CaptureScheduling scheduling;
+    HiFiOutput sink(*wrapper.Get(), *native.Get(), *target, audit, control, selection, [&] { owner.wake(); },
+                    measureSilence, rates);
+    run(sink, [&] {
         bridge::capture::observeContinuous({bridge::capture::Backend::HiFiEtw, captureId}, source, stop, sink);
-    }, [&] { showDriverPanel(*native.Get()); }, {}, [&] { target->reportCallbacks(); });
+    });
     return 0;
 }
 
@@ -1339,6 +1130,24 @@ unsigned parseUnsigned(const wchar_t *value, unsigned minimum, unsigned maximum)
 }
 
 int verifyCallbackTelemetry() {
+    using bridge::asio::requireVac;
+    CaptureTiming probe;
+    probe.observe(1, 0, 441, 0);
+    requireVac(!probe.delta && probe.intervalUs == -1, "First position has no predecessor");
+    probe.observe(110'000'001, 441, 441, 0);
+    probe.observe(110'100'001, 882, 441, AUDCLNT_BUFFERFLAGS_DATA_DISCONTINUITY);
+    requireVac(probe.delta == 0 && probe.previousUs == 110000 && probe.intervalUs == 100, "Delayed marker");
+    probe.pending = CaptureTiming::Break{44100, 441, AUDCLNT_BUFFERFLAGS_DATA_DISCONTINUITY, 22050, true};
+    probe.released(31000);
+    probe.observe(120'100'001, 1764, 441, 0);
+    requireVac(probe.delta == 441, "Forward position jump");
+    probe.observe(130'100'001, 0, 441, 0);
+    requireVac(probe.delta == -2205, "Backward position jump");
+    probe.observe(140'100'001, 441, 441, AUDCLNT_BUFFERFLAGS_TIMESTAMP_ERROR);
+    requireVac(!probe.delta, "Invalid timestamp accepted");
+    probe.observe(150'100'001, 882, 441, 0);
+    probe.released(10);
+    requireVac(!probe.delta && probe.holdUs == 31000, "Invalid predecessor or lost hold maximum");
     using namespace bridge::asio;
     const auto require = [](bool condition, const char *message) {
         if (!condition) {
@@ -1532,7 +1341,8 @@ int wmain(int argc, wchar_t **argv) {
             const std::wstring_view backend = argv[2], scenario = argv[3];
             if ((backend == L"vac" || backend == L"hifi") &&
                 (scenario == L"cached" || scenario == L"fallback" || scenario == L"mismatch" ||
-                 scenario == L"invalid_parameter" || scenario == L"fatal" || scenario == L"clock_lock" ||
+                 scenario == L"invalid_parameter" || scenario == L"fatal" || scenario == L"start_failure" ||
+                 scenario == L"clock_lock" ||
                  scenario == L"cached_no_clock" || scenario == L"clock_query_lock" || scenario == L"clock_read_lock")) {
                 return verifyAsioRate(backend == L"vac", scenario);
             }
@@ -1552,6 +1362,8 @@ int wmain(int argc, wchar_t **argv) {
         if (command == L"--verify-output" && argc == 4) {
             using namespace bridge::asio;
             TestTarget unsupported(ASIOSTInt32LSB24);
+            // The in-process fixture's vtable belongs to this executable.
+            std::printf("fixture driver_version=%s\n", driverFileVersion(unsupported).c_str());
             PcmAudit audit(false, false);
             OutputTarget output(unsupported, audit);
             ASIOChannelInfo channel{};

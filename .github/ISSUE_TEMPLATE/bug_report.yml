@@ -30,7 +30,7 @@ body:
     id: app_version
     attributes:
       label: App version
-      placeholder: "1.0.6"
+      placeholder: "1.0.8"
 
   - type: input
     id: os_build
@@ -91,7 +91,7 @@ body:
     attributes:
       label: Bridge diagnostic export or screenshots
       description: >-
-        Attach asio-diagnostics.txt from About → Documentation and licenses → Export diagnostics.
+        Attach asio-diagnostics.txt from About → Documentation and licenses → Diagnostics → Export diagnostics.
         The export is filtered by a strict allowlist containing only numeric metrics and fixed status codes
         (no file paths, device or plug-in names, serial numbers, or personal data).
         Do not attach third-party player logs or settings files. You may also attach relevant screenshots.

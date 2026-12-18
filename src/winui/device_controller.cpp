@@ -497,8 +497,9 @@ class DeviceController::Child {
     size_t bytesRead_{};
 };
 
-DeviceController::DeviceController()
-    : helper_(executableDirectory() / L"dsp_asio_host.exe"), hostLog_(routeFile().parent_path()),
+DeviceController::DeviceController(bool liveFixture)
+    : helper_(executableDirectory() / L"dsp_asio_host.exe"),
+      hostLog_(routeFile().parent_path(), {.liveFixture = liveFixture}),
       editorProgram_(helper_.parent_path() / L"dsp_vst3_editor.exe") {}
 
 std::vector<std::string> DeviceController::measureResponse(const std::filesystem::path &settings, unsigned rate,
@@ -903,7 +904,8 @@ void DeviceController::parse(const std::string &line) {
                 bridge::i18n::text(L"NegotiatedValidBits") + std::to_wstring(container) +
                 bridge::i18n::text(L"NegotiatedContainerBits") + L"\nASIO · " + left + L" · " + right;
         }
-    } else if (task_ == DeviceTask::Streaming && line.starts_with("vac fifo_startup_failed ")) {
+    } else if (task_ == DeviceTask::Streaming &&
+               (line.starts_with("vac fifo_startup_failed ") || line.starts_with("hifi fifo_startup_failed "))) {
         telemetry_ = {};
         telemetry_.state = EngineState::FifoTooSmall;
         telemetry_.status = bridge::i18n::text(L"FifoTooSmall");
